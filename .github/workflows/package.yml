@@ -19,7 +19,9 @@ jobs:
       filename: ${{ steps.package.outputs.filename }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby-pkgs@v1
         with:
           ruby-version: '3.4'
@@ -51,7 +53,7 @@ jobs:
           File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
 
       - name: Upload source gem
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: RedCloth-source-gem
           path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
@@ -72,7 +74,7 @@ jobs:
         with:
           ruby-version: '3.4'
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: RedCloth-source-gem
           path: ${{ runner.temp }}/redcloth-package
