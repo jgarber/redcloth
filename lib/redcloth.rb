@@ -8,14 +8,24 @@ Object.send(:remove_const, :RedCloth) if Object.const_defined?(:RedCloth) && Red
 require 'rbconfig'
 begin
   conf = Object.const_get(defined?(RbConfig) ? :RbConfig : :Config)::CONFIG
-  prefix = conf['arch'] =~ /mswin|mingw/ ? "#{conf['MAJOR']}.#{conf['MINOR']}/" : ''
-  lib = "#{prefix}redcloth_scan"
-  begin 
-    require lib
-  rescue LoadError => e
-    lib = "redcloth_scan"
+  series = "#{conf['MAJOR']}.#{conf['MINOR']}"
+  packaged = File.join(__dir__, series, "redcloth_scan.#{conf['DLEXT']}")
+  lib = if File.file?(packaged)
+    packaged
+  elsif conf['arch'] =~ /mswin|mingw/
+    "#{series}/redcloth_scan"
+  else
+    'redcloth_scan'
   end
-  require lib
+
+  begin
+    require lib
+  rescue LoadError
+    raise unless lib == "#{series}/redcloth_scan"
+
+    lib = 'redcloth_scan'
+    require lib
+  end
 rescue LoadError => e
   e.message << %{\nCouldn't load #{lib}\nThe $LOAD_PATH was:\n#{$LOAD_PATH.join("\n")}}
   raise e

@@ -19,10 +19,12 @@ RedCloth can be installed via RubyGems:
 === Precompiled gems
 
 If a precompiled gem is available for your platform and Ruby version, RubyGems
-selects it automatically. No compiler is needed. The release workflow builds
-precompiled gems for these platforms:
+selects it automatically and no compiler is needed. The release workflow builds
+precompiled gems for Ruby 3.3, 3.4, and 4.0 on these platforms:
 
-* 64-bit Windows (<tt>x64-mingw-ucrt</tt>), with Ruby 3.3, 3.4, or 4.0.
+* Apple Silicon macOS 15 or newer (<tt>arm64-darwin</tt>).
+* 64-bit x86 Linux with glibc 2.35 or newer (<tt>x86_64-linux-gnu</tt>).
+* 64-bit Windows with UCRT (<tt>x64-mingw-ucrt</tt>).
 
 If no matching precompiled gem is available, RubyGems installs the source gem
 and compiles its C extension during installation. This requires a C compiler
