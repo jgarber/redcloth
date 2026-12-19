@@ -4,7 +4,7 @@ Homepage::  https://github.com/jgarber/redcloth
 Maintainer:: Helio Cola https://github.com/heliocola
 License::   MIT
 
-{rdoc-image:https://codeclimate.com/github/jgarber/redcloth/badges/gpa.svg}[https://codeclimate.com/github/jgarber/redcloth]
+{rdoc-image:https://github.com/jgarber/redcloth/actions/workflows/tests.yml/badge.svg?branch=master}[https://github.com/jgarber/redcloth/actions/workflows/tests.yml]
 
 = RedCloth
 
