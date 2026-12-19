@@ -1,5 +1,6 @@
-== 4.3.5
+== Unreleased
 
+* Fix native extension builds in C23 mode by using typed C function definitions. [Gabriel Mazetto, #101]
 * Add GitHub Actions - Ubuntu, macOS, & Windows, Ruby 2.4 thru head, misc updates [MSP-Greg]
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
 
