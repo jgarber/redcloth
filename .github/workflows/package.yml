@@ -1,0 +1,55 @@
+name: Gem package
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install gem (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-2022]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby-pkgs@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+          apt-get: _update_ ragel
+          brew: ragel
+          mingw: ragel
+
+      - name: Generate and compile native extension
+        run: bundle exec rake compile
+
+      - name: Build, install, and smoke-test the gem
+        shell: ruby {0}
+        run: |
+          require 'rbconfig'
+          require 'tmpdir'
+
+          ruby = RbConfig.ruby
+          Dir.mktmpdir('redcloth-package', ENV.fetch('RUNNER_TEMP')) do |directory|
+            package = File.join(directory, 'RedCloth.gem')
+            gem_home = File.join(directory, 'gems')
+            gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
+
+            system(ruby, '-S', 'gem', 'build', 'redcloth.gemspec', '--output', package, exception: true)
+            Dir.chdir(directory) do
+              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
+              system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
+                spec = Gem.loaded_specs.fetch('RedCloth')
+                abort 'Missing packaged LICENSE.txt' unless File.file?(File.join(spec.full_gem_path, 'LICENSE.txt'))
+                abort 'Native extension did not load' unless RedCloth::EXTENSION_LANGUAGE == 'C'
+
+                html = RedCloth.new('*hello*').to_html
+                abort "Unexpected Textile output: #{html.inspect}" unless html.strip == '<p><strong>hello</strong></p>'
+              RUBY
+            end
+          end
