@@ -1,19 +1,22 @@
 name: Gem package
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  install:
-    name: Install gem (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build gem
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-15, windows-2022]
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
 
     steps:
       - uses: actions/checkout@v4
@@ -22,25 +25,73 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
           apt-get: _update_ ragel
-          brew: ragel
-          mingw: ragel
 
       - name: Generate and compile native extension
         run: bundle exec rake compile
 
-      - name: Build, install, and smoke-test the gem
+      - name: Build source gem and verify the version tag
+        id: package
         shell: ruby {0}
+        run: |
+          require 'fileutils'
+          require 'rbconfig'
+
+          spec = Gem::Specification.load('redcloth.gemspec')
+          if ENV['GITHUB_REF_TYPE'] == 'tag'
+            tag = ENV.fetch('GITHUB_REF_NAME')
+            expected = "v#{spec.version}"
+            abort "Tag #{tag} does not match gem version (expected #{expected})" unless tag == expected
+          end
+
+          directory = File.join(ENV.fetch('RUNNER_TEMP'), 'redcloth-package')
+          FileUtils.mkdir_p(directory)
+          filename = "#{spec.full_name}.gem"
+          system(RbConfig.ruby, '-S', 'gem', 'build', 'redcloth.gemspec',
+                 '--output', File.join(directory, filename), exception: true)
+          File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
+
+      - name: Upload source gem
+        uses: actions/upload-artifact@v4
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  install:
+    name: Install gem (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26, windows-latest]
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Install and smoke-test the source gem
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
         run: |
           require 'rbconfig'
           require 'tmpdir'
 
           ruby = RbConfig.ruby
-          Dir.mktmpdir('redcloth-package', ENV.fetch('RUNNER_TEMP')) do |directory|
-            package = File.join(directory, 'RedCloth.gem')
+          temp = ENV.fetch('RUNNER_TEMP')
+          package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
+          Dir.mktmpdir('redcloth-install', temp) do |directory|
             gem_home = File.join(directory, 'gems')
             gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
 
-            system(ruby, '-S', 'gem', 'build', 'redcloth.gemspec', '--output', package, exception: true)
             Dir.chdir(directory) do
               system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
               system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
