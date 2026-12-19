@@ -44,8 +44,10 @@
 
   # markup
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
-  code = ("@" >X mtext >A %T :> "@") | ("[@" >X default+ >A %T :>> "@]") ;
-  script_tag = ( "<scrip" ("t" when has_script_end) [^>]* ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
+  code = ("@" >X mtext >A %T :> "@") | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
+  # A '<' outside an attribute value ends a malformed opening tag.
+  script_attributes = ((default - [<>"']) | '"' (default - '"')* '"' | "'" (default - "'")* "'")* ;
+  script_tag = ( "<scrip" ("t" when has_script_end) script_attributes ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
   strong = "["? "*" >X mtext >A %T :> "*" "]"? ;
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;

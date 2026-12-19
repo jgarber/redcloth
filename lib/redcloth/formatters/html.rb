@@ -122,7 +122,7 @@ module RedCloth::Formatters::HTML
   
   def image(opts)
     if (filter_html || sanitize_html) && ( opts[:src] =~ /^\s*javascript:/i || opts[:href] =~ /^\s*javascript:/i )
-      opts[:title]
+      escape_pre(opts[:title])
     else
       opts.delete(:align)
       opts[:alt] = opts[:title]
@@ -337,6 +337,10 @@ private
     text.gsub!(/<!\[CDATA\[/, '')
     # Visit each candidate once. A new '<' ends an incomplete candidate.
     text.gsub!(/<(?:[^<>"']++|"[^"<]*+"|'[^'<]*+')*+>?/) do |candidate|
+      # The renderer escapes text. Escape ambiguous openers here so removing
+      # a later tag cannot join a lone '<' to the text that follows it.
+      next candidate if candidate.match?(/\A<[^A-Za-z!?\/<\x00]/)
+
       tag = /\A<(\/?)([A-Za-z][A-Za-z0-9:_-]*)(?=[ \t\n\f\/>])(.*)>\z/m.match(candidate)
       next candidate.sub('<', '&lt;') unless tag
 
@@ -360,7 +364,7 @@ private
       name = scanner.matched.downcase
       next unless scanner.skip(/[ \t\n\f]*=[ \t\n\f]*/)
 
-      if scanner.scan(/"([^"]*)"|'([^']*)'|([^ \t\n\f"'=\x60<>]+)/)
+      if scanner.scan(/"([^"]*)"|'([^']*)'|([^ \t\n\f"'<>]+)/)
         attributes[name] ||= scanner[1] || scanner[2] || scanner[3]
       else
         break

@@ -10,6 +10,7 @@
   include redcloth_common "redcloth_common.rb.rl";
   action has_comment_end { has_terminator?("-->") }
   action has_script_end { has_terminator?("</script>") }
+  action has_bracketed_code_end { has_terminator?("@]") }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%
