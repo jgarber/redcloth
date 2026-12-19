@@ -106,3 +106,173 @@ jobs:
               RUBY
             end
           end
+
+  compile-windows:
+    name: Compile Windows extension (Ruby ${{ matrix.ruby }})
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: &windows-rubies ['3.3', '3.4', '4.0']
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Compile extension from the source gem
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+          RUBY_SERIES: ${{ matrix.ruby }}
+        run: |
+          require 'fileutils'
+          require 'rbconfig'
+          require 'tmpdir'
+
+          abort "Unexpected build platform: #{Gem::Platform.local}" unless Gem::Platform.local.to_s == 'x64-mingw-ucrt'
+          series = RbConfig::CONFIG.values_at('MAJOR', 'MINOR').join('.')
+          abort "Unexpected Ruby series: #{series}" unless series == ENV.fetch('RUBY_SERIES')
+
+          temp = ENV.fetch('RUNNER_TEMP')
+          package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
+          output = File.join(temp, 'redcloth-extension', 'redcloth_scan.so')
+          FileUtils.mkdir_p(File.dirname(output))
+          Dir.mktmpdir('redcloth-build', temp) do |directory|
+            gem_home = File.join(directory, 'gems')
+            gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
+            ruby = RbConfig.ruby
+
+            system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
+            system(gem_env, ruby, '-rredcloth', '-rfileutils', '-e', <<~'RUBY', output, exception: true)
+              extension = $LOADED_FEATURES.find { |path| File.basename(path) == 'redcloth_scan.so' }
+              abort 'Compiled extension did not load' unless extension
+              FileUtils.cp(extension, ARGV.fetch(0))
+            RUBY
+          end
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: redcloth-windows-${{ matrix.ruby }}
+          path: ${{ runner.temp }}/redcloth-extension/redcloth_scan.so
+          if-no-files-found: error
+
+  build-windows:
+    name: Build precompiled Windows gem
+    needs: [build, compile-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: redcloth-windows-*
+          path: ${{ runner.temp }}/redcloth-extensions
+
+      - name: Package the precompiled extensions
+        id: package
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+        run: |
+          require 'fileutils'
+          require 'rubygems/package'
+          require 'tmpdir'
+
+          temp = ENV.fetch('RUNNER_TEMP')
+          packages = File.join(temp, 'redcloth-package')
+          source = Gem::Package.new(File.join(packages, ENV.fetch('GEM_FILENAME')))
+          spec = source.spec
+          spec.platform = 'x64-mingw-ucrt'
+          spec.extensions = []
+          spec.required_ruby_version = ['>= 3.3', '< 4.1.dev']
+
+          Dir.mktmpdir('redcloth-windows', temp) do |directory|
+            source.extract_files(directory)
+            Dir.chdir(directory) do
+              %w[3.3 3.4 4.0].each do |series|
+                extension = "lib/#{series}/redcloth_scan.so"
+                FileUtils.mkdir_p(File.dirname(extension))
+                FileUtils.cp(File.join(temp, 'redcloth-extensions', "redcloth-windows-#{series}", 'redcloth_scan.so'), extension)
+                spec.files << extension
+              end
+
+              filename = "#{spec.full_name}.gem"
+              Gem::Package.build(spec, false, false, File.join(packages, filename))
+              File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
+            end
+          end
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RedCloth-windows-gem
+          path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  install-windows:
+    name: Install Windows gem without a compiler (Ruby ${{ matrix.ruby }})
+    needs: [build, build-windows]
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: *windows-rubies
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-windows-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Install by gem name with only Ruby and Windows on PATH
+        shell: ruby {0}
+        run: |
+          require 'rbconfig'
+          require 'tmpdir'
+
+          ruby = RbConfig.ruby
+          temp = ENV.fetch('RUNNER_TEMP')
+          Dir.mktmpdir('redcloth-binary-install', temp) do |directory|
+            gem_env = {
+              'GEM_HOME' => directory,
+              'GEM_PATH' => directory,
+              'PATH' => [File.dirname(ruby), File.join(ENV.fetch('SystemRoot'), 'System32')].join(File::PATH_SEPARATOR)
+            }
+
+            Dir.chdir(File.join(temp, 'redcloth-package')) do
+              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', exception: true)
+            end
+            system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
+              spec = Gem.loaded_specs.fetch('RedCloth')
+              abort "Selected source or wrong platform: #{spec.platform}" unless spec.platform.to_s == 'x64-mingw-ucrt'
+              abort 'Gem declares an install-time build' unless spec.extensions.empty?
+              abort 'Missing packaged LICENSE.txt' unless File.file?(File.join(spec.full_gem_path, 'LICENSE.txt'))
+              series = RbConfig::CONFIG.values_at('MAJOR', 'MINOR').join('.')
+              extension = File.join(spec.full_gem_path, 'lib', series, 'redcloth_scan.so')
+              abort 'Packaged native extension did not load' unless $LOADED_FEATURES.include?(extension)
+              abort 'Unexpected Textile output' unless RedCloth.new('*hello*').to_html.strip == '<p><strong>hello</strong></p>'
+            RUBY
+          end

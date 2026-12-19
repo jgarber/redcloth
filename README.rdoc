@@ -16,23 +16,20 @@ RedCloth can be installed via RubyGems:
 
   gem install RedCloth
 
+The release workflow builds a precompiled gem for 64-bit Windows RubyInstaller
+with the UCRT platform (<tt>x64-mingw-ucrt</tt>) on Ruby 3.3, 3.4, and 4.0.
+When that package is published alongside the source gem, RubyGems selects it
+automatically on supported versions. Installing it requires no C compiler or
+RubyInstaller DevKit.
+
 == Compiling
 
-If you just want to use RedCloth, you do NOT need to build/compile it. It is
-compiled from C sources automatically when you install the gem on the ruby
-platform. Precompiled binary gems were provided for JRuby and Win32 platforms 
-prior to version 4.3, but now these platforms require compilation.
+Installing the source gem compiles its C extension automatically and requires a
+C compiler and Ruby headers. The source gem includes the generated C files.
 
-RedCloth can be compiled with <tt>rake compile</tt>. Ragel 6.3 or greater is
-required. Again, Ragel is NOT needed to simply use RedCloth.
-
-=== Supported platforms
-
-By default, the rake compile task builds a native C extension (MRI 1.8 or 1.9). A pure Ruby version can also be generated, but it's super slow and Ruby 1.8-only, and doesn't
-support multi-byte characters. 
-
-The RedCloth::EXTENSION_LANGUAGE constant indicates in which language your
-copy of RedCloth is compiled.
+Building from a Git checkout requires a C toolchain and Ragel 6.3 or later.
+Run <tt>bundle install</tt>, then <tt>bundle exec rake compile</tt> to build
+the extension, or <tt>bundle exec rake spec</tt> to build it and run the tests.
 
 == Bugs
 
