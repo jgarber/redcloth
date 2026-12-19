@@ -30,6 +30,10 @@ If no matching precompiled gem is available, RubyGems installs the source gem
 and compiles its C extension during installation. This requires a C compiler
 and Ruby headers. The source gem includes the generated C files.
 
+To explicitly select the source gem, for example on an older OS, run:
+
+  gem install RedCloth --platform ruby
+
 == Compiling from a checkout
 
 Building from a Git checkout requires a C toolchain and Ragel 6.3 or later.
