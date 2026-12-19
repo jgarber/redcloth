@@ -26,6 +26,7 @@ module RedCloth
       working_copy.extend(formatter)
       
       if (working_copy.lite_mode)
+        working_copy.send(:before_transform, self)
         return working_copy.redcloth_inline2(self, {})
       else
         return working_copy.redcloth_transform2(self)
@@ -82,6 +83,26 @@ module RedCloth
   end
 
   class BaseScanner
+    def has_terminator?(delimiter)
+      if @segment_end.nil? || @p > @segment_end
+        @segment_start = @p
+        @segment_end = @data.index("\0", @p) || @data.length
+        @segment = @data[@segment_start...@segment_end]
+        @terminators = {}
+      end
+      offset = @p - @segment_start
+      match, next_search = @terminators[delimiter]
+      if next_search.nil? || offset >= next_search
+        match = @segment.index(delimiter, offset)
+        @terminators[delimiter] = [match, (match || @segment.length) + 1]
+      end
+      match && offset <= match
+    end
+
+    def RAW_PREFORMATTED(output)
+      output << @textile_doc.raw_preformatted(:text => STR_NEW(@ts, @te - @ts))
+    end
+
     attr_accessor :p, :pe, :refs
     attr_reader :data
     attr_accessor :orig_data, :cs, :act, :ts, :te, :reg, :bck, :eof,

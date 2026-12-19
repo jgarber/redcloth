@@ -168,7 +168,7 @@
     notextile_tag   { INLINE(html, "notextile"); };
     notextile_block_start { ASET("type", "notextile"); fgoto notextile_block; };
     script_tag_start { CAT(block); fgoto script_tag; };
-    pre_tag_start       { ASET("type", "notextile"); CAT(block); fgoto pre_tag; };
+    pre_tag_start       { ASET("type", "notextile"); RAW_PREFORMATTED(block); fgoto pre_tag; };
     pre_block_start { fgoto pre_block; };
     standalone_html { ASET("type", "html"); CAT(block); ADD_BLOCK(); };
     html_start      { ASET("type", "html_block"); fgoto html; };

@@ -11,6 +11,8 @@
 
   machine redcloth_inline;
   include redcloth_common "redcloth_common.c.rl";
+  action has_comment_end { redcloth_has_terminator(&comment_end, p, "-->") }
+  action has_script_end { redcloth_has_terminator(&script_end, p, "</script>") }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%
@@ -148,6 +150,9 @@ redcloth_inline(VALUE self, char *p, char *pe, VALUE refs)
   int cs, act;
   char *ts = NULL, *te = NULL, *reg = NULL, *attr_reg = NULL, *eof = NULL;
   char *orig_p = p;
+  struct redcloth_terminator comment_end = { NULL, NULL };
+  struct redcloth_terminator script_end = { NULL, NULL };
+  struct redcloth_terminator notextile_end = { NULL, NULL };
   VALUE block = STR_NEW2("");
   VALUE regs = Qnil;
   VALUE attr_regs = Qnil;

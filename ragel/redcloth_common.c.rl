@@ -4,7 +4,7 @@
   
   action esc { rb_str_cat_escaped(self, block, ts, te); }
   action esc_pre { rb_str_cat_escaped_for_preformatted(self, block, ts, te); }
-  action ignore { rb_str_append(block, rb_funcall(self, rb_intern("ignore"), 1, regs)); }
+  action has_notextile_end { redcloth_has_terminator(&notextile_end, p, "</notextile>") }
   
   # conditionals
   action starts_line {

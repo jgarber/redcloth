@@ -8,6 +8,8 @@
 
   machine redcloth_inline;
   include redcloth_common "redcloth_common.rb.rl";
+  action has_comment_end { has_terminator?("-->") }
+  action has_script_end { has_terminator?("</script>") }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%

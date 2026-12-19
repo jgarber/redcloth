@@ -4,7 +4,7 @@
   
   action esc { rb_str_cat_escaped(@block, @ts, @te); }
   action esc_pre { rb_str_cat_escaped_for_preformatted(@block, STR_NEW(@ts, @te-@ts)); }
-  action ignore { @block << @textile_doc.ignore(@regs); }
+  action has_notextile_end { has_terminator?("</notextile>") }
   
   # conditionals
   action starts_line {

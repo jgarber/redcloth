@@ -29,6 +29,7 @@ VALUE
 redcloth_transform(VALUE self, char *p, char *pe, VALUE refs)
 {
   char *orig_p = p, *orig_pe = pe;
+  struct redcloth_terminator notextile_end = { NULL, NULL };
   int cs, act, nest = 0;
   char *ts = NULL, *te = NULL, *reg = NULL, *bck = NULL, *attr_reg = NULL, *eof = NULL;
   VALUE html = STR_NEW2("");
@@ -203,6 +204,7 @@ redcloth_to(VALUE self, VALUE formatter)
   rb_extend_object(working_copy, formatter);
   
   if (rb_funcall(working_copy, rb_intern("lite_mode"), 0) == Qtrue) {
+    rb_funcall(working_copy, rb_intern("before_transform"), 1, self);
     return redcloth_inline2(working_copy, self, rb_hash_new());
   } else {
     return redcloth_transform2(working_copy, self);

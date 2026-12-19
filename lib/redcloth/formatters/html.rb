@@ -1,3 +1,5 @@
+require 'strscan'
+
 module RedCloth::Formatters::HTML
   include RedCloth::Formatters::Base
   
@@ -258,6 +260,15 @@ module RedCloth::Formatters::HTML
   def ignored_line(opts)
     opts[:text] + "\n"
   end
+
+  def raw_preformatted(opts)
+    return opts[:text] unless filter_html
+
+    opts[:text].gsub(/<[^>]*>/) do |tag|
+      name = tag[/\A<(pre|code)(?=[\s\/>])/, 1]
+      name ? "<#{name}>" : escape_pre(tag)
+    end
+  end
   
 private
   
@@ -322,32 +333,48 @@ private
   }
   
   # Clean unauthorized tags.
-  def clean_html( text, allowed_tags = BASIC_TAGS )
-    text.gsub!( /<!\[CDATA\[/, '' )
-    text.gsub!( /<(\/*)([A-Za-z]\w*+)([^>]*?)(\s?\/?)>/ ) do |m|
-      raw = $~
-      tag = raw[2].downcase
-      if allowed_tags.has_key? tag
-        pcs = [tag]
-        allowed_tags[tag].each do |prop|
-          ['"', "'", ''].each do |q|
-            q2 = ( q != '' ? q : '\s' )
-            if raw[3] =~ /#{prop}\s*=\s*#{q}([^#{q2}]+)#{q}/i
-              attrv = $1
-              next if (prop == 'src' or prop == 'href') and not attrv =~ %r{^(http|https|ftp):}
-              pcs << "#{prop}=\"#{attrv.gsub('"', '\\"')}\""
-              break
-            end
-          end
-        end if allowed_tags[tag]
-        "<#{raw[1]}#{pcs.join " "}#{raw[4]}>"
-      else # Unauthorized tag
-        if block_given?
-          yield m
-        else
-          ''
-        end
+  def clean_html(text, allowed_tags = BASIC_TAGS)
+    text.gsub!(/<!\[CDATA\[/, '')
+    # Visit each candidate once. A new '<' ends an incomplete candidate.
+    text.gsub!(/<(?:[^<>"']++|"[^"<]*+"|'[^'<]*+')*+>?/) do |candidate|
+      tag = /\A<(\/?)([A-Za-z][A-Za-z0-9:_-]*)(?=[ \t\n\f\/>])(.*)>\z/m.match(candidate)
+      next candidate.sub('<', '&lt;') unless tag
+
+      name = tag[2].downcase
+      next(block_given? ? yield(candidate) : '') unless allowed_tags.key?(name)
+      next "</#{name}>" unless tag[1].empty?
+
+      tail = tag[3]
+      closing_slash = tail[/[ \t\n\f]?\/\z/].to_s
+      attributes = sanitize_attributes(tail, allowed_tags[name])
+      "<#{name}#{attributes}#{closing_slash}>"
+    end
+  end
+
+  def sanitize_attributes(text, allowed)
+    return '' unless allowed && !allowed.empty?
+
+    scanner = StringScanner.new(text)
+    attributes = {}
+    while scanner.skip(/[ \t\n\f]+/) && scanner.scan(/[^ \t\n\f\/="'<>]+/)
+      name = scanner.matched.downcase
+      next unless scanner.skip(/[ \t\n\f]*=[ \t\n\f]*/)
+
+      if scanner.scan(/"([^"]*)"|'([^']*)'|([^ \t\n\f"'=\x60<>]+)/)
+        attributes[name] ||= scanner[1] || scanner[2] || scanner[3]
+      else
+        break
       end
     end
+
+    allowed.map do |name|
+      value = attributes[name]
+      next if value.nil?
+      next if %w[href src].include?(name) && value !~ /\A(?:https?|ftp):/i
+
+      # Existing character references stay intact inside the quoted value.
+      escaped = value.gsub(/["<>]/, '"' => '&quot;', '<' => '&lt;', '>' => '&gt;')
+      " #{name}=\"#{escaped}\""
+    end.join
   end
 end

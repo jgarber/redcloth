@@ -94,7 +94,7 @@
   code_tag_start = "<code" [^>]* ">" ;
   code_tag_end = "</code>" ;
   
-  notextile = "<notextile>" >X LF? default+ >A %T :>> "</notextile>";
+  notextile = ("<notextile" (">" when has_notextile_end)) >X LF? default+ >A %T :>> "</notextile>";
   
   # URI tokens (lifted from Mongrel)
   CTL = (cntrl | 127);
