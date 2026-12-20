@@ -27,6 +27,9 @@ module Rake
     end
     
     def define_ragel_tasks
+      desc 'Generate the native scanner sources with Ragel'
+      task :ragel => source_files
+
       machines.each do |machine|
         file target(machine) => [*ragel_sources(machine)] do
           mkdir_p(File.dirname(target(machine))) unless File.directory?(File.dirname(target(machine)))
