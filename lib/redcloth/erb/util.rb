@@ -8,7 +8,7 @@ class ERB
     #
     # A utility method for transforming Textile in _s_ to HTML.
     #
-    # 	require "redcloth/erb"
+    # 	require "redcloth/erb_extension"
     #
     # 	puts textilize("Isn't ERB *great*?")
     #
@@ -22,7 +22,7 @@ class ERB
           unless ERB::Util.instance_variable_get(:@redcloth_erb_warning_suppressed)
             ERB::Util.instance_variable_set(:@redcloth_erb_warning_suppressed, true)
             warn "RedCloth will stop loading the ERB extension by default in the next release. " \
-                 'Add require "redcloth/erb" before using textilize or t.'
+                 'Add require "redcloth/erb_extension" before using textilize or t.'
           end
         end
       end
