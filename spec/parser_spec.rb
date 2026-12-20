@@ -76,6 +76,17 @@ describe RedCloth do
     RedCloth.new(input).to_html.should == html
   end
 
+  it "renders and continues ordered lists with large start values" do
+    [2_147_483_647, 2_160_431_456, 92_233_720_368_547_758_080].each do |start|
+      input = "##{start} First\n# Second\n\n#_ Third"
+      output = RedCloth.new(input).to_html
+
+      expect(output).to include(%(<ol start="#{start}">))
+      expect(output).to include(%(<ol start="#{start + 2}">))
+      expect(output.scan(/<li>(.*?)<\/li>/).flatten).to eq(%w[First Second Third])
+    end
+  end
+
   it "should not add spurious li tags to the end of markup" do
     input         = "* one\n* two\n* three \n\n"
     failing_input = "* one\n* two\n* three \n\n\n"

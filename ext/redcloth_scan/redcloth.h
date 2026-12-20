@@ -160,12 +160,11 @@ VALUE red_pass_code(VALUE, VALUE, VALUE, ID);
 #define NEST() nest ++;
 #define RESET_NEST() nest = 0;
 #define LIST_LAYOUT() \
-    int aint = 0; \
-    VALUE aval = rb_ary_entry(list_index, nest-1); \
-    if (aval != Qnil) aint = NUM2INT(aval); \
     if (strcmp(list_type, "ol") == 0 && nest > 0) \
     { \
-      rb_ary_store(list_index, nest-1, INT2NUM(aint + 1)); \
+      VALUE index = rb_ary_entry(list_index, nest-1); \
+      VALUE next_index = NIL_P(index) ? INT2FIX(1) : rb_funcall(index, rb_intern("+"), 1, INT2FIX(1)); \
+      rb_ary_store(list_index, nest-1, next_index); \
     } \
     if (nest > RARRAY_LEN(list_layout)) \
     { \
