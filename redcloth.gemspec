@@ -6,7 +6,7 @@ require "redcloth/version"
 Gem::Specification.new do |s|
   s.name        = "RedCloth"
   s.version     = RedCloth::VERSION.to_s
-  s.authors     = ["Jason Garber", "Joshua Siler", "Ola Bini"]
+  s.authors     = ["Jason Garber", "Joshua Siler", "Ola Bini", "Helio Cola"]
   s.description = "Textile parser for Ruby."
   s.summary     = RedCloth::SUMMARY
   s.homepage    = "https://github.com/jgarber/redcloth"
@@ -14,7 +14,6 @@ Gem::Specification.new do |s|
 
   s.platform = 'ruby'
   s.required_ruby_version = Gem::Requirement.new(">= 2.4")
-  s.rubygems_version   = "1.3.7"
 
   if s.respond_to?(:metadata=)
     s.metadata = {
