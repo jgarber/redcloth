@@ -41,6 +41,8 @@
 
   # footnotes
   footno = "[" >X %A digit+ %T "]" ;
+  endnote_ref = ("[" >X C_CLASS_ID? "#" endnote_label >A %{ STORE("label"); }
+    ("!" %{ ASET("no_link", "true"); })? ("]" when endnotes_enabled)) %SET_ATTR ;
 
   # markup
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
@@ -88,6 +90,20 @@
   prime = ("'" | '"')?;
   dim_noactions = dim_digit prime (("x" | " x ") dim_digit prime) %T (("x" | " x ") dim_digit prime)? ;
   dim = dim_noactions >X >A %T ;
+
+  # Match dimension-like identifiers as text before the dimension rule.
+  dim_pair = digit+ "x" digit+ ;
+  identifier_part = alnum* -- dim_pair ;
+  identifier_word = alnum+ -- dim_pair ;
+  key_separator = [\-_] ;
+  key_word = identifier_word & (alnum* (alpha - [xX]) alnum*) ;
+  dim_key = key_word key_separator identifier_part dim_pair alnum* (key_separator alnum+)* ;
+  dim_serial = dim_pair (alpha - [xX]) alpha* digit+ alpha alnum* ;
+  file_separator = [._\-] ;
+  # Keep filename lookahead bounded across repeated separators and dimensions.
+  dim_filename = (identifier_word file_separator)? identifier_part dim_pair identifier_part
+    (file_separator identifier_word)* "." alpha alnum* (file_separator alnum+)* ;
+  hexadecimal = "0x" xdigit+ ("_" xdigit+)* ;
   tm = [Tt] [Mm] ;
   trademark = " "? ( "[" tm "]" | "(" tm ")" ) ;
   reg = [Rr] ;
@@ -143,11 +159,13 @@
     arrow { INLINE(block, "arrow"); };
     caps { INLINE(block, "caps"); };
     acronym { INLINE(block, "acronym"); };
+    (hexadecimal | dim_key | dim_serial | dim_filename) => esc;
     dim { INLINE(block, "dim"); };
     trademark { INLINE(block, "trademark"); };
     registered { INLINE(block, "registered"); };
     copyright { INLINE(block, "copyright"); };
     footno { PASS(block, "text", "footno"); };
+    endnote_ref { INLINE(block, "endnote_reference"); };
     entity { INLINE(block, "entity"); };
     
     script_tag { INLINE(block, "inline_html"); };

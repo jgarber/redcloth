@@ -466,8 +466,9 @@ public class RedclothScanService implements BasicLibraryService {
     }
 
     ByteList input = RubyString.stringValue(self).getByteList();
-    return new Transformer(workingCopy, input.getUnsafeBytes(),
+    IRubyObject output = new Transformer(workingCopy, input.getUnsafeBytes(),
         input.begin(), input.realSize(), context.nil, true).transform();
+    return workingCopy.callMethod(context, "finish_transform", output);
   }
 
   @JRubyMethod(required = 1, optional = 1)

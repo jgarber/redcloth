@@ -5,6 +5,8 @@
   action esc { escapeInto(block, data, ts, te, "escape"); }
   action esc_pre { escapeInto(block, data, ts, te, "escape_pre"); }
   action has_notextile_end { notextileEnd.hasMatch(data, p, pe) }
+  action endnotes_enabled { self.callMethod(context, "endnotes_enabled?").isTrue() }
+  action endnotes_disabled { !self.callMethod(context, "endnotes_enabled?").isTrue() }
 
   # conditionals
   action starts_line {

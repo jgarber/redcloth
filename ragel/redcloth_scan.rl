@@ -25,6 +25,17 @@
   block_end = ( double_return | EOF );
   ftype = ( "fn" >A %{ STORE("type"); } digit+ >A %{ STORE("id"); } ) ;
   footnote_start = ( ftype A C :> dotspace ) %SET_ATTR ;
+  endnote_mode = [!^*] >A %{ STORE("backlinks"); };
+  endnote_start = ("note" ("#" when endnotes_enabled)
+    endnote_label >A %{ STORE("label"); } endnote_mode? C "." " "+) %SET_ATTR ;
+  next_endnote = (LF ("note#" endnote_label [!^*]? C_noactions "." " "+) >A)
+    @{ fexec(reg); };
+  # A backlink sequence starts with one printable character, possibly UTF-8.
+  backlink_char = [a-zA-Z0-9] | (0xc2..0xdf 0x80..0xbf)
+    | (0xe0..0xef 0x80..0xbf{2}) | (0xf0..0xf4 0x80..0xbf{3});
+  notelist = ("notelist" C (":" backlink_char >A %{ STORE("start_char"); })?
+    ([!^] >A %{ STORE("backlinks"); })? ("+" %{ ASET("include_unused", "true"); })?
+    ("." when endnotes_enabled) indent (LF? EOF | double_return)) @SET_ATTR ;
   ul = "*" %{NEST(); SET_LIST_TYPE("ul");};
   ol = "#" %{NEST(); SET_LIST_TYPE("ol");};
   ul_start  = ( ul | ol )* ul A_HLGN_noactions* C_noactions :> " "+ ;
@@ -36,7 +47,10 @@
   long_dd  = dd_start " "* LF %{ ADD_BLOCK(); ASET("type", "dd"); } any+ >A %{ TRANSFORM("text"); } :>> "=:" ;
   dl_start = (dt_start mtext (LF dt_start mtext)* " "* dd_start)  ;
   blank_line = LF;
-  link_alias = ( "[" >{ ASET("type", "ignore"); } %A chars %T "]" %A uri %{ STORE_URL("href"); } ) ;
+  endnote_or_bracketed_link = ("#" endnote_label "!"?) | ('"' chars? '":' chars?) ;
+  alias_name = (chars - endnote_or_bracketed_link) %T "]"
+    | chars %T ("]" when endnotes_disabled) ;
+  link_alias = ( "[" >{ ASET("type", "ignore"); } %A alias_name %A uri %{ STORE_URL("href"); } ) ;
   horizontal_rule = '*'{3,} | '-'{3,} | '_'{3,} ;
   
   # image lookahead
@@ -144,6 +158,12 @@
     block_end       { ADD_BLOCK(); fgoto main; };
     default => cat;
   *|;
+
+  endnote := |*
+    block_end       { ADD_BLOCK(); fgoto main; };
+    next_endnote    { ADD_BLOCK(); fgoto main; };
+    default => cat;
+  *|;
   
   ul_item  = ( ul | ol )* ul A_HLGN* C :> " "+ ;
   ol_item  = ( ul | ol )* ol N_noactions A_HLGN* C :> " "+ ;
@@ -176,6 +196,8 @@
     bq_start        { INLINE(html, "bq_open"); ASET("type", "p"); fgoto bq; };
     block_start     { fgoto block; };
     footnote_start  { fgoto footnote; };
+    endnote_start   { ASET("type", "endnote_definition"); fgoto endnote; };
+    notelist        @{ INLINE(html, "endnote_list"); CLEAR_REGS(); fgoto main; };
     horizontal_rule { INLINE(html, "hr"); };
     list_start      { CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
     dl_start        { fexec(ts + 1); INLINE(html, "dl_open"); ASET("type", "dt"); fgoto dl; };

@@ -1,7 +1,9 @@
-require 'yaml' 
+require 'yaml'
+require_relative 'endnotes'
 
 module RedCloth::Formatters::LATEX
   include RedCloth::Formatters::Base
+  include RedCloth::Formatters::Endnotes
 
   def self.entities
     @entities ||= YAML.load(File.read(File.dirname(__FILE__)+'/latex_entities.yml'))
@@ -282,6 +284,8 @@ module RedCloth::Formatters::LATEX
   end
 
   def dim(opts)
+    return opts[:text] if no_dimension_signs
+
     opts[:text].gsub!('x', '\times')
     opts[:text].gsub!('"', "''")
     period = opts[:text].slice!(/\.$/)
@@ -294,6 +298,34 @@ module RedCloth::Formatters::LATEX
   end
   
   private
+
+  def format_endnote_reference(number, id, destination, _options)
+    text = destination ? latex_endnote_link(destination, number) : number
+    "#{latex_endnote_target(id)}\\textsuperscript{#{text}}"
+  end
+
+  def format_endnote_list(items, _options)
+    "\\begin{enumerate}\n#{items.join}\\end{enumerate}"
+  end
+
+  def format_endnote_item(body, id, _options)
+    "  \\item{} #{latex_endnote_target(id)}#{body}\n"
+  end
+
+  def format_endnote_backlink(id, character)
+    link = "\\textsuperscript{\\hyperlink{redcloth-#{id}}{#{escape(character)}}} "
+    "\\ifdefined\\hyperlink#{link}\\fi{}"
+  end
+
+  def latex_endnote_link(id, text)
+    "\\ifdefined\\hyperlink\\hyperlink{redcloth-#{id}}{#{text}}\\else{#{text}}\\fi"
+  end
+
+  def latex_endnote_target(id)
+    return "" unless id
+
+    "\\ifdefined\\hypertarget\\hypertarget{redcloth-#{id}}{}\\fi{}"
+  end
 
   def escape(text)
     latex_esc(text)

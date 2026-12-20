@@ -14,6 +14,18 @@ describe "Benchmarking", :type => :formatter do
     expect(elapsed).to be < 1.0
   end
 
+  it "bounds identifier lookahead over repeated punctuation and dimension-like text" do
+    ["a-", "a.", "12x"].each do |part|
+      input = part * 24_000
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      output = RedCloth.new(input).to_html
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+      expect(output.gsub("&#215;", "x")).to eq("<p>#{input}</p>")
+      expect(elapsed).to be < 1.0
+    end
+  end
+
   it "should not be too slow" do
     # puts "Benchmarking version #{version} compiled in #{platform}..."
     fixtures.each do |name, doc|

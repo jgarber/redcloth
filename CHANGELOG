@@ -2,6 +2,7 @@
 
 * Restore JRuby support with a precompiled Java gem for JRuby 10.1.
 * Trim trailing URL parentheses without repeated URL scans while preserving balanced parentheses.
+* Support auto-numbered Textile endnotes in HTML and LaTeX, with clickable LaTeX citations and backlinks when <tt>hyperref</tt> is loaded. [dfriquet]
 * Preserve large starting numbers in ordered lists and continue numbering without overflow. [bart3r]
 * Fix cross-site scripting bypasses when rendering untrusted Textile with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>, including in <tt>:lite_mode</tt>. [Zack Loevseth]
 * Fix excessive processing and output growth triggered by malformed Textile and HTML input.
@@ -13,6 +14,7 @@
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
 * Restore numeric RGB and RGBA colors in Textile styles, including table rows. [Brian Sam-Bodden]
 * Add <tt>:no_smart_quotes</tt> to preserve straight quotes and apostrophes in HTML output. [Andrew Nimmo]
+* Preserve dimension-like license keys, filenames, and hexadecimal literals, and add <tt>:no_dimension_signs</tt> to disable dimension conversions. [Marek Kralewski]
 
 == 4.3.4 / Mar 13th, 2024
 
