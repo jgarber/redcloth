@@ -1,4 +1,6 @@
 source 'https://rubygems.org'
 gemspec
 
-gem 'rake-compiler', '~> 0.7.1'
+group :compilation do
+  gem 'rake-compiler', '~> 1.3.4'
+end

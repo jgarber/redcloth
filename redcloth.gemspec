@@ -1,7 +1,5 @@
 # -*- encoding: utf-8 -*-
-redcloth_dir = Dir.pwd =~ /redcloth\/tmp/ ? File.expand_path("../../../..", Dir.pwd) : File.expand_path("..", __FILE__)
-$LOAD_PATH.unshift File.join(redcloth_dir, 'lib')
-require "redcloth/version"
+require_relative 'lib/redcloth/version'
 
 Gem::Specification.new do |s|
   s.name        = "RedCloth"
