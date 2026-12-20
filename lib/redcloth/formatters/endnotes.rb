@@ -1,6 +1,32 @@
 module RedCloth::Formatters
-  module HTML
-    class Endnotes
+  module Endnotes
+    def endnote_reference(opts)
+      endnotes.token(:reference, opts)
+    end
+
+    def endnote_definition(opts)
+      endnotes.token(:definition, opts) + "\n"
+    end
+
+    def endnote_list(opts)
+      endnotes.token(:list, opts) + "\n"
+    end
+
+    private
+
+    def endnotes_enabled?
+      !lite_mode
+    end
+
+    def endnotes
+      @endnotes ||= Document.new(self)
+    end
+
+    def finish_transform(text)
+      @endnotes ? @endnotes.render(text) : text
+    end
+
+    class Document
       def initialize(formatter)
         @formatter = formatter
         # Scanner passes can be discarded when resolving link aliases. Only tokens
@@ -20,9 +46,9 @@ module RedCloth::Formatters
         "#{@prefix}#{index}\x02"
       end
 
-      def render(html)
-        ends_with_token = html.match?(/#{@pattern}\z/)
-        html = html.gsub(/#{@pattern}(\n?)/) do |marker|
+      def render(output)
+        ends_with_token = output.match?(/#{@pattern}\z/)
+        output = output.gsub(/#{@pattern}(\n?)/) do |marker|
           type, options = @tokens.fetch(Regexp.last_match(1).to_i)
           case type
           when :definition then collect_definition(options)
@@ -35,7 +61,7 @@ module RedCloth::Formatters
 
         @numbers = @references.keys.each_with_index.to_h { |label, index| [label, index + 1] }
 
-        html = html.gsub(/#{@pattern}(\n?)/) do |marker|
+        output = output.gsub(/#{@pattern}(\n?)/) do |marker|
           type, options = @tokens.fetch(Regexp.last_match(1).to_i)
           newline = Regexp.last_match(2)
           next marker unless type == :list
@@ -44,12 +70,12 @@ module RedCloth::Formatters
           list.empty? ? list : list + newline
         end
 
-        html.gsub!(@pattern) do
+        output.gsub!(@pattern) do
           _, options = @tokens.fetch(Regexp.last_match(1).to_i)
           render_reference(options)
         end
-        html.chomp! if ends_with_token
-        html
+        output.chomp! if ends_with_token
+        output
       end
 
       private
@@ -74,10 +100,10 @@ module RedCloth::Formatters
       def render_reference(options)
         number = @numbers.fetch(options[:label])
         id = "noteref-#{number}-#{options[:position]}"
-        attributes = attributes_for(options, id: @anchored_references[id] ? nil : id)
+        anchor = id unless @anchored_references[id]
         @anchored_references[id] = true
-        text = options[:no_link] ? number : %(<a href="#note-#{number}">#{number}</a>)
-        "<sup#{attributes}>#{text}</sup>"
+        destination = "note-#{number}" unless options[:no_link]
+        @formatter.send(:format_endnote_reference, number, anchor, destination, options)
       end
 
       def render_list(options)
@@ -90,12 +116,11 @@ module RedCloth::Formatters
           definition = @definitions[label]
           id = "note-#{number}" if number && !@anchored_notes[label]
           @anchored_notes[label] = true
-          attributes = attributes_for(definition || {}, id: id)
-          links = backlinks(label, definition, options)
-          body = definition ? definition[:text] : "Undefined Note [##{label}]."
-          "\t<li#{attributes}>#{links}#{body}</li>\n"
+          body = definition ? definition[:text] : @formatter.send(:escape, "Undefined Note [##{label}].")
+          body = backlinks(label, definition, options) + body
+          @formatter.send(:format_endnote_item, body, id, definition || {})
         end
-        "<ol#{attributes_for(options)}>\n#{items.join}</ol>"
+        @formatter.send(:format_endnote_list, items, options)
       end
 
       def backlinks(label, definition, options)
@@ -107,16 +132,12 @@ module RedCloth::Formatters
         character = options[:start_char] || "a"
         references.map do |reference|
           id = "noteref-#{@numbers.fetch(label)}-#{reference[:position]}"
-          link = %(<sup><a href="##{id}">#{character}</a></sup> )
+          link = @formatter.send(:format_endnote_backlink, id, character)
           character = character.succ
           link
         end.join
       end
-
-      def attributes_for(options, id: nil)
-        attributes = @formatter.send(:pba, options.dup.tap { |copy| copy.delete(:id) if id || options[:label] })
-        id ? %( id="#{id}"#{attributes}) : attributes
-      end
     end
+    private_constant :Document
   end
 end

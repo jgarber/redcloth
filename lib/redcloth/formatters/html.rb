@@ -1,8 +1,9 @@
 require 'strscan'
-require_relative 'html/endnotes'
+require_relative 'endnotes'
 
 module RedCloth::Formatters::HTML
   include RedCloth::Formatters::Base
+  include RedCloth::Formatters::Endnotes
   
   [:h1, :h2, :h3, :h4, :h5, :h6, :p, :pre, :div].each do |m|
     define_method(m) do |opts|
@@ -145,18 +146,6 @@ module RedCloth::Formatters::HTML
     "<p#{pba(opts)}><a href=\"#fnr#{no}\"><sup>#{no}</sup></a> #{opts[:text]}</p>\n"
   end
 
-  def endnote_reference(opts)
-    endnotes.token(:reference, opts)
-  end
-
-  def endnote_definition(opts)
-    endnotes.token(:definition, opts) + "\n"
-  end
-
-  def endnote_list(opts)
-    endnotes.token(:list, opts) + "\n"
-  end
-  
   def snip(opts)
     "<pre#{pba(opts)}><code>#{opts[:text]}</code></pre>\n"
   end
@@ -300,18 +289,30 @@ module RedCloth::Formatters::HTML
   
 private
 
-  def endnotes_enabled?
-    !lite_mode
+  def format_endnote_reference(number, id, destination, options)
+    attributes = endnote_attributes(options, id)
+    text = destination ? %(<a href="##{destination}">#{number}</a>) : number
+    "<sup#{attributes}>#{text}</sup>"
   end
 
-  def endnotes
-    @endnotes ||= Endnotes.new(self)
+  def format_endnote_list(items, options)
+    "<ol#{endnote_attributes(options, nil)}>\n#{items.join}</ol>"
   end
 
-  def finish_transform(text)
-    @endnotes ? @endnotes.render(text) : text
+  def format_endnote_item(body, id, options)
+    "\t<li#{endnote_attributes(options, id)}>#{body}</li>\n"
   end
-  
+
+  def format_endnote_backlink(id, character)
+    %(<sup><a href="##{id}">#{character}</a></sup> )
+  end
+
+  def endnote_attributes(options, id)
+    attributes = options.dup
+    attributes.delete(:id) if id || options[:label]
+    id ? %( id="#{id}"#{pba(attributes)}) : pba(attributes)
+  end
+
   # escapement for regular HTML (not in PRE tag)
   def escape(text)
     html_esc(text)
