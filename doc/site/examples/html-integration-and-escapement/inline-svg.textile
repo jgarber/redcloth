@@ -1,0 +1,4 @@
+<svg width="160" height="40" viewBox="0 0 160 40" role="img" aria-label="A circle and the literal text *Textile*">
+  <circle cx="20" cy="20" r="12" fill="#922b31" />
+  <text x="42" y="25">*Textile*</text>
+</svg>

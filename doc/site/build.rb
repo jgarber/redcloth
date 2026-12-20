@@ -56,9 +56,9 @@ class Manual
     "#{target.relative_path_from(@page)}/"
   end
 
-  def example(name)
+  def example(name, options: [])
     textile = (SOURCE_DIR / "examples/#{name}.textile").read(encoding: 'UTF-8')
-    html = RedCloth.new(textile).to_html
+    html = RedCloth.new(textile, options).to_html
 
     <<~HTML
       <div class="example">

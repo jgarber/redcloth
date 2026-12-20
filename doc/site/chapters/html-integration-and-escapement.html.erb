@@ -32,7 +32,7 @@
 
 <h3 id="inline-html">Inline HTML</h3>
 
-<p>You can use <span class="caps">HTML</span> right in your paragraph text, presuming the site administrator has not set :filter_html or :sanitize_html restrictions.</p>
+<p>You can use <span class="caps">HTML</span> right in your paragraph text, presuming the site administrator allows it. The administrator can use <code>:filter_html</code> to escape raw HTML or <code>:sanitize_html</code> to keep only allowed tags and attributes.</p>
 
 <%= example("html-integration-and-escapement/inline-html") %>
 
@@ -45,6 +45,12 @@
 <%= example("html-integration-and-escapement/block-html") %>
 
 <span id="more_block-html"></span>
+
+<h4 id="inline-svg">Inline SVG</h4>
+
+<p>When raw markup is allowed, RedCloth preserves an inline <code>&lt;svg&gt;</code> element and its contents. The asterisks inside the SVG text in this example appear literally.</p>
+
+<%= example("html-integration-and-escapement/inline-svg") %>
 
 <h3 id="no-textile">No Textile</h3>
 

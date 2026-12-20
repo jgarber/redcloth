@@ -7,6 +7,12 @@
 
 <span id="more_headings"></span>
 
+<h4 id="automatic-heading-ids">Automatic heading IDs</h4>
+
+<p>Pass <code>[:auto_heading_ids]</code> as the second argument to <code>RedCloth.new</code> to generate GitHub-style IDs in HTML. Repeated headings get unique IDs, and headings with explicit IDs keep them. Open <strong>Show HTML</strong> to see the IDs in this example.</p>
+
+<%= example("page-layout/automatic-heading-ids", options: [:auto_heading_ids]) %>
+
 <h3 id="block-quotations">Block quotations</h3>
 
 <p>Block quotations designate long quotations where a paragraph break is appropriate.  It ends with a blank line.</p>
@@ -44,6 +50,10 @@
 
 <span id="more_numbered-lists"></span>
 
+<p>Put the starting number immediately after <code>#</code> to start a new list at that number. The following items continue counting from there.</p>
+
+<%= example("page-layout/numbered-list-start") %>
+
 <h3 id="mixed-nested-lists">Mixed nested lists</h3>
 
 <p>You can nest ordered lists inside unordered lists and vice-versa.</p>
@@ -67,6 +77,12 @@
 <%= example("page-layout/footnotes") %>
 
 <span id="more_footnotes"></span>
+
+<h3 id="endnotes">Endnotes</h3>
+
+<p>Cite a named endnote with <code>[#name]</code>, define it with <code>note#name.</code>, and insert the list of notes with <code>notelist.</code> RedCloth numbers the notes in the order you first cite them. In HTML, each citation links to its note, and each note links back to its citations.</p>
+
+<%= example("page-layout/endnotes") %>
 
 <h3 id="tables">Tables</h3>
 

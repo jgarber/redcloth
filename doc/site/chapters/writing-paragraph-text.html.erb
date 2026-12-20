@@ -16,7 +16,7 @@
 
 <h3 id="line-breaks">Line breaks</h3>
 
-<p>Lines that don’t have a blank line in between are part of the same paragraph.</p>
+<p>Lines without a blank line between them are part of the same paragraph. By default, RedCloth turns a single newline into an HTML line break (<code>&lt;br /&gt;</code>). Set <code>doc.hard_breaks = false</code> on the RedCloth document before rendering to suppress those line breaks.</p>
 
 <%= example("writing-paragraph-text/line-breaks") %>
 
@@ -86,7 +86,7 @@
 
 <h3 id="dimension-sign">Dimension sign</h3>
 
-<p>The lowercase letter x between numbers becomes a dimension sign.</p>
+<p>The lowercase letter <code>x</code> between numbers can become a multiplication sign (×) in measurements. Use <code>:no_dimension_signs</code> to keep dimension notation such as <code>2x3</code> as typed in HTML and LaTeX output.</p>
 
 <%= example("writing-paragraph-text/dimension-sign") %>
 
