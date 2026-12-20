@@ -25,11 +25,11 @@ Gem::Specification.new do |s|
     }
   end
 
-  s.files            = Dir['.gemtest', '.rspec', 'CHANGELOG', 'LICENSE.txt', 'Gemfile', 'README.rdoc', 'Rakefile', 'doc/**/*', 'bin/**/*', 'lib/**/*', 'redcloth.gemspec', 'spec/**/*', 'tasks/**/*']
+  s.files            = Dir['.gemtest', '.rspec', 'CHANGELOG', 'LICENSE.txt', 'Gemfile', 'README.textile', 'Rakefile', 'doc/**/*', 'bin/**/*', 'lib/**/*', 'redcloth.gemspec', 'spec/**/*', 'tasks/**/*']
   s.test_files       = Dir['spec/**/*']
   s.executables      = ['redcloth']
-  s.extra_rdoc_files = ["README.rdoc", "LICENSE.txt", "CHANGELOG"]
-  s.rdoc_options     = ["--charset=UTF-8", "--line-numbers", "--inline-source", "--title", "RedCloth", "--main", "README.rdoc"]
+  s.extra_rdoc_files = ["LICENSE.txt", "CHANGELOG"]
+  s.rdoc_options     = ["--charset=UTF-8", "--line-numbers", "--inline-source", "--title", "RedCloth"]
   s.require_paths   += ["lib/case_sensitive_require", "ext"]
 
   s.files -= Dir['lib/**/*.bundle']
