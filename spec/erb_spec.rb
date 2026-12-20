@@ -1,10 +1,19 @@
-require 'open3'
 require 'rbconfig'
+require 'tempfile'
 require_relative 'spec_helper'
 
 describe "ERB helper" do
   def run_ruby(source)
-    Open3.capture3(RbConfig.ruby, '-I', $LOAD_PATH.join(File::PATH_SEPARATOR), '-e', source)
+    Tempfile.create('redcloth-erb-stdout') do |stdout|
+      Tempfile.create('redcloth-erb-stderr') do |stderr|
+        pid = Process.spawn(RbConfig.ruby, '-I', $LOAD_PATH.join(File::PATH_SEPARATOR), '-e', source,
+                            out: stdout, err: stderr)
+        _, status = Process.wait2(pid)
+        stdout.rewind
+        stderr.rewind
+        [stdout.read, stderr.read, status]
+      end
+    end
   end
 
   let(:render_helpers) do
