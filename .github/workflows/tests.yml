@@ -60,7 +60,10 @@ jobs:
           path: ext/redcloth_scan
 
       - name: Mark the generated sources newer than the checkout
-        run: ruby -rfileutils -e "FileUtils.touch(Dir['ext/redcloth_scan/redcloth_*.c'])"
+        shell: ruby {0}
+        run: |
+          require 'fileutils'
+          FileUtils.touch(Dir['ext/redcloth_scan/redcloth_*.c'])
 
       - name: Compile native extension and run specs
         run: bundle exec rake spec
