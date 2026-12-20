@@ -59,6 +59,9 @@ module RedCloth
     # Keep straight quotes and apostrophes when rendering HTML.
     attr_accessor :no_smart_quotes
 
+    # Skip dimension sign and prime conversions in measurements.
+    attr_accessor :no_dimension_signs
+
     # Returns a new RedCloth object, based on _string_, observing 
     # any _restrictions_ specified.
     #

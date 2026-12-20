@@ -183,6 +183,8 @@ module RedCloth::Formatters::HTML
   end
   
   def dim(opts)
+    return opts[:text] if no_dimension_signs
+
     opts[:text].gsub!('x', '&#215;')
     opts[:text].gsub!("'", '&#8242;')
     opts[:text].gsub!('"', '&#8243;')

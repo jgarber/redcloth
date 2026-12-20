@@ -11,3 +11,10 @@ describe "LaTeX" do
     }.not_to raise_error
   end
 end
+describe "LaTeX dimension signs" do
+  it "keeps literal dimensions with the option" do
+    input = %q{Size: 2x3, 2 x 3, 2.5" x 4".}
+
+    expect(RedCloth.new(input, [:no_dimension_signs]).to_latex.strip).to eq(input)
+  end
+end
