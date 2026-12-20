@@ -85,26 +85,26 @@ describe 'rendering untrusted Textile' do
   end
 
   ['<!-- ', '<script> '].each do |opener|
-    it "renders repeated unclosed #{opener.strip.inspect} openers without rescanning the suffix" do
+    it "renders repeated unclosed #{opener.strip.inspect} openers without rescanning the suffix", :parser_performance do
       input = 'p. ' + opener * 12_000
       elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
       expect(elapsed).to be < 1
     end
   end
 
-  it 'does not repeatedly scan malformed script openers before a closing tag' do
+  it 'does not repeatedly scan malformed script openers before a closing tag', :parser_performance do
     input = 'p. ' + '<script ' * 10_000 + '</script>'
     elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
     expect(elapsed).to be < 1
   end
 
-  it 'does not repeatedly scan unclosed bracketed inline code' do
+  it 'does not repeatedly scan unclosed bracketed inline code', :parser_performance do
     input = 'p. ' + '[@ ' * 8_000
     elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
     expect(elapsed).to be < 1
   end
 
-  it 'sanitizes repeated incomplete tags without repeated suffix scans' do
+  it 'sanitizes repeated incomplete tags without repeated suffix scans', :parser_performance do
     input = '<a ' * 10_000
     elapsed = Benchmark.realtime { RedCloth.new(input, [:sanitize_html]).to_html }
     expect(elapsed).to be < 1
