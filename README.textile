@@ -77,7 +77,7 @@ h3. ERB helpers
 
 If you use @textilize@ or its @t@ alias in ERB templates, add this require before rendering your templates:
 
-bc. require 'redcloth/erb_extension'
+bc. require 'redcloth/erb'
 
 This also loads RedCloth itself.
 
