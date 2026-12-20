@@ -37,13 +37,12 @@ describe "ERB helper" do
     expect(warnings).to be_empty
   end
 
-  it "renders with the automatically loaded helpers and tells users how to opt in" do
+  it "warns once across repeated calls to both automatically loaded helpers" do
     output, warnings, status = run_ruby("require 'redcloth'\n" + render_helpers)
 
     expect(status.success?).to eq(true), warnings
     expect(output).to eq(rendered_html)
-    expect(warnings.lines.size).to eq(4)
-    expect(warnings.lines.uniq).to eq([
+    expect(warnings.lines).to eq([
       "RedCloth will stop loading the ERB extension by default in the next release. " \
         "Add require \"redcloth/erb\" before using textilize or t.\n"
     ])
