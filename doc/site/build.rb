@@ -11,24 +11,23 @@ abort "Expected the checkout's native RedCloth extension" unless RedCloth::EXTEN
 class Manual
   SOURCE_DIR = Pathname.new(__dir__)
 
-  CAPTURES = {
-    'textile' => '20170215134449/http://redcloth.org/textile',
-    'writing-paragraph-text' => '20170121050529/http://redcloth.org:80/textile/writing-paragraph-text/',
-    'page-layout' => '20161126144416/http://redcloth.org:80/textile/page-layout',
-    'phrase-modifiers' => '20161127174109/http://redcloth.org:80/textile/phrase-modifiers',
-    'attributes' => '20161210115725/http://redcloth.org:80/textile/attributes',
-    'html-integration-and-escapement' => '20161212080923/http://redcloth.org:80/textile/html-integration-and-escapement'
-  }.freeze
+  CHAPTERS = %w[
+    textile
+    writing-paragraph-text
+    page-layout
+    phrase-modifiers
+    attributes
+    html-integration-and-escapement
+  ].freeze
 
   def initialize(output)
     @output = output
   end
 
   def build
-    CAPTURES.each do |chapter, capture|
+    CHAPTERS.each do |chapter|
       @page = Pathname.new(chapter == 'textile' ? 'textile' : "textile/#{chapter}")
       @site_root = Pathname.new('.').relative_path_from(@page)
-      @archive_url = "https://web.archive.org/web/#{capture}"
       @contents = render('contents.html.erb')
       @chapter = render("chapters/#{chapter}.html.erb")
       write(@page / 'index.html', render('layout.html.erb'))

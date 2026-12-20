@@ -4,7 +4,6 @@ The original RedCloth.org chapters are in `chapters/`. Each example points to a
 file in `examples/`. Edit that Textile file to change the displayed input,
 browser preview, and HTML source together. Keep the chapter paths and existing
 fragment IDs when editing the prose so links to specific sections keep working.
-Each published chapter links to the Wayback Machine capture used as its source.
 
 ## Build locally
 
