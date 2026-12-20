@@ -71,7 +71,9 @@ public class RedclothScanService implements BasicLibraryService {
     final byte[] data;
     final int orig_p = 0;
     final int pe;
-    final int eof = -1;
+    // The scanners use a NUL sentinel. Ragel 7 also checks eof before
+    // advancing p, which can be -1 after rewinding to the first byte.
+    final int eof = Integer.MIN_VALUE;
     final Terminator notextileEnd = new Terminator("</notextile>");
 
     int p, cs, act, nest;

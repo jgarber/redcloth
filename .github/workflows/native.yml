@@ -33,6 +33,7 @@ jobs:
           ruby-version: '4.0'
           bundler-cache: true
           apt-get: _update_ ragel clang-18 libclang-rt-18-dev
+      - uses: ./.github/actions/setup-ragel
 
       - name: Generate native sources
         run: bundle exec rake ragel
@@ -72,8 +73,9 @@ jobs:
       - name: Replay the fuzz inputs with the pure-Ruby parser
         run: |
           scanner_dir=$(mktemp -d "$RUNNER_TEMP/redcloth-ruby-parser.XXXXXX")
+          # Ragel 7.1 emits invalid Ruby for these scanners. Use the system Ragel 6.
           for machine in scan inline attributes; do
-            ragel -R -F1 "ragel/redcloth_$machine.rb.rl" -I ragel -o "$scanner_dir/redcloth_$machine.rb"
+            /usr/bin/ragel -R -F1 "ragel/redcloth_$machine.rb.rl" -I ragel -o "$scanner_dir/redcloth_$machine.rb"
           done
           export FUZZ_LAST_CASE="$RUNNER_TEMP/redcloth-ruby-case.txt"
           if ! timeout 90s bundle exec ruby -I"$scanner_dir" -Ilib test/fuzz_parser.rb Ruby; then

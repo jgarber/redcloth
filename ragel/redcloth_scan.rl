@@ -49,7 +49,7 @@
   blank_line = LF;
   endnote_or_bracketed_link = ("#" endnote_label "!"?) | ('"' chars? '":' chars?) ;
   alias_name = (chars - endnote_or_bracketed_link) %T "]"
-    | chars %T ("]" when endnotes_disabled) ;
+    | chars %T ("]" when !endnotes_enabled) ;
   link_alias = ( "[" >{ ASET("type", "ignore"); } %A alias_name %A uri %{ STORE_URL("href"); } ) ;
   horizontal_rule = '*'{3,} | '-'{3,} | '_'{3,} ;
   
@@ -104,9 +104,9 @@
   pre_block := |*
     EOF { ADD_BLOCKCODE(); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCKCODE(); };
-    double_return when not_extended { ADD_BLOCKCODE(); fgoto main; } ;
+    double_return when !extended { ADD_BLOCKCODE(); fgoto main; } ;
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); END_EXTENDED(); fgoto main; };
-    double_return next_block_start when not_extended { ADD_BLOCKCODE(); fgoto main; };
+    double_return next_block_start when !extended { ADD_BLOCKCODE(); fgoto main; };
     default => esc_pre;
   *|;
 
@@ -124,9 +124,9 @@
   notextile_block := |*
     EOF { ADD_BLOCK(); fgoto main; };
     double_return when extended { CAT(block); ADD_EXTENDED_BLOCK(); CAT(html); };
-    double_return when not_extended { ADD_BLOCK(); CAT(html); fgoto main; } ;
+    double_return when !extended { ADD_BLOCK(); CAT(html); fgoto main; } ;
     double_return next_block_start when extended { CAT(block); ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
-    double_return next_block_start when not_extended { ADD_BLOCK(); CAT(html); fgoto main; };
+    double_return next_block_start when !extended { ADD_BLOCK(); CAT(html); fgoto main; };
     default => cat;
   *|;
  
@@ -139,9 +139,9 @@
   bc := |*
     EOF {  ADD_BLOCKCODE();  INLINE(html, "bc_close");  SET_PLAIN_BLOCK("p"); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCKCODE(); CAT(html); };
-    double_return when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
+    double_return when !extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); CAT(html); RSTRIP_BANG(html); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); END_EXTENDED(); fgoto main; };
-    double_return next_block_start when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
+    double_return next_block_start when !extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
     default => esc_pre;
   *|;
 
@@ -149,11 +149,11 @@
     svg_open_tag => enter_embedded_svg;
     EOF { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCK(); };
-    double_return when not_extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
+    double_return when !extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     double_return next_block_start when extended { ADD_EXTENDED_BLOCK(); INLINE(html, "bq_close"); END_EXTENDED(); fgoto main; };
-    double_return next_block_start when not_extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
+    double_return next_block_start when !extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); INLINE(html, "bq_close"); END_EXTENDED(); fgoto main; };
-    html_end_terminating_block when not_extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
+    html_end_terminating_block when !extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     default => cat;
   *|;
 
@@ -161,11 +161,11 @@
     svg_open_tag => enter_embedded_svg;
     EOF { ADD_BLOCK(); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCK(); };
-    double_return when not_extended { ADD_BLOCK(); fgoto main; };
+    double_return when !extended { ADD_BLOCK(); fgoto main; };
     double_return next_block_start when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
-    double_return next_block_start when not_extended { ADD_BLOCK(); fgoto main; };
+    double_return next_block_start when !extended { ADD_BLOCK(); fgoto main; };
     html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
-    html_end_terminating_block when not_extended { ADD_BLOCK(); fgoto main; };
+    html_end_terminating_block when !extended { ADD_BLOCK(); fgoto main; };
     LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
     
     default => cat;

@@ -1,0 +1,25 @@
+name: Set up Ragel 7
+description: Build Ragel 7.1.0 and its C and Java generators from the Colm Suite
+runs:
+  using: composite
+  steps:
+    - name: Build Ragel
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        COLM_SUITE: colm-suite-2026.08
+        COLM_SHA256: ca5205036e8ab235df613072a670390c526b4c3c3949302f67748c97c3e176a3
+      run: |
+        curl --fail --silent --show-error --location --retry 3 \
+          "https://www.colm.net/files/colm-suite/2026.08/$COLM_SUITE.tar.gz" \
+          --output "$COLM_SUITE.tar.gz"
+        printf '%s  %s\n' "$COLM_SHA256" "$COLM_SUITE.tar.gz" | sha256sum --check
+        tar -xzf "$COLM_SUITE.tar.gz"
+        cd "$COLM_SUITE"
+        prefix="$RUNNER_TEMP/ragel-7"
+        ./configure --prefix="$prefix" --disable-install-colm > configure.log 2>&1 || { cat configure.log; exit 1; }
+        make -j "$(nproc)" > make.log 2>&1 || { tail -200 make.log; exit 1; }
+        make install > install.log 2>&1 || { tail -100 install.log; exit 1; }
+        "$prefix/bin/ragel" -v
+        "$prefix/bin/ragel-java" -v
+        printf '%s\n' "$prefix/bin" >> "$GITHUB_PATH"

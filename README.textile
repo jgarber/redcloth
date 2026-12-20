@@ -36,7 +36,7 @@ bc. gem install RedCloth --platform ruby
 
 h2. Compiling from a checkout
 
-Building from a Git checkout requires Ragel 6.3 or later and a C toolchain for CRuby. The Java scanner requires JRuby 10.1, JDK 21 or later, and Ragel 6.10 or 6.11 with Java generation support (@-J@).
+Building from a Git checkout requires Ragel 7.1 or later in the 7.x series. Install it from the "Colm Suite":https://www.colm.net/open-source/ragel/ and put its binaries on @PATH@. CRuby uses @ragel@ and a C toolchain. JRuby uses @ragel-java@, JRuby 10.1, and JDK 21 or later. The pure-Ruby fuzz tests use Ragel 6 with @-R@ because Ragel 7.1.0 generates invalid Ruby for these machines. Published gems include their generated sources or compiled scanners.
 
 Run @bundle install@, then @bundle exec rake compile@ to build the scanner, or @bundle exec rake spec@ to build it and run the tests. Under JRuby, @bundle exec rake package:java@ builds the precompiled gem in @pkg/@.
 
