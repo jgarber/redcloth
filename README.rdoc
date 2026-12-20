@@ -40,6 +40,21 @@ Building from a Git checkout requires a C toolchain and Ragel 6.3 or later.
 Run <tt>bundle install</tt>, then <tt>bundle exec rake compile</tt> to build
 the extension, or <tt>bundle exec rake spec</tt> to build it and run the tests.
 
+== Releasing
+
+On RubyGems.org, register a trusted publisher for <tt>RedCloth</tt> with owner
+<tt>jgarber</tt>, repository <tt>redcloth</tt>, workflow <tt>package.yml</tt>,
+and environment <tt>release</tt>.
+
+Update the version in <tt>lib/redcloth/version.rb</tt> and move the pending
+changelog entries under that version. After the release commit is on
+<tt>master</tt>, tag it with <tt>v</tt> followed by the gem version and push
+the tag. GitHub Actions verifies the source gem and all precompiled gems
+before publishing them to RubyGems.org.
+
+If a push to RubyGems fails partway through, rerun the failed publish job
+in the same workflow run to reuse the original artifacts.
+
 == Bugs
 
 Please submit bugs as issues to this repo.
