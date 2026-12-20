@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: error
 
   install:
-    name: Install gem (${{ matrix.os }})
+    name: Install source gem (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
     needs: build
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -68,11 +68,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-26, windows-latest]
+        ruby: ['3.4']
+        include:
+          - os: ubuntu-24.04
+            ruby: '2.4.10'
 
     steps:
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: ${{ matrix.ruby }}
+          bundler: none
 
       - uses: actions/download-artifact@v8
         with:
@@ -84,6 +89,7 @@ jobs:
         env:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
         run: |
+          require 'open3'
           require 'rbconfig'
           require 'tmpdir'
 
@@ -95,15 +101,25 @@ jobs:
             gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
 
             Dir.chdir(directory) do
-              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
-              system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
+              unless system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package)
+                abort 'Source gem installation failed'
+              end
+
+              smoke_test = <<~'RUBY'
                 spec = Gem.loaded_specs.fetch('RedCloth')
+                abort 'Expected the source gem' unless spec.platform.to_s == 'ruby' && !spec.extensions.empty?
                 abort 'Missing packaged LICENSE.txt' unless File.file?(File.join(spec.full_gem_path, 'LICENSE.txt'))
                 abort 'Native extension did not load' unless RedCloth::EXTENSION_LANGUAGE == 'C'
 
                 html = RedCloth.new('*hello*').to_html
                 abort "Unexpected Textile output: #{html.inspect}" unless html.strip == '<p><strong>hello</strong></p>'
               RUBY
+              abort 'Ruby API smoke test failed' unless system(gem_env, ruby, '-rredcloth', '-e', smoke_test)
+
+              cli = File.join(gem_home, 'bin', 'redcloth')
+              output, status = Open3.capture2(gem_env, ruby, cli, stdin_data: "*hello*\n")
+              abort "Unexpected CLI output: #{output.inspect}" unless status.success? && output.strip == '<p><strong>hello</strong></p>'
+              puts "Verified the source gem through the Ruby API and CLI on Ruby #{RUBY_VERSION}"
             end
           end
 
