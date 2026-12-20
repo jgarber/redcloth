@@ -27,6 +27,16 @@ describe 'rendering untrusted Textile' do
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<pre><code>example</code></pre>')
   end
 
+  it 'preserves whitespace between filtered pre and code tags' do
+    input = "<pre title=\"a < b\">\n  <code title=\"c < d\">example</code></pre>"
+    expect(RedCloth.new(input, [:filter_html]).to_html).to eq("<pre>\n  <code>example</code></pre>")
+  end
+
+  it 'escapes an unterminated raw opener passed to the formatter' do
+    formatter = RedCloth.new('', [:filter_html]).extend(RedCloth::Formatters::HTML)
+    expect(formatter.raw_preformatted(:text => " \t<pre <code")).to eq(" \t&lt;pre &lt;code")
+  end
+
   it 'escapes raw HTML in double-equals spans when filtering HTML' do
     input = '==<script>alert(1)</script>=='
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>')

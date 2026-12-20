@@ -264,10 +264,17 @@ module RedCloth::Formatters::HTML
   def raw_preformatted(opts)
     return opts[:text] unless filter_html
 
-    opts[:text].gsub(/<[^>]*>/) do |tag|
+    scanner = StringScanner.new(opts[:text])
+    output = opts[:text].byteslice(0, 0)
+    while (prefix = scanner.scan_until(/(?=<)/))
+      output << prefix
+      tag = scanner.scan_until(/>/)
+      return output << escape_pre(scanner.rest) unless tag
+
       name = tag[/\A<(pre|code)(?=[\s\/>])/, 1]
-      name ? "<#{name}>" : escape_pre(tag)
+      output << (name ? "<#{name}>" : escape_pre(tag))
     end
+    output << scanner.rest
   end
   
 private
@@ -342,7 +349,7 @@ private
       next candidate if candidate.match?(/\A<[^A-Za-z!?\/<\x00]/)
 
       tag = /\A<(\/?)([A-Za-z][A-Za-z0-9:_-]*)(?=[ \t\n\f\/>])(.*)>\z/m.match(candidate)
-      next candidate.sub('<', '&lt;') unless tag
+      next candidate.gsub('<', '&lt;') unless tag
 
       name = tag[2].downcase
       next(block_given? ? yield(candidate) : '') unless allowed_tags.key?(name)
