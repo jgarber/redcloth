@@ -73,6 +73,14 @@ Just a simple test.
 EOD
 puts doc.to_html</code></pre>
 
+h3. ERB helpers
+
+If you use @textilize@ or its @t@ alias in ERB templates, add this require before rendering your templates:
+
+bc. require 'redcloth/erb_extension'
+
+This also loads RedCloth itself. RedCloth will stop loading the ERB helpers by default in the next release.
+
 h2. What is Textile?
 
 Textile is a simple formatting style for text documents, loosely based on some HTML conventions.
