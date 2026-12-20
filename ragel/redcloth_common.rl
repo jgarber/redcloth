@@ -80,8 +80,9 @@
   NameChar = [\-A-Za-z0-9._:?] ;
   Name = [A-Za-z_:] NameChar* ;
   NameAttr = NameChar+ ;
-  Q1Attr = [^']* ;
-  Q2Attr = [^"]* ;
+  # Stop at the end-of-input sentinel when a quote has no closing delimiter.
+  Q1Attr = (default - "'")* ;
+  Q2Attr = (default - '"')* ;
   UnqAttr = ( space | [^ \t\r\n<>"'] [^ \t\r\n<>]* ) ;
   Nmtoken = NameChar+ ;
   Attr =  NameAttr "="  ('"' Q2Attr '"' | "'" Q1Attr "'" ) space* ;
