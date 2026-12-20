@@ -1,0 +1,203 @@
+h1. RedCloth - Textile parser for Ruby
+
+* "GitHub repository":https://github.com/jgarber/redcloth
+* "API reference":https://gemdocs.org/gems/RedCloth/latest/
+* Maintainer: "Helio Cola":https://github.com/heliocola
+* License: MIT
+
+!https://img.shields.io/gem/v/RedCloth(RubyGems version)!:https://rubygems.org/gems/RedCloth !https://github.com/jgarber/redcloth/actions/workflows/tests.yml/badge.svg?branch=master(Tests)!:https://github.com/jgarber/redcloth/actions/workflows/tests.yml !https://github.com/jgarber/redcloth/actions/workflows/package.yml/badge.svg?branch=master(Gem package)!:https://github.com/jgarber/redcloth/actions/workflows/package.yml
+
+RedCloth is a Ruby library for converting Textile into HTML.
+
+h2. Installing
+
+RedCloth can be installed via RubyGems:
+
+bc. gem install RedCloth
+
+h3. Precompiled gems
+
+If a precompiled gem is available for your platform and Ruby version, RubyGems selects it automatically and no compiler is needed. The release workflow builds precompiled gems for Ruby 3.3, 3.4, and 4.0 on these platforms:
+
+* Apple Silicon macOS 15 or newer (@arm64-darwin@).
+* 64-bit x86 Linux with glibc 2.35 or newer (@x86_64-linux-gnu@).
+* 64-bit Windows with UCRT (@x64-mingw-ucrt@).
+
+For JRuby 10.1, RubyGems selects the @java@ gem. It includes the compiled Java scanner and requires Java 21 or later.
+
+If no matching precompiled gem is available, RubyGems installs the source gem and compiles its C extension during installation. This requires a C compiler and Ruby headers. The source gem includes the generated C files.
+
+To explicitly select the source gem, for example on an older OS, run:
+
+bc. gem install RedCloth --platform ruby
+
+h2. Compiling from a checkout
+
+Building from a Git checkout requires Ragel 6.3 or later and a C toolchain for CRuby. The Java scanner requires JRuby 10.1, JDK 21 or later, and Ragel 6.10 or 6.11 with Java generation support (@-J@).
+
+Run @bundle install@, then @bundle exec rake compile@ to build the scanner, or @bundle exec rake spec@ to build it and run the tests. Under JRuby, @bundle exec rake package:java@ builds the precompiled gem in @pkg/@.
+
+h2. Releasing
+
+# Open a release PR that updates @lib/redcloth/version.rb@ and moves the @Unreleased@ entries in @CHANGELOG@ under a heading with the new version and release date. Merge it after the source tests and package-install checks pass.
+# Tag the merged release commit on @master@ with @v@ followed by the exact gem version, such as @v4.3.5@. A maintainer authorized to create release tags pushes the tag to @origin@.
+# Follow the "Gem package workflow":https://github.com/jgarber/redcloth/actions/workflows/package.yml for the tag. It tests installation of the source gem and the precompiled gems for macOS, Linux, Windows, and JRuby, then publishes those same artifacts to RubyGems.org through Trusted Publishing.
+
+If publishing fails partway through, rerun the failed publish job in the same workflow run. It reuses the tested artifacts and skips gems that RubyGems already has with matching checksums.
+
+The one-time RubyGems.org Trusted Publishing configuration for @RedCloth@ uses owner @jgarber@, repository @redcloth@, workflow @package.yml@, and environment @release@.
+
+h2. Bugs
+
+Please submit bugs as issues to this repo.
+
+h2. Using RedCloth
+
+RedCloth is simply an extension of the @String@ class that can handle Textile formatting.  Use it like a @String@ and output HTML with its @RedCloth#to_html@ method.
+
+While the gem name is @RedCloth@, the filename to @require@ is @redcloth@ (all lowercase).
+
+Simple use:
+
+<pre><code>require 'redcloth'
+
+text = "This is *my* text."
+RedCloth.new(text).to_html</code></pre>
+
+Multi-line example:
+
+<pre><code>doc = RedCloth.new <<EOD
+h2. Test document
+
+Just a simple test.
+EOD
+puts doc.to_html</code></pre>
+
+h2. What is Textile?
+
+Textile is a simple formatting style for text documents, loosely based on some HTML conventions.
+
+h2. Sample Textile Text
+
+<pre><code>h2. This is a title
+
+h3. This is a subhead
+
+This is a bit of paragraph.
+
+bq. This is a blockquote.</code></pre>
+
+h2. Writing Textile
+
+A Textile document consists of paragraphs.  Paragraphs can be specially formatted by adding a small instruction to the beginning of the paragraph.
+
+bc. h3.     Header 3.
+bq.     Blockquote.
+#       Numeric list.
+*       Bulleted list.
+
+h2. Quick Phrase Modifiers
+
+Quick phrase modifiers are also included, to allow formatting of small portions of text within a paragraph.
+
+<pre><code>_emphasis_
+__italicized__
+*strong*
+**bold**
+??citation??
+-deleted text-
++inserted text+
+^superscript^
+~subscript~
+@code@
+%(classname)span%
+
+==notextile== (leave text alone)</code></pre>
+
+h2. Links
+
+To make a hypertext link, put the link text in "quotation marks" followed immediately by a colon and the URL of the link.
+
+Optional: text in (parentheses) following the link text, but before the closing quotation mark, will become a title attribute for the link, visible as a tool tip when a cursor is above it.
+
+Example:
+
+bc. "This is a link (This is a title)":http://www.textism.com
+
+Will become:
+
+bc. <a href="http://www.textism.com" title="This is a title">This is a link</a>
+
+h2. Images
+
+To insert an image, put the URL for the image inside exclamation marks.
+
+Optional: text that immediately follows the URL in (parentheses) will be used as the Alt text for the image. Images on the web should always have descriptive Alt text for the benefit of readers using non-graphical browsers.
+
+Optional: place a colon followed by a URL immediately after the closing ! to make the image into a link.
+
+Example:
+
+bc. !http://www.textism.com/common/textist.gif(Textist)!
+
+Will become:
+
+bc. <img src="http://www.textism.com/common/textist.gif" alt="Textist" />
+
+With a link:
+
+bc. !/common/textist.gif(Textist)!:http://textism.com
+
+Will become:
+
+bc. <a href="http://textism.com"><img src="/common/textist.gif" alt="Textist" /></a>
+
+h2. Defining Acronyms
+
+HTML allows authors to define acronyms via the tag. The definition appears as a tool tip when a cursor hovers over the acronym. A crucial aid to clear writing, this should be used at least once for each acronym in documents where they appear.
+
+To quickly define an acronym in Textile, place the full text in (parentheses) immediately following the acronym.
+
+Example:
+
+bc. ACLU(American Civil Liberties Union)
+
+Will become:
+
+bc. <acronym title="American Civil Liberties Union">ACLU</acronym>
+
+h2. Adding Tables
+
+In Textile, simple tables can be added by separating each column by a pipe.
+
+bc. |a|simple|table|row|
+|And|Another|table|row|
+
+Styles are applied with curly braces.
+
+bc. table{border:1px solid black}.
+{background:#ddd;color:red}. |a|red|row|
+
+h2. Rendering options
+
+Pass options as an array of symbols in the second argument to @RedCloth.new@.
+
+h3. Filtering HTML
+
+Raw HTML is allowed by default. Use @:filter_html@ to escape raw HTML such as script tags.
+
+bc. RedCloth.new("<script>alert(1)</script>", [:filter_html]).to_html
+# => "&lt;script&gt;alert(1)&lt;/script&gt;"
+
+* @:sanitize_html@ keeps allowed HTML tags and attributes and strips other markup.
+* @:filter_styles@ omits Textile style attributes.
+* @:filter_classes@ omits Textile class attributes.
+* @:filter_ids@ omits Textile ID attributes.
+
+h3. Typography and layout
+
+* @:no_smart_quotes@ keeps straight quotes and apostrophes in HTML output.
+* @:no_dimension_signs@ keeps dimension notation such as @2x3@ as typed in HTML and LaTeX output.
+* @:no_span_caps@ omits the spans normally added around capitalized words.
+* @:lite_mode@ renders inline markup only.
+* To suppress HTML line breaks for single newlines, set @doc.hard_breaks = false@.
