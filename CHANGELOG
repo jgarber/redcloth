@@ -1,5 +1,6 @@
 == Unreleased
 
+* Preserve large starting numbers in ordered lists and continue numbering without overflow. [bart3r]
 * Fix cross-site scripting bypasses when rendering untrusted Textile with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>, including in <tt>:lite_mode</tt>. [Zack Loevseth]
 * Fix excessive processing and output growth triggered by malformed Textile and HTML input.
 * Avoid quadratic rendering time for long runs of exclamation marks. [LucasZerone]
