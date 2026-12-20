@@ -5,6 +5,7 @@ module RedCloth::Formatters
       opts[:text]
     end
     alias_method :notextile, :ignore
+    alias_method :raw_preformatted, :ignore
     
     def redcloth_version(opts)
       p(:text => "#{opts[:prefix]}#{RedCloth::VERSION}")
