@@ -82,7 +82,11 @@ module RedCloth
     end
 
     #
-    # Generates HTML from the Textile contents.
+    # Render Textile acronyms as <tt>abbr</tt> in HTML5 output.
+    attr_writer :html5
+
+    # Generates HTML from the Textile contents. Pass +:html5+ to render
+    # Textile acronyms as <tt>abbr</tt> for this call.
     #
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"
@@ -90,7 +94,11 @@ module RedCloth
     def to_html( *rules )
       apply_rules(rules)
   
-      to(RedCloth::Formatters::HTML)
+      return to(RedCloth::Formatters::HTML) unless rules.include?(:html5)
+
+      document = clone
+      document.html5 = true
+      document.to(RedCloth::Formatters::HTML)
     end
 
     #
