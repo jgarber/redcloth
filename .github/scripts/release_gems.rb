@@ -8,7 +8,7 @@ mode, directory = ARGV
 abort 'Usage: release_gems.rb check|publish DIRECTORY' unless %w[check publish].include?(mode) && directory
 
 gem_name = 'RedCloth'
-platforms = %w[ruby arm64-darwin x86_64-linux-gnu x64-mingw-ucrt]
+platforms = %w[ruby arm64-darwin x86_64-linux-gnu x64-mingw-ucrt java]
 files = Dir.glob('*.gem', base: directory).sort.map { |name| File.join(directory, name) }
 packages = files.map { |file| [file, Gem::Package.new(file).spec] }
 versions = packages.map { |_, spec| spec.version.to_s }.uniq

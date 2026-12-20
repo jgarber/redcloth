@@ -6,13 +6,27 @@ CLEAN.include [
 ]
 CLOBBER.include [
   'pkg',
-  '**/*.{c,java}',
+  '**/*.c',
   'lib/**/*.{bundle,so,o,obj,pdb,lib,def,exp,jar}',
   'lib/redcloth_scan.rb',
 ]
 
-require 'rake/extensiontask'
 require_relative 'ragel_extension_task'
 
-gemspec = Gem::Specification.load(File.expand_path('../redcloth.gemspec', __dir__))
-Rake::RagelExtensionTask.new('redcloth_scan', gemspec)
+if RUBY_ENGINE == 'jruby'
+  require_relative 'java_extension_task'
+  Rake::JavaExtensionTask.new
+else
+  require 'rake/extensiontask'
+
+  class Rake::RagelExtensionTask < Rake::ExtensionTask
+    include Rake::RagelGenerationTasks
+
+    def lang
+      'c'
+    end
+  end
+
+  gemspec = Gem::Specification.load(File.expand_path('../redcloth.gemspec', __dir__))
+  Rake::RagelExtensionTask.new('redcloth_scan', gemspec)
+end

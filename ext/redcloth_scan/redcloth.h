@@ -1,6 +1,7 @@
 #ifndef redcloth_h
 #define redcloth_h
 
+#include <stddef.h>
 #include <string.h>
 
 #ifndef RARRAY_LEN
@@ -147,32 +148,43 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
     rb_hash_aset(attr_regs, ID2SYM(rb_intern(T)), Qnil); \
   }
 
+/* Count parentheses only once, when the trailing punctuation reaches a ')'. */
+static inline char *redcloth_trim_url(char *start, char *end)
+{
+  ptrdiff_t balance = 0;
+  int counted_parentheses = 0;
+  while (end > start) {
+    switch (end[-1]) {
+      case ')':
+        if (!counted_parentheses) {
+          for (char *cursor = start; cursor < end; ++cursor) {
+            if (*cursor == '(') ++balance;
+            if (*cursor == ')') --balance;
+          }
+          counted_parentheses = 1;
+        }
+        if (balance == 0) return end;
+        ++balance;
+        break;
+      case '(':
+        if (counted_parentheses) --balance;
+        break;
+      case '!': case '"': case '#': case '$': case '%': case ']': case '[': case '&': case '\'':
+      case '*': case '+': case ',': case '-': case '.': case ':':
+      case ';': case '=': case '?': case '@': case '\\': case '^': case '_':
+      case '`': case '|': case '~':
+        break;
+      default:
+        return end;
+    }
+    --end;
+  }
+  return end;
+}
+
 #define STORE_URL(T) \
   if (p > reg && reg >= ts) { \
-    char punct = 1; \
-    while (p > reg && punct == 1) { \
-      switch (*(p - 1)) { \
-        case ')': \
-          { /*needed to keep inside chars scoped for less memory usage*/\
-            char *temp_p = p - 1; \
-            signed char level = -1; \
-            while (temp_p > reg) { \
-              switch(*(temp_p - 1)) { \
-                case '(': ++level; break; \
-                case ')': --level; break; \
-              } \
-              --temp_p; \
-            } \
-            if (level == 0) { punct = 0; } else { --p; } \
-          } \
-          break;  \
-        case '!': case '"': case '#': case '$': case '%': case ']': case '[': case '&': case '\'': \
-        case '*': case '+': case ',': case '-': case '.': case '(':  case ':':  \
-        case ';': case '=': case '?': case '@': case '\\': case '^': case '_': \
-        case '`': case '|': case '~': p--; break; \
-        default: punct = 0; \
-      } \
-    } \
+    p = redcloth_trim_url(reg, p); \
     te = p; \
   } \
   STORE(T); \

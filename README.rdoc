@@ -26,6 +26,9 @@ precompiled gems for Ruby 3.3, 3.4, and 4.0 on these platforms:
 * 64-bit x86 Linux with glibc 2.35 or newer (<tt>x86_64-linux-gnu</tt>).
 * 64-bit Windows with UCRT (<tt>x64-mingw-ucrt</tt>).
 
+For JRuby 10.1, RubyGems selects the <tt>java</tt> gem. It includes the
+compiled Java scanner and requires Java 21 or later.
+
 If no matching precompiled gem is available, RubyGems installs the source gem
 and compiles its C extension during installation. This requires a C compiler
 and Ruby headers. The source gem includes the generated C files.
@@ -36,9 +39,14 @@ To explicitly select the source gem, for example on an older OS, run:
 
 == Compiling from a checkout
 
-Building from a Git checkout requires a C toolchain and Ragel 6.3 or later.
+Building from a Git checkout requires Ragel 6.3 or later and a C toolchain
+for CRuby. The Java scanner requires JRuby 10.1, JDK 21 or later,
+and Ragel 6.10 or 6.11 with Java generation support (<tt>-J</tt>).
+
 Run <tt>bundle install</tt>, then <tt>bundle exec rake compile</tt> to build
-the extension, or <tt>bundle exec rake spec</tt> to build it and run the tests.
+the scanner, or <tt>bundle exec rake spec</tt> to build it and run the tests.
+Under JRuby, <tt>bundle exec rake package:java</tt> builds the precompiled gem
+in <tt>pkg/</tt>.
 
 == Releasing
 

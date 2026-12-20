@@ -29,10 +29,30 @@ jobs:
       - name: Compile native extension and run specs
         run: bundle exec rake spec
 
+  specs-jruby:
+    name: Specs (ubuntu-latest, JRuby 10.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ruby/setup-ruby-pkgs@v1
+        with:
+          ruby-version: jruby-10.1
+          bundler-cache: true
+          apt-get: _update_ ragel
+
+      - name: Compile Java scanner and run specs
+        run: bundle exec rake spec
+
   required:
     name: Source tests passed
     if: ${{ always() }}
-    needs: specs
+    needs: [specs, specs-jruby]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -40,4 +60,5 @@ jobs:
       - name: Require every source test job to pass
         env:
           SPECS_RESULT: ${{ needs.specs.result }}
-        run: test "$SPECS_RESULT" = success
+          JRUBY_SPECS_RESULT: ${{ needs.specs-jruby.result }}
+        run: test "$SPECS_RESULT" = success && test "$JRUBY_SPECS_RESULT" = success

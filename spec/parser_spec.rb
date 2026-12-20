@@ -90,6 +90,20 @@ describe RedCloth do
     RedCloth.new(input).to_html.should == html
   end
   
+  it "keeps balanced URL parentheses and trims a long mixed punctuation suffix" do
+    url = 'https://example.test/nested(page)'
+    suffix = ')' * 300 + '()!'
+    input = %("link":#{url}#{suffix})
+
+    expect(RedCloth.new(input).to_html).to eq(%(<p><a href="#{url}">link</a>#{suffix}</p>))
+  end
+
+  it "resolves aliases whose URL trims to an empty value" do
+    input = %([id]#\n\n"label":id)
+
+    expect(RedCloth.new(input).to_html).to eq("<p>#</p>\n<p><a href=\"\">label</a></p>")
+  end
+
   it "should strip carriage returns" do
     input = "This is a paragraph\r\n\r\nThis is a\r\nline break.\r\n\r\n<div>\r\ntest\r\n\r\n</div>"
     html = "<p>This is a paragraph</p>\n<p>This is a<br />\nline break.</p>\n<div>\n<p>test</p>\n</div>"
@@ -130,6 +144,16 @@ describe RedCloth do
       output.encoding.to_s.should == "ISO-8859-1"
     end
     
+    it "preserves the document encoding in link text and titles" do
+      input = '"café (très <bien>)":https://example.test'.encode("ISO-8859-1")
+      expected = '<p><a href="https://example.test" title="très &lt;bien&gt;">café</a></p>'.encode(input.encoding)
+
+      output = RedCloth.new(input).to_html
+
+      expect(output.encoding).to eq(input.encoding)
+      expect(output).to eq(expected)
+    end
+
     it "should not raise ArgumentError: invalid byte sequence" do
       s = "\xa3".dup
       s.force_encoding 'iso-8859-1'
