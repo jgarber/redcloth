@@ -83,6 +83,11 @@ describe RedCloth do
     RedCloth.new(failing_input).to_html.should_not match(/<li>$/)
   end
   
+  it "preserves non-ASCII text and the bytes that follow it" do
+    expect(RedCloth.new("Müller 😀 *lives* in 東京").to_html)
+      .to eq("<p>Müller 😀 <strong>lives</strong> in 東京</p>")
+  end
+
   if RUBY_VERSION > "1.9.0"
     it "should preserve character encoding" do
       input = "This is an ISO-8859-1 string".dup
