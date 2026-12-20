@@ -55,10 +55,9 @@ describe "ERB helper" do
     expect(warnings).to be_empty
   end
 
-  ["require 'redcloth/erb'\n",
-   "require 'redcloth'\nrequire 'redcloth/erb'\n",
-   "require 'erb'\nrequire 'redcloth/erb'\n",
-   "require 'redcloth/erb_extension'\n"].each do |requires|
+  ["require 'redcloth/erb_extension'\n",
+   "require 'redcloth'\nrequire 'redcloth/erb_extension'\n",
+   "require 'erb'\nrequire 'redcloth/erb_extension'\n"].each do |requires|
     it "renders without warnings after #{requires.lines.map(&:strip).join(' then ')}" do
       output, warnings, status = run_ruby(requires + render_helpers)
 

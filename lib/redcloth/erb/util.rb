@@ -6,7 +6,7 @@ class ERB
     #
     # A utility method for transforming Textile in _s_ to HTML.
     #
-    # 	require "redcloth/erb"
+    # 	require "redcloth/erb_extension"
     #
     # 	puts textilize("Isn't ERB *great*?")
     #

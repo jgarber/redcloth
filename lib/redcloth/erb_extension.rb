@@ -1,1 +1,2 @@
-require 'redcloth/erb'
+require 'redcloth'
+require 'redcloth/erb/util'
