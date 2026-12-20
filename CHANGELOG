@@ -2,6 +2,7 @@
 
 * Fix native extension builds in C23 mode by using typed C function definitions. [Gabriel Mazetto, #101]
 * Add GitHub Actions - Ubuntu, macOS, & Windows, Ruby 2.4 thru head, misc updates [MSP-Greg]
+* Preserve document content after an HTML tag with an unterminated quoted attribute. [#93, #114]
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
 
 == 4.3.4 / Mar 13th, 2024
