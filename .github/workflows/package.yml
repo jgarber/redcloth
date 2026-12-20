@@ -296,3 +296,17 @@ jobs:
               abort 'Unexpected Textile output' unless RedCloth.new('*hello*').to_html.strip == '<p><strong>hello</strong></p>'
             RUBY
           end
+
+  required:
+    name: Package installs passed
+    if: ${{ always() }}
+    needs: [install, install-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every package install job to pass
+        env:
+          SOURCE_INSTALL_RESULT: ${{ needs.install.result }}
+          NATIVE_INSTALL_RESULT: ${{ needs.install-native.result }}
+        run: test "$SOURCE_INSTALL_RESULT" = success && test "$NATIVE_INSTALL_RESULT" = success
