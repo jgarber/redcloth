@@ -38,6 +38,26 @@ describe RedCloth do
     RedCloth.new(%Q{|one || |\nthree | four |}).to_html.should =~ /td/
   end
   
+  it "preserves content after an unterminated quoted HTML attribute" do
+    input = %(<b><i>Before <a href="https://example.com”>Website</a> after</i></b>)
+
+    output = RedCloth.new(input).to_html
+    expect(output).to include("&lt;a", "Website", "after</i></b>")
+  end
+
+  it "preserves content after an unterminated single-quoted block attribute" do
+    input = "<div title='oops>broken</div> tail"
+
+    expect(RedCloth.new(input, [:filter_html]).to_html)
+      .to eq("<p>&lt;div title=&#8217;oops&gt;broken&lt;/div&gt; tail</p>")
+  end
+
+  it "accepts greater-than signs inside a closed quoted HTML attribute" do
+    input = %(<b title="left > right">fine</b>)
+
+    expect(RedCloth.new(input).to_html).to eq("<p>#{input}</p>")
+  end
+
   it "should not segfault on an unfinished html block with filter_html" do
     lambda { RedCloth.new(%Q{<hr> Some text}, [:filter_html]).to_html }.should_not raise_error
   end
@@ -94,6 +114,11 @@ describe RedCloth do
     RedCloth.new(failing_input).to_html.should_not match(/<li>$/)
   end
   
+  it "preserves non-ASCII text and the bytes that follow it" do
+    expect(RedCloth.new("Müller 😀 *lives* in 東京").to_html)
+      .to eq("<p>Müller 😀 <strong>lives</strong> in 東京</p>")
+  end
+
   if RUBY_VERSION > "1.9.0"
     it "should preserve character encoding" do
       input = "This is an ISO-8859-1 string".dup

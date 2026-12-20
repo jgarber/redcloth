@@ -277,3 +277,8 @@ name: with link and title and text afterward
 in: "!/image_r.jpg(description)!:image.jpg text."
 html: |-
   <p><a href="image.jpg"><img src="/image_r.jpg" title="description" alt="description" /></a> text.</p>
+
+---
+name: image path beginning with an exclamation mark
+in: '!!relative.png!'
+html: '<p><img src="!relative.png" alt="" /></p>'

@@ -16,7 +16,7 @@
   start_tag = start_tag_noactions >X >A %T ;
   empty_tag = empty_tag_noactions >X >A %T ;
   end_tag = end_tag_noactions >X >A %T ;
-  html_comment = ("<!--" (default+) :>> "-->") >X >A %T;
+  html_comment = ("<!-" ("-" when has_comment_end) (default+) :>> "-->") >X >A %T;
   html_break = ("<br" space* AttrSet* (AttrEnd)? "/"? ">" LF?) >X >A %T ;
   
   # links
@@ -44,8 +44,10 @@
 
   # markup
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
-  code = ("@" >X mtext >A %T :> "@") | ("[@" >X default+ >A %T :>> "@]") ;
-  script_tag = ( "<script" [^>]* ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
+  code = ("@" >X mtext >A %T :> "@") | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
+  # A '<' outside an attribute value ends a malformed opening tag.
+  script_attributes = ((default - [<>"']) | '"' (default - '"')* '"' | "'" (default - "'")* "'")* ;
+  script_tag = ( "<scrip" ("t" when has_script_end) script_attributes ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
   strong = "["? "*" >X mtext >A %T :> "*" "]"? ;
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
@@ -113,7 +115,7 @@
     bracketed_link { PARSE_LINK_ATTR("name"); PASS(block, "name", "link"); };
     
     code { PASS_CODE(block, "text", "code"); };
-    code_tag_start { CAT(block); fgoto code_tag; };
+    code_tag_start { RAW_PREFORMATTED(block); fgoto code_tag; };
     notextile { INLINE(block, "notextile"); };
     strong { PARSE_ATTR("text"); PASS(block, "text", "strong"); };
     b { PARSE_ATTR("text"); PASS(block, "text", "b"); };
@@ -129,7 +131,7 @@
     span { PARSE_ATTR("text"); PASS(block, "text", "span"); };
     span_phrase { PARSE_ATTR("text"); PASS(block, "text", "span_phrase"); };
     cite { PARSE_ATTR("text"); PASS(block, "text", "cite"); };
-    ignore => ignore;
+    ignore { INLINE(block, "notextile"); };
     snip { PASS(block, "text", "snip"); };
     quote1 { PASS(block, "text", "quote1"); };
     quote2 { PASS(block, "text", "quote2"); };
@@ -158,6 +160,8 @@
     redcloth_version { INLINE(block, "inline_redcloth_version"); };
     
     other_phrase => esc;
+    # Consume a failed run together so image lookahead does not retry each suffix.
+    "!"+ => esc;
     PUNCT => esc;
     space => esc;
     

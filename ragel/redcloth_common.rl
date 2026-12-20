@@ -20,7 +20,8 @@
   id = [A-Za-z0-9\-_]+ ;
   style_chars = [A-Za-z0-9: ;\-_#&.%'"];
   style_url = "url(" [a-z0-9'".\\/#?=+@_\-]+ ")";
-  style = style_chars (style_chars+ | style_url)* ; # maybe put in uri when in url()
+  style_rgb = "rgb"i "a"i? "(" [0-9eE.,% /+\-\t]+ ")" ;
+  style = style_chars (style_chars+ | style_url | style_rgb)* ; # maybe put in uri when in url()
   language = [a-z\-_]+ ;
 
   A_LEFT = "<" %{ ATTR_SET("align", "left"); } ;
@@ -80,8 +81,9 @@
   NameChar = [\-A-Za-z0-9._:?] ;
   Name = [A-Za-z_:] NameChar* ;
   NameAttr = NameChar+ ;
-  Q1Attr = [^']* ;
-  Q2Attr = [^"]* ;
+  # Stop at the end-of-input sentinel when a quote has no closing delimiter.
+  Q1Attr = (default - "'")* ;
+  Q2Attr = (default - '"')* ;
   UnqAttr = ( space | [^ \t\r\n<>"'] [^ \t\r\n<>]* ) ;
   Nmtoken = NameChar+ ;
   Attr =  NameAttr "="  ('"' Q2Attr '"' | "'" Q1Attr "'" ) space* ;
@@ -94,7 +96,7 @@
   code_tag_start = "<code" [^>]* ">" ;
   code_tag_end = "</code>" ;
   
-  notextile = "<notextile>" >X LF? default+ >A %T :>> "</notextile>";
+  notextile = ("<notextile" (">" when has_notextile_end)) >X LF? default+ >A %T :>> "</notextile>";
   
   # URI tokens (lifted from Mongrel)
   CTL = (cntrl | 127);

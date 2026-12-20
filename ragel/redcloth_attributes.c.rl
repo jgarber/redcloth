@@ -10,6 +10,9 @@
 %%{
 
   machine redcloth_attributes;
+  # Parse bytes independently of the compiler's default char signedness.
+  alphtype unsigned char;
+  getkey (unsigned char)*p;
   include redcloth_common "redcloth_common.c.rl";
   include redcloth_attributes "redcloth_attributes.rl";
 
