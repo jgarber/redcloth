@@ -272,6 +272,9 @@ module RedCloth
         @p = trim_url(@reg, @p)
         @te = @p
       end
+      STORE_URL_VALUE(t)
+    end
+    def STORE_URL_VALUE(t)
       STORE(t)
       if ( ! @refs.nil? && @refs.has_key?(@regs[t.to_sym]) )
         @regs[t.to_sym] = @refs[@regs[t.to_sym]]

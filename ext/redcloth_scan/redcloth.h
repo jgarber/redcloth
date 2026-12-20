@@ -199,6 +199,8 @@ static inline char *redcloth_trim_url(char *start, char *end)
     p = redcloth_trim_url(reg, p); \
     te = p; \
   } \
+  STORE_URL_VALUE(T)
+#define STORE_URL_VALUE(T) \
   STORE(T); \
   if ( !NIL_P(refs) && rb_funcall(refs, rb_intern("has_key?"), 1, rb_hash_aref(regs, ID2SYM(rb_intern(T)))) ) { \
     rb_hash_aset(regs, ID2SYM(rb_intern(T)), rb_hash_aref(refs, rb_hash_aref(regs, ID2SYM(rb_intern(T))))); \
