@@ -1,6 +1,6 @@
 == Unreleased
 
-* Restore JRuby support with a precompiled Java gem for JRuby 10.1.
+* Restore JRuby support with a precompiled Java gem for JRuby 10.1. [Mohit Sindhwani]
 * Trim trailing URL parentheses without repeated URL scans while preserving balanced parentheses.
 * Support auto-numbered Textile endnotes in HTML and LaTeX, with clickable LaTeX citations and backlinks when <tt>hyperref</tt> is loaded. [dfriquet]
 * Preserve large starting numbers in ordered lists and continue numbering without overflow. [bart3r]
