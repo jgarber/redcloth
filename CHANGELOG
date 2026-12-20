@@ -1,9 +1,9 @@
 == Unreleased
 
-* Fix cross-site scripting bypasses when rendering untrusted Textile with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>, including in <tt>:lite_mode</tt>.
+* Fix cross-site scripting bypasses when rendering untrusted Textile with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>, including in <tt>:lite_mode</tt>. [Zack Loevseth]
 * Fix excessive processing and output growth triggered by malformed Textile and HTML input.
-* Avoid quadratic rendering time for long runs of exclamation marks. [#102, #111]
-* Preserve non-ASCII text on platforms where C <tt>char</tt> is unsigned, including Linux ARM64. [#66, #91, #112]
+* Avoid quadratic rendering time for long runs of exclamation marks. [LucasZerone]
+* Preserve non-ASCII text on platforms where C <tt>char</tt> is unsigned, including Linux ARM64. [Hussein Morsy, Nathan Wilson]
 * Fix native extension builds in C23 mode by using typed C function definitions. [Gabriel Mazetto, #101]
 * Add GitHub Actions - Ubuntu, macOS, & Windows, Ruby 2.4 thru head, misc updates [MSP-Greg]
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
