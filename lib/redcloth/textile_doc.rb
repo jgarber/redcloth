@@ -1,6 +1,6 @@
 module RedCloth
   class TextileDoc < String
-    HTML_RENDER_OPTIONS = [:html5].freeze
+    HTML_RENDER_OPTIONS = [:html5, :align_classes].freeze
     private_constant :HTML_RENDER_OPTIONS
 
     #
@@ -71,6 +71,11 @@ module RedCloth
     #   #=> '<h2 id="getting-started">Getting started</h2>'
     attr_accessor :auto_heading_ids
 
+    # Emit <tt>align-left</tt>, <tt>align-right</tt>, and <tt>align-center</tt>
+    # classes on aligned images. The surrounding stylesheet supplies the
+    # alignment rules.
+    attr_writer :align_classes
+
     # Returns a new RedCloth object, based on _string_, observing 
     # any _restrictions_ specified.
     #
@@ -89,7 +94,8 @@ module RedCloth
     attr_writer :html5
 
     # Generates HTML from the Textile contents. Pass +:html5+ to render
-    # Textile acronyms as <tt>abbr</tt> for this call.
+    # Textile acronyms as <tt>abbr</tt> or +:align_classes+ to emit image
+    # alignment classes. Both options apply to this call only.
     #
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"

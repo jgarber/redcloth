@@ -4,6 +4,7 @@
 * Publish Sigstore attestations for the source gem and all precompiled gems on RubyGems.org. [Jason Garber]
 * Add the opt-in <tt>:auto_heading_ids</tt> option for unique GitHub-style HTML heading IDs while preserving explicit IDs. [mohits]
 * Prevent a parser hang on bracketed image links ending in punctuation. [Jason Garber]
+* Add <tt>to_html(:align_classes)</tt> to emit CSS classes for left-, right-, and center-aligned images, including inline images. [sronsiek]
 * Restore JRuby support with a precompiled Java gem for JRuby 10.1. [Mohit Sindhwani]
 * Trim trailing URL parentheses without repeated URL scans while preserving balanced parentheses.
 * Support auto-numbered Textile endnotes in HTML and LaTeX, with clickable LaTeX citations and backlinks when <tt>hyperref</tt> is loaded. [dfriquet]
