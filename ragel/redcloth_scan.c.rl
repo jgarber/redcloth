@@ -94,60 +94,54 @@ static VALUE
 redcloth_html_esc(int argc, VALUE* argv, VALUE self) //(self, str, level)
 {
   VALUE str, level;
-  
   rb_scan_args(argc, argv, "11", &str, &level);
-  
-  VALUE new_str = STR_NEW2("");
-  if (str == Qnil)
-    return new_str;
-    
+  if (NIL_P(str))
+    return STR_NEW2("");
+
   StringValue(str);
-  
-  if (RSTRING_LEN(str) == 0)
-    return new_str;
-  
-  char *ts = RSTRING_PTR(str), *te = RSTRING_PTR(str) + RSTRING_LEN(str);
-  char *t = ts, *t2 = ts;
-  const char *ch = NULL;
-  if (te <= ts) return Qnil;
+  const char *start = RSTRING_PTR(str);
+  const char *end = start + RSTRING_LEN(str);
+  const char *run = start;
+  int preformatted = level == SYM_escape_preformatted;
+  VALUE output = Qnil;
 
-  while (t2 < te) {
-    ch = NULL;
-    
-    // normal + pre
-    switch (*t2)
-    {
-      case '&':  ch = "amp";    break;
-      case '>':  ch = "gt";     break;
-      case '<':  ch = "lt";     break;
-    }
-    
-    // normal (non-pre)
-    if (level != SYM_escape_preformatted) {
-      switch (*t2)
-      {
-        case '\n': ch = "br";     break;
-        case '"' : ch = "quot";   break;
-        case '\'': 
-          ch = (level == SYM_escape_attributes) ? "apos" : "squot";
-          break;
-      }
-    }
-    
-    if (ch != NULL)
-    {
-      if (t2 > t)
-        rb_str_cat(new_str, t, t2-t);
-      rb_str_concat(new_str, rb_funcall(self, rb_intern(ch), 1, rb_hash_new()));
-      t = t2 + 1;
+  for (const char *cursor = start; cursor < end; cursor++) {
+    ID entity;
+    switch (*cursor) {
+      case '&': entity = rb_intern("amp"); break;
+      case '>': entity = rb_intern("gt"); break;
+      case '<': entity = rb_intern("lt"); break;
+      case '\n':
+        if (preformatted) continue;
+        entity = rb_intern("br");
+        break;
+      case '"':
+        if (preformatted) continue;
+        entity = rb_intern("quot");
+        break;
+      case '\'':
+        if (preformatted) continue;
+        entity = level == SYM_escape_attributes ? rb_intern("apos") : rb_intern("squot");
+        break;
+      default:
+        continue;
     }
 
-    t2++;
+    if (NIL_P(output))
+      output = STR_NEW(run, cursor - run);
+    else if (cursor > run)
+      rb_str_cat(output, run, cursor - run);
+    rb_str_concat(output, rb_funcall(self, entity, 1, rb_hash_new()));
+    run = cursor + 1;
   }
-  if (t2 > t)
-    rb_str_cat(new_str, t, t2-t);
-  
-  return new_str;
+
+  /* Plain text needs only one allocation and copy. */
+  if (NIL_P(output))
+    output = STR_NEW(start, end - start);
+  else if (end > run)
+    rb_str_cat(output, run, end - run);
+  RB_GC_GUARD(str);
+  return output;
 }
 
 /*
