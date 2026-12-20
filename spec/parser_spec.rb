@@ -38,6 +38,26 @@ describe RedCloth do
     RedCloth.new(%Q{|one || |\nthree | four |}).to_html.should =~ /td/
   end
   
+  it "preserves content after an unterminated quoted HTML attribute" do
+    input = %(<b><i>Before <a href="https://example.com”>Website</a> after</i></b>)
+
+    output = RedCloth.new(input).to_html
+    expect(output).to include("&lt;a", "Website", "after</i></b>")
+  end
+
+  it "preserves content after an unterminated single-quoted block attribute" do
+    input = "<div title='oops>broken</div> tail"
+
+    expect(RedCloth.new(input, [:filter_html]).to_html)
+      .to eq("<p>&lt;div title=&#8217;oops&gt;broken&lt;/div&gt; tail</p>")
+  end
+
+  it "accepts greater-than signs inside a closed quoted HTML attribute" do
+    input = %(<b title="left > right">fine</b>)
+
+    expect(RedCloth.new(input).to_html).to eq("<p>#{input}</p>")
+  end
+
   it "should not segfault on an unfinished html block with filter_html" do
     lambda { RedCloth.new(%Q{<hr> Some text}, [:filter_html]).to_html }.should_not raise_error
   end
