@@ -1,0 +1,9 @@
+Textile has several advantages over HTML:
+
+* It's easier on the eyes
+* You don't have to write all those HTML tags
+** By not writing the tags yourself, you're less likely to make coding mistakes
+** It requires fewer keystrokes
+*** You don't wear out the keys on your keyboard as fast
+*** You won't wear out your fingers as fast
+* You can write it much quicker

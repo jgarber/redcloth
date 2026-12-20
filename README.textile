@@ -85,6 +85,8 @@ h2. What is Textile?
 
 Textile is a simple formatting style for text documents, loosely based on some HTML conventions.
 
+See the "Textile Reference Manual for RedCloth":https://jgarber.github.io/redcloth/textile/ for syntax and rendered examples.
+
 h2. Sample Textile Text
 
 <pre><code>h2. This is a title

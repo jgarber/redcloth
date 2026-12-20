@@ -1,0 +1,98 @@
+<h2>Page Layout</h2>
+<h3 id="headings">Headings</h3>
+
+<p>Headings convey a hierarchy of information on the page.  They structure the document like an outline. Heading 1 is the most important or general and Heading 6 is the least important or most specific.  Leave a blank line after every heading.</p>
+
+<%= example("page-layout/headings") %>
+
+<span id="more_headings"></span>
+
+<h3 id="block-quotations">Block quotations</h3>
+
+<p>Block quotations designate long quotations where a paragraph break is appropriate.  It ends with a blank line.</p>
+
+<%= example("page-layout/block-quotations") %>
+
+<div id="more_block-quotations">
+<a id="citing-block-quotations"></a>
+
+<p>Block quotations may include a citation <acronym title="Uniform Resource Locator"><span class="caps">URL</span></acronym> immediately following the period.</p>
+
+<%= example("page-layout/citing-block-quotations") %>
+
+<a id="extended-block-quotations"></a>
+
+<p>If your block quotation needs to go on for more than one paragraph, use two periods.  The block quotation ends when a paragraph of a different type (such as an explicit paragraph or a header) is encountered.</p>
+
+<%= example("page-layout/extended-block-quotations") %>
+
+</div>
+
+<h3 id="bullet-lists">Bullet lists</h3>
+
+<p>Make a bullet list with asterisks.  Use more asterisks to make nested lists.</p>
+
+<%= example("page-layout/bullet-lists") %>
+
+<span id="more_bullet-lists"></span>
+
+<h3 id="numbered-lists">Numbered lists</h3>
+
+<p>Start each item in your numbered list with a number sign.  For nested lists, use more number signs.</p>
+
+<%= example("page-layout/numbered-lists") %>
+
+<span id="more_numbered-lists"></span>
+
+<h3 id="mixed-nested-lists">Mixed nested lists</h3>
+
+<p>You can nest ordered lists inside unordered lists and vice-versa.</p>
+
+<%= example("page-layout/mixed-nested-lists") %>
+
+<span id="more_mixed-nested-lists"></span>
+
+<h3 id="definition-lists">Definition lists</h3>
+
+<p>Each term in a definition list starts with a dash.  Put a <code>:=</code> between the term and the definition.  If your definition spans multiple lines, end the definition with <code>=:</code></p>
+
+<%= example("page-layout/definition-lists") %>
+
+<span id="more_definition-lists"></span>
+
+<h3 id="footnotes">Footnotes</h3>
+
+<p>To reference a footnote, place the footnote number in square brackets. Don’t forget the corresponding footnote at the bottom of the page.</p>
+
+<%= example("page-layout/footnotes") %>
+
+<span id="more_footnotes"></span>
+
+<h3 id="tables">Tables</h3>
+
+<p>Simple tables are made by separating each cell with vertical pipes.  Begin the cell with <code>_.</code> to indicate the cell is a heading.</p>
+
+<%= example("page-layout/tables") %>
+
+<div id="more_tables">
+<a id="table-cell-attributes"></a>
+
+<p>You can make a table cell span rows or columns with a slash or backslash and the number to span.  Classes, IDs, style, and alignment are also possible on table cells as with other elements.</p>
+
+<%= example("page-layout/table-cell-attributes") %>
+
+<a id="table-attributes"></a>
+
+<p>To apply attributes to the entire table, use the <code>table.</code> signature on a line by itself before the table data.</p>
+
+<%= example("page-layout/table-attributes") %>
+
+</div>
+
+<h3 id="divisions">Divisions</h3>
+
+<p><code>DIV</code> tags are used to define a division or section in an <span class="caps">HTML</span> document.  It has no inherent meaning, but is often used by designers and developers to group or style part of a page differently than another.  You can easily create a <code>div</code> with Textile but most people who need a <code>div</code> just use <a href="<%= chapter_url("html-integration-and-escapement") %>#block-html"><span class="caps">HTML</span> tags</a> in their Textile.</p>
+
+<%= example("page-layout/divisions") %>
+
+<span id="more_divisions"></span>

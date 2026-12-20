@@ -1,0 +1,1 @@
+On the command line, you can just type @redcloth@.

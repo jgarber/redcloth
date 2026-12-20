@@ -1,0 +1,77 @@
+<h2>HTML Integration and Escapement</h2>
+<h3 id="html-spans">HTML spans</h3>
+
+<p>You can enclose a bit of text in an <span class="caps">HTML</span> span tag by enclosing it in percent signs.  Then you can apply attributes to the span (see <a href="<%= chapter_url("attributes") %>">attributes</a>).</p>
+
+<%= example("html-integration-and-escapement/html-spans") %>
+
+<span id="more_html-spans"></span>
+
+<h3 id="inline-code">Inline code</h3>
+
+<p>To mark code in your text, surround the code with at signs.</p>
+
+<%= example("html-integration-and-escapement/inline-code") %>
+
+<span id="more_inline-code"></span>
+
+<h3 id="block-code">Block code</h3>
+
+<p>You can insert a block of code with the <code>bc.</code> block signature.</p>
+
+<%= example("html-integration-and-escapement/block-code") %>
+
+<div id="more_block-code">
+<a id="extended-block-code"></a>
+
+<p>Use <code>bc..</code> and the block of code will continue to include blank lines until it encounters another block signature such as <code>p.</code></p>
+
+<%= example("html-integration-and-escapement/extended-block-code") %>
+
+</div>
+
+<h3 id="inline-html">Inline HTML</h3>
+
+<p>You can use <span class="caps">HTML</span> right in your paragraph text, presuming the site administrator has not set :filter_html or :sanitize_html restrictions.</p>
+
+<%= example("html-integration-and-escapement/inline-html") %>
+
+<span id="more_inline-html"></span>
+
+<h3 id="block-html">Block HTML</h3>
+
+<p>You can use <span class="caps">HTML</span> freely within your RedCloth 4 Textile.  <span class="caps">HTML</span> tags on a line by themselves will not be mangled.  Don’t forget to leave a blank line after any Textile, just like usual.</p>
+
+<%= example("html-integration-and-escapement/block-html") %>
+
+<span id="more_block-html"></span>
+
+<h3 id="no-textile">No Textile</h3>
+
+<p>You can have RedCloth skip a chunk of text with the <code>&lt;notextile&gt;</code> tag or double-equals.</p>
+
+<%= example("html-integration-and-escapement/no-textile") %>
+
+<div id="more_no-textile">
+<a id="notextile-block"></a>
+
+<p>Notextile can also be used as a normal or extended Textile block.</p>
+
+<%= example("html-integration-and-escapement/notextile-block") %>
+
+</div>
+
+<h3 id="preformatted-text">Preformatted text</h3>
+
+<p>Preformatted text can be put in a <code>pre.</code> block and its whitespace will be preserved.  <code>pre.</code> is almost identical to <code>bc.</code>, except that <code>&lt;code&gt;...&lt;/code&gt;</code> tags are not used within the <code>&lt;pre&gt;</code> block.</p>
+
+<%= example("html-integration-and-escapement/preformatted-text") %>
+
+<div id="more_preformatted-text">
+<a id="extended-preformatted"></a>
+
+<p>Use <code>pre..</code> to make a block of extended preformatted text that continues until it encounters another block signature, like <code>p.</code></p>
+
+<%= example("html-integration-and-escapement/extended-preformatted") %>
+
+</div>

@@ -1,0 +1,7 @@
+notextile. This has *no* textile formatting, see?
+
+notextile.. And this notextile block
+
+Just keeps going and going.
+
+p. Until you end it with another block.

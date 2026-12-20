@@ -1,0 +1,5 @@
+|{background:#ddd}. Cell with background|Normal|
+|\2. Cell spanning 2 columns|
+|/2. Cell spanning 2 rows|one|
+|two|
+|>. Right-aligned cell|<. Left-aligned cell|
