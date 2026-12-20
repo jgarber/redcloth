@@ -116,6 +116,11 @@ describe 'rendering untrusted Textile' do
     expect(render_time(input, [:filter_html])).to be < 1
   end
 
+  it 'trims long runs of unmatched URL parentheses without rescanning the link', :parser_performance do
+    input = '"link":https://example.test/page' + ')' * 150_000
+    expect(render_time(input, [:filter_html])).to be < 1
+  end
+
   it 'sanitizes repeated incomplete tags without repeated suffix scans', :parser_performance do
     input = '<a ' * 10_000
     expect(render_time(input, [:sanitize_html])).to be < 1

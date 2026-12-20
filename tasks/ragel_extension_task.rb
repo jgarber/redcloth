@@ -3,14 +3,15 @@ module Rake
     RAGEL_INCLUDE_PATTERN = /include \w+ "([^"]+)";/
     RAGEL_VERSION_COMMAND = "ragel -v"
     
-    attr_accessor :rl_dir
-    attr_accessor :machines
-    
-    def init(name = nil, gem_spec = nil)
-      super
-      
-      @rl_dir = "ragel"
-      @machines = %w(scan inline attributes)
+    attr_writer :rl_dir
+    attr_writer :machines
+
+    def rl_dir
+      @rl_dir ||= 'ragel'
+    end
+
+    def machines
+      @machines ||= %w[scan inline attributes]
     end
     
     def lang
@@ -31,7 +32,7 @@ module Rake
       task :ragel => source_files
 
       machines.each do |machine|
-        file target(machine) => [*ragel_sources(machine)] do
+        file target(machine) => ragel_sources(machine) do
           mkdir_p(File.dirname(target(machine))) unless File.directory?(File.dirname(target(machine)))
           ensure_ragel_version
           sh "ragel #{flags} #{lang_ragel(machine)} -I ragel -o #{target(machine)}"
@@ -45,21 +46,24 @@ module Rake
       {
         'scan' => {
           'c'    => "#{@ext_dir}/redcloth_scan.c",
+          'java' => "#{@ext_dir}/RedclothScanService.java",
           'rb'   => "#{@ext_dir}/redcloth_scan.rb"
         },
         'inline' => {
           'c'    => "#{@ext_dir}/redcloth_inline.c",
+          'java' => "#{@ext_dir}/RedclothInline.java",
           'rb'   => "#{@ext_dir}/redcloth_inline.rb"
         },
         'attributes' => {
           'c'    => "#{@ext_dir}/redcloth_attributes.c",
+          'java' => "#{@ext_dir}/RedclothAttributes.java",
           'rb'   => "#{@ext_dir}/redcloth_attributes.rb"
         }
       }[machine][lang]
     end
 
     def lang_ragel(machine)
-      "#{@rl_dir}/redcloth_#{machine}.#{lang}.rl"
+      "#{rl_dir}/redcloth_#{machine}.#{lang}.rl"
     end
 
     def ragel_sources(machine)
@@ -75,8 +79,8 @@ module Rake
     end
     
     def find_ragel_includes(file)
-      File.open(file).grep(RAGEL_INCLUDE_PATTERN) { $1 }.map do |file|
-        "#{@rl_dir}/#{file}"
+      File.readlines(file).grep(RAGEL_INCLUDE_PATTERN) { $1 }.map do |file|
+        "#{rl_dir}/#{file}"
       end
     end
 
@@ -88,6 +92,7 @@ module Rake
     def host_language_flag
       {
         'c'      => 'C',
+        'java'   => 'J',
         'rb'     => 'R'
       }[lang]
     end
@@ -108,12 +113,4 @@ module Rake
     end
     
   end
-  class RagelExtensionTask < ExtensionTask
-    include RagelGenerationTasks
-
-    def lang
-      "c"
-    end
-  end  
-  
 end

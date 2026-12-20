@@ -5,26 +5,31 @@
 # appears to be fixed in Edge Rails [51e4106].
 Object.send(:remove_const, :RedCloth) if Object.const_defined?(:RedCloth) && RedCloth.is_a?(Class)
 
-require 'rbconfig'
 begin
-  conf = Object.const_get(defined?(RbConfig) ? :RbConfig : :Config)::CONFIG
-  series = "#{conf['MAJOR']}.#{conf['MINOR']}"
-  packaged = File.join(__dir__, series, "redcloth_scan.#{conf['DLEXT']}")
-  lib = if File.file?(packaged)
-    packaged
-  elsif conf['arch'] =~ /mswin|mingw/
-    "#{series}/redcloth_scan"
+  if RUBY_ENGINE == 'jruby'
+    lib = 'redcloth_scan.jar'
+    require lib
   else
-    'redcloth_scan'
-  end
+    require 'rbconfig'
+    conf = Object.const_get(defined?(RbConfig) ? :RbConfig : :Config)::CONFIG
+    series = "#{conf['MAJOR']}.#{conf['MINOR']}"
+    packaged = File.join(__dir__, series, "redcloth_scan.#{conf['DLEXT']}")
+    lib = if File.file?(packaged)
+      packaged
+    elsif conf['arch'] =~ /mswin|mingw/
+      "#{series}/redcloth_scan"
+    else
+      'redcloth_scan'
+    end
 
-  begin
-    require lib
-  rescue LoadError
-    raise unless lib == "#{series}/redcloth_scan"
+    begin
+      require lib
+    rescue LoadError
+      raise unless lib == "#{series}/redcloth_scan"
 
-    lib = 'redcloth_scan'
-    require lib
+      lib = 'redcloth_scan'
+      require lib
+    end
   end
 rescue LoadError => e
   e.message << %{\nCouldn't load #{lib}\nThe $LOAD_PATH was:\n#{$LOAD_PATH.join("\n")}}

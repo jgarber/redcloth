@@ -50,7 +50,7 @@ RSpec.describe 'HTML endnotes' do
   end
 
   it 'increments a Unicode backlink character in the native scanner' do
-    skip 'The Ruby scanner does not read multibyte UTF-8 input' unless RedCloth::EXTENSION_LANGUAGE == 'C'
+    skip 'The pure-Ruby scanner does not read multibyte UTF-8 input' if RedCloth::EXTENSION_LANGUAGE == 'Ruby'
 
     html = RedCloth.new("One[#x], two[#x].\n\nnote#x. Source\n\nnotelist:α.").to_html
     expect(html).to include('href="#noteref-1-1">α</a>', 'href="#noteref-1-2">β</a>')

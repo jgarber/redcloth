@@ -8,6 +8,7 @@ if File.directory? "ragel"
   Bundler.setup
   Bundler::GemHelper.install_tasks
   Dir['tasks/**/*.rake'].each { |rake| load File.expand_path(rake) }
+  task :spec => :compile
 else
   # Omit generation/compile tasks and dependencies. In a gem package 
   # we only need tasks and dependencies required for running specs.

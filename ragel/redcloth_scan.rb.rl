@@ -247,38 +247,43 @@ module RedCloth
     end
     def STORE_URL(t)
       if (@reg && @p > @reg && @reg >= @ts)
-        punct = true
-        while (@p > @reg && punct)
-          case @data[@p - 1, 1]
-          when ')'
-            temp_p = @p - 1
-            level = -1
-            while (temp_p > @reg)
-              case @data[temp_p - 1, 1]
-                when '('; level += 1
-                when ')'; level -= 1
-              end
-              temp_p -= 1
-            end
-            if (level == 0) 
-              punct = false
-            else
-              @p -= 1
-            end
-          when '!', '"', '#', '$', '%', ']', '[', '&', '\'',
-            '*', '+', ',', '-', '.', '(', ':', ';', '=', 
-            '?', '@', '\\', '^', '_', '`', '|', '~'
-              @p -= 1
-          else
-            punct = false
-          end
-        end
+        @p = trim_url(@reg, @p)
         @te = @p
       end
       STORE(t)
       if ( ! @refs.nil? && @refs.has_key?(@regs[t.to_sym]) )
         @regs[t.to_sym] = @refs[@regs[t.to_sym]]
       end
+    end
+    # Count parentheses only once, when the trailing punctuation reaches a ')'.
+    def trim_url(start, finish)
+      balance = nil
+      while finish > start
+        case @data[finish - 1, 1]
+        when ')'
+          if balance.nil?
+            balance = 0
+            (start...finish).each do |cursor|
+              case @data[cursor, 1]
+              when '(' then balance += 1
+              when ')' then balance -= 1
+              end
+            end
+          end
+          break if balance == 0
+          balance += 1
+        when '('
+          balance -= 1 unless balance.nil?
+        when '!', '"', '#', '$', '%', ']', '[', '&', '\'',
+             '*', '+', ',', '-', '.', ':', ';', '=',
+             '?', '@', '\\', '^', '_', '`', '|', '~'
+          # Trim trailing punctuation.
+        else
+          break
+        end
+        finish -= 1
+      end
+      finish
     end
     def STORE_LINK_ALIAS()
       @refs_found[@regs[:text]] = @regs[:href]

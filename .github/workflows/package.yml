@@ -59,6 +59,35 @@ jobs:
           path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
           if-no-files-found: error
 
+  build-java:
+    name: Build Java gem
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ruby/setup-ruby-pkgs@v1
+        with:
+          ruby-version: jruby-10.1
+          bundler-cache: true
+          apt-get: _update_ ragel
+
+      - name: Build Java gem
+        run: bundle exec rake package:java
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RedCloth-java-gem
+          path: pkg/RedCloth-*-java.gem
+          if-no-files-found: error
+
   install:
     name: Install source gem (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
     needs: build
@@ -316,10 +345,113 @@ jobs:
             RUBY
           end
 
+  install-java:
+    name: Install Java gem without build tools (JRuby 10.1)
+    needs: [build, build-java]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          java-package: jre
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: jruby-10.1
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-java-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Verify RubyGems and Bundler select the Java gem by name
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+        run: |
+          require 'fileutils'
+          require 'open3'
+          require 'rbconfig'
+          require 'tmpdir'
+
+          ruby = RbConfig.ruby
+          java_home = ENV.fetch('JAVA_HOME')
+          abort 'Expected a runtime-only Java installation' if File.exist?(File.join(java_home, 'bin', 'javac'))
+          temp = ENV.fetch('RUNNER_TEMP')
+          packages = File.join(temp, 'redcloth-package')
+          source = ENV.fetch('GEM_FILENAME')
+          java = source.sub(/\.gem\z/, '-java.gem')
+          artifacts = [source, java].map { |filename| File.join(packages, filename) }
+          expected = '<p><strong>hello</strong></p>'
+
+          smoke_test = <<~'RUBY'
+            require 'redcloth'
+            spec = Gem.loaded_specs.fetch('RedCloth')
+            abort "Selected the wrong platform: #{spec.platform}" unless spec.platform.to_s == 'java'
+            abort 'Gem declares an install-time build' unless spec.extensions.empty?
+            abort 'Missing packaged LICENSE.txt' unless File.file?(File.join(spec.full_gem_path, 'LICENSE.txt'))
+            jar = File.join(spec.full_gem_path, 'lib', 'redcloth_scan.jar')
+            loaded = $LOADED_FEATURES.find { |path| File.basename(path) == File.basename(jar) }
+            abort 'Packaged Java scanner did not load' unless loaded && File.identical?(loaded, jar)
+            abort 'Unexpected scanner language' unless RedCloth::EXTENSION_LANGUAGE == 'Java'
+            abort 'Unexpected Textile output' unless RedCloth.new('*hello*').to_html.strip == '<p><strong>hello</strong></p>'
+          RUBY
+
+          Dir.mktmpdir('redcloth-java-install', temp) do |directory|
+            # Expose the JRuby launcher, the JRE, and only the system utilities the launcher needs.
+            tools = File.join(directory, 'bin')
+            FileUtils.mkdir_p(tools)
+            %w[awk env find grep id mkdir readlink realpath uname].each do |tool|
+              executable = %w[/usr/bin /bin].map { |dir| File.join(dir, tool) }.find { |file| File.executable?(file) }
+              FileUtils.ln_s(executable, File.join(tools, tool))
+            end
+            path = [File.dirname(ruby), File.join(java_home, 'bin'), tools].join(File::PATH_SEPARATOR)
+
+            %w[rubygems bundler].each do |installer|
+              app = File.join(directory, installer)
+              gem_home = File.join(app, 'gems')
+              gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home, 'PATH' => path }
+
+              if installer == 'rubygems'
+                FileUtils.mkdir_p(app)
+                FileUtils.cp(artifacts, app)
+                Dir.chdir(app) do
+                  system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', exception: true)
+                end
+                api = [ruby]
+                cli = [ruby, File.join(gem_home, 'bin', 'redcloth')]
+              else
+                cache = File.join(app, 'vendor', 'cache')
+                FileUtils.mkdir_p(cache)
+                FileUtils.cp(artifacts, cache)
+                File.write(File.join(app, 'Gemfile'), "source 'https://rubygems.org'\ngem 'RedCloth'\n")
+                bundle = [ruby, '-S', 'bundle']
+                gem_env['BUNDLE_PATH'] = File.join(app, 'bundle')
+                Dir.chdir(app) do
+                  system(gem_env, *bundle, 'install', '--local', exception: true)
+                end
+                api = [*bundle, 'exec', ruby]
+                cli = [*bundle, 'exec', 'redcloth']
+              end
+
+              Dir.chdir(app) do
+                system(gem_env, *api, '-e', smoke_test, exception: true)
+                output, status = Open3.capture2(gem_env, *cli, stdin_data: "*hello*\n")
+                abort "#{installer} gave unexpected CLI output: #{output.inspect}" unless status.success? && output.strip == expected
+              end
+              puts "#{installer} selected the Java gem and passed the API and CLI smoke tests"
+            end
+          end
+
   required:
     name: Package installs passed
     if: ${{ always() }}
-    needs: [install, install-native]
+    needs: [install, install-native, install-java]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -327,7 +459,11 @@ jobs:
         env:
           SOURCE_INSTALL_RESULT: ${{ needs.install.result }}
           NATIVE_INSTALL_RESULT: ${{ needs.install-native.result }}
-        run: test "$SOURCE_INSTALL_RESULT" = success && test "$NATIVE_INSTALL_RESULT" = success
+          JAVA_INSTALL_RESULT: ${{ needs.install-java.result }}
+        run: |
+          test "$SOURCE_INSTALL_RESULT" = success
+          test "$NATIVE_INSTALL_RESULT" = success
+          test "$JAVA_INSTALL_RESULT" = success
 
       - uses: actions/checkout@v7
         with:

@@ -1,12 +1,16 @@
 # -*- encoding: utf-8 -*-
-require_relative 'lib/redcloth/version'
+# Bundler can evaluate this gemspec before the scanner has loaded.
+version_file = File.expand_path('lib/redcloth/version.rb', __dir__)
+metadata = Module.new
+metadata.module_eval(File.read(version_file), version_file)
+redcloth = metadata.const_get(:RedCloth, false)
 
 Gem::Specification.new do |s|
   s.name        = "RedCloth"
-  s.version     = RedCloth::VERSION.to_s
+  s.version     = redcloth::VERSION.to_s
   s.authors     = ["Jason Garber", "Joshua Siler", "Ola Bini", "Helio Cola"]
   s.description = "Textile parser for Ruby."
-  s.summary     = RedCloth::SUMMARY
+  s.summary     = redcloth::SUMMARY
   s.homepage    = "https://github.com/jgarber/redcloth"
   s.license = "MIT"
 
@@ -30,6 +34,7 @@ Gem::Specification.new do |s|
 
   s.files -= Dir['lib/**/*.bundle']
   s.files -= Dir['lib/**/*.so']
+  s.files -= Dir['lib/**/*.jar']
 
   s.files += %w[attributes inline scan].map {|f| "ext/redcloth_scan/redcloth_#{f}.c"}
   s.files += ["ext/redcloth_scan/redcloth.h"]

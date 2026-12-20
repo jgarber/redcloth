@@ -8,6 +8,5 @@ RSpec::Core::RakeTask.new(:rcov) do |t|
 end
 
 task :default  => :spec
-task :spec     => :compile
 
 RSpec::Core::RakeTask.new(:test) # for rubygems-test
