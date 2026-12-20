@@ -190,13 +190,6 @@ Will become:
 
  <acronym title="American Civil Liberties Union">ACLU</acronym>
  
-== Filtering HTML
-
-RedCloth doesn't filter unsafe html tags by default, do to this use the following syntax:
-  RedCloth.new("<script>alert(1)</script>", [:filter_html]).to_html
-which will filter the script tags from the HTML resulting in:
-  "&lt;script&gt;alert(1)&lt;/script&gt;"
-
 == Adding Tables
 
 In Textile, simple tables can be added by separating each column by
@@ -209,3 +202,30 @@ Styles are applied with curly braces.
 
     table{border:1px solid black}.
     {background:#ddd;color:red}. |a|red|row|
+
+== Rendering options
+
+Pass options as an array of symbols in the second argument to <tt>RedCloth.new</tt>.
+
+=== Filtering HTML
+
+Raw HTML is allowed by default. Use <tt>:filter_html</tt> to escape raw HTML
+such as script tags.
+
+  RedCloth.new("<script>alert(1)</script>", [:filter_html]).to_html
+  # => "&lt;script&gt;alert(1)&lt;/script&gt;"
+
+* <tt>:sanitize_html</tt> keeps allowed HTML tags and attributes and strips
+  other markup.
+* <tt>:filter_styles</tt> omits Textile style attributes.
+* <tt>:filter_classes</tt> omits Textile class attributes.
+* <tt>:filter_ids</tt> omits Textile ID attributes.
+
+=== Typography and layout
+
+* <tt>:no_smart_quotes</tt> keeps straight quotes and apostrophes in HTML output.
+* <tt>:no_span_caps</tt> omits the spans normally added around capitalized words.
+* <tt>:lite_mode</tt> renders inline markup only.
+* To suppress HTML line breaks for single newlines, set <tt>doc.hard_breaks = false</tt>.
+
+  RedCloth.new(%q{She said "hello."}, [:no_smart_quotes]).to_html

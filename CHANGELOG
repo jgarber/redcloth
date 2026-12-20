@@ -10,6 +10,7 @@
 * Preserve document content after an HTML tag with an unterminated quoted attribute. [Anton Maminov]
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
 * Restore numeric RGB and RGBA colors in Textile styles, including table rows. [Brian Sam-Bodden]
+* Add <tt>:no_smart_quotes</tt> to preserve straight quotes and apostrophes in HTML output. [Andrew Nimmo]
 
 == 4.3.4 / Mar 13th, 2024
 

@@ -149,14 +149,20 @@ module RedCloth::Formatters::HTML
   end
   
   def quote1(opts)
+    return "'#{opts[:text]}'" if no_smart_quotes
+
     "&#8216;#{opts[:text]}&#8217;"
   end
   
   def quote2(opts)
+    return %("#{opts[:text]}") if no_smart_quotes
+
     "&#8220;#{opts[:text]}&#8221;"
   end
   
   def multi_paragraph_quote(opts)
+    return %("#{opts[:text]}) if no_smart_quotes
+
     "&#8220;#{opts[:text]}"
   end
   
@@ -224,6 +230,8 @@ module RedCloth::Formatters::HTML
   end
   
   def squot(opts)
+    return "'" if no_smart_quotes
+
     "&#8217;"
   end
   

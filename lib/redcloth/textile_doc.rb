@@ -56,6 +56,9 @@ module RedCloth
     #
     attr_accessor :no_span_caps
 
+    # Keep straight quotes and apostrophes when rendering HTML.
+    attr_accessor :no_smart_quotes
+
     # Returns a new RedCloth object, based on _string_, observing 
     # any _restrictions_ specified.
     #
