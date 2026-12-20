@@ -73,6 +73,11 @@ Simple use:
  text = "This is *my* text."
  RedCloth.new(text).to_html
 
+To keep straight quotes and apostrophes in HTML output, pass
+<tt>:no_smart_quotes</tt> when creating the document.
+
+ RedCloth.new(%q{She said "hello."}, [:no_smart_quotes]).to_html
+
 Multi-line example:
 
  doc = RedCloth.new <<EOD
