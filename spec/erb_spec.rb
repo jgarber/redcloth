@@ -20,24 +20,30 @@ describe "ERB helper" do
       "<p><strong>bold</strong></p>\n<p><em>emphasis</em></p>\n"
   end
 
-  it "does not warn when RedCloth is loaded without using the helpers" do
-    output, warnings, status = run_ruby("require 'redcloth'; puts RedCloth.new('*bold*').to_html")
+  it "renders Textile without loading the ERB extension" do
+    output, warnings, status = run_ruby(<<~'RUBY_SOURCE')
+      require 'redcloth'
+      abort 'RedCloth loaded ERB' if defined?(ERB)
+      puts RedCloth.new('*bold*').to_html
+    RUBY_SOURCE
 
     expect(status.success?).to eq(true), warnings
     expect(output).to eq("<p><strong>bold</strong></p>\n")
     expect(warnings).to be_empty
   end
 
-  it "renders with the automatically loaded helpers and tells users how to opt in" do
-    output, warnings, status = run_ruby("require 'redcloth'\n" + render_helpers)
+  it "does not install the helpers when ERB is already loaded" do
+    output, warnings, status = run_ruby(<<~'RUBY_SOURCE')
+      require 'erb'
+      require 'redcloth'
+      [:textilize, :t].each do |helper|
+        abort "RedCloth installed #{helper}" if ERB::Util.respond_to?(helper) || respond_to?(helper, true)
+      end
+    RUBY_SOURCE
 
     expect(status.success?).to eq(true), warnings
-    expect(output).to eq(rendered_html)
-    expect(warnings.lines.size).to eq(4)
-    expect(warnings.lines.uniq).to eq([
-      "RedCloth will stop loading the ERB extension by default in the next release. " \
-        "Add require \"redcloth/erb_extension\" before using textilize or t.\n"
-    ])
+    expect(output).to be_empty
+    expect(warnings).to be_empty
   end
 
   ["require 'redcloth/erb_extension'\n",

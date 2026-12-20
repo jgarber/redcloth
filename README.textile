@@ -79,7 +79,7 @@ If you use @textilize@ or its @t@ alias in ERB templates, add this require befor
 
 bc. require 'redcloth/erb_extension'
 
-This also loads RedCloth itself. RedCloth will stop loading the ERB helpers by default in the next release.
+This also loads RedCloth itself.
 
 h2. What is Textile?
 
