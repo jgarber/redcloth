@@ -1,7 +1,12 @@
 require File.dirname(__FILE__) + '/../spec_helper'
-require 'benchmark'
 
 describe 'rendering untrusted Textile' do
+  def render_time(input, options)
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    RedCloth.new(input, options).to_html
+    Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  end
+
   it 'keeps a raw pre block without its input attributes when filtering HTML' do
     input = %q{<pre tabindex="0" autofocus onfocus="alert(1)">example</pre>}
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<pre>example</pre>')
@@ -87,26 +92,22 @@ describe 'rendering untrusted Textile' do
   ['<!-- ', '<script> '].each do |opener|
     it "renders repeated unclosed #{opener.strip.inspect} openers without rescanning the suffix", :parser_performance do
       input = 'p. ' + opener * 12_000
-      elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
-      expect(elapsed).to be < 1
+      expect(render_time(input, [:filter_html])).to be < 1
     end
   end
 
   it 'does not repeatedly scan malformed script openers before a closing tag', :parser_performance do
     input = 'p. ' + '<script ' * 10_000 + '</script>'
-    elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
-    expect(elapsed).to be < 1
+    expect(render_time(input, [:filter_html])).to be < 1
   end
 
   it 'does not repeatedly scan unclosed bracketed inline code', :parser_performance do
     input = 'p. ' + '[@ ' * 8_000
-    elapsed = Benchmark.realtime { RedCloth.new(input, [:filter_html]).to_html }
-    expect(elapsed).to be < 1
+    expect(render_time(input, [:filter_html])).to be < 1
   end
 
   it 'sanitizes repeated incomplete tags without repeated suffix scans', :parser_performance do
     input = '<a ' * 10_000
-    elapsed = Benchmark.realtime { RedCloth.new(input, [:sanitize_html]).to_html }
-    expect(elapsed).to be < 1
+    expect(render_time(input, [:sanitize_html])).to be < 1
   end
 end
