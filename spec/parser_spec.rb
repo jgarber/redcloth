@@ -98,6 +98,18 @@ describe RedCloth do
     expect(RedCloth.new(input).to_html).to eq(%(<p><a href="#{url}">link</a>#{suffix}</p>))
   end
 
+  it "keeps punctuation inside a bracketed image URL and resumes after the bracket" do
+    input = "[!a!:b*] and [!a!:b?]."
+    expect(RedCloth.new(input).to_html).to eq(
+      %(<p><a href="b*"><img src="a" alt="" /></a> and <a href="b?"><img src="a" alt="" /></a>.</p>)
+    )
+  end
+
+  it "resolves aliases for bracketed images" do
+    input = "[!a!:site]\n\n[site]https://example.com"
+    expect(RedCloth.new(input).to_html).to eq(%(<p><a href="https://example.com"><img src="a" alt="" /></a></p>))
+  end
+
   it "resolves aliases whose URL trims to an empty value" do
     input = %([id]#\n\n"label":id)
 
