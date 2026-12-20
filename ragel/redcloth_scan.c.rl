@@ -71,7 +71,8 @@ redcloth_transform2(VALUE self, VALUE str)
 {
   StringValue(str);
   rb_funcall(self, rb_intern("before_transform"), 1, str);
-  return redcloth_transform(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, Qnil);
+  VALUE html = redcloth_transform(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, Qnil);
+  return rb_funcall(self, rb_intern("finish_transform"), 1, html);
 }
 
 /*

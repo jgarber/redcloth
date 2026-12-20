@@ -1,4 +1,5 @@
 require 'strscan'
+require_relative 'html/endnotes'
 
 module RedCloth::Formatters::HTML
   include RedCloth::Formatters::Base
@@ -143,6 +144,18 @@ module RedCloth::Formatters::HTML
     opts[:class] = ["footnote", opts[:class]].compact.join(" ")
     "<p#{pba(opts)}><a href=\"#fnr#{no}\"><sup>#{no}</sup></a> #{opts[:text]}</p>\n"
   end
+
+  def endnote_reference(opts)
+    endnotes.token(:reference, opts)
+  end
+
+  def endnote_definition(opts)
+    endnotes.token(:definition, opts) + "\n"
+  end
+
+  def endnote_list(opts)
+    endnotes.token(:list, opts) + "\n"
+  end
   
   def snip(opts)
     "<pre#{pba(opts)}><code>#{opts[:text]}</code></pre>\n"
@@ -286,6 +299,18 @@ module RedCloth::Formatters::HTML
   end
   
 private
+
+  def endnotes_enabled?
+    !lite_mode
+  end
+
+  def endnotes
+    @endnotes ||= Endnotes.new(self)
+  end
+
+  def finish_transform(text)
+    @endnotes ? @endnotes.render(text) : text
+  end
   
   # escapement for regular HTML (not in PRE tag)
   def escape(text)

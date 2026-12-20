@@ -5,6 +5,8 @@
   action esc { rb_str_cat_escaped(@block, @ts, @te); }
   action esc_pre { rb_str_cat_escaped_for_preformatted(@block, STR_NEW(@ts, @te-@ts)); }
   action has_notextile_end { has_terminator?("</notextile>") }
+  action endnotes_enabled { @textile_doc.send(:endnotes_enabled?) }
+  action endnotes_disabled { !@textile_doc.send(:endnotes_enabled?) }
   
   # conditionals
   action starts_line {
