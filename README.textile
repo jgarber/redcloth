@@ -194,10 +194,12 @@ bc. RedCloth.new("<script>alert(1)</script>", [:filter_html]).to_html
 
 h3. Typography and layout
 
-* @:no_smart_quotes@ keeps straight quotes and apostrophes in HTML output.
+Use @:no_smart_quotes@ to keep straight quotes and apostrophes in HTML output.
+
+bc. RedCloth.new(%q{She said "hello."}, [:no_smart_quotes]).to_html
+# => '<p>She said "hello."</p>'
+
 * @:no_dimension_signs@ keeps dimension notation such as @2x3@ as typed in HTML and LaTeX output.
 * @:no_span_caps@ omits the spans normally added around capitalized words.
 * @:lite_mode@ renders inline markup only.
 * To suppress HTML line breaks for single newlines, set @doc.hard_breaks = false@.
-
-bc. RedCloth.new(%q{She said "hello."}, [:no_smart_quotes]).to_html
