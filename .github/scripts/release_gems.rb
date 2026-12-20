@@ -3,6 +3,7 @@ require 'json'
 require 'net/http'
 require 'rbconfig'
 require 'rubygems/package'
+require 'tmpdir'
 
 mode, directory = ARGV
 abort 'Usage: release_gems.rb check|publish DIRECTORY' unless %w[check publish].include?(mode) && directory
@@ -48,6 +49,17 @@ pending = packages.reject do |file, spec|
   true
 end
 
-pending.each do |file, _|
-  system(RbConfig.ruby, '-S', 'gem', 'push', '--host', host, file, exception: true)
+# Create every pending attestation before uploading so a signing failure stops the release.
+Dir.mktmpdir('redcloth-attestations') do |attestation_dir|
+  signed_packages = pending.map do |file, _|
+    attestation = File.join(attestation_dir, "#{File.basename(file)}.sigstore.json")
+    system(RbConfig.ruby, '-S', 'gem', 'exec', '--version', '0.2.3', 'sigstore-cli',
+           'sign', file, '--bundle', attestation, exception: true)
+    [file, attestation]
+  end
+
+  signed_packages.each do |file, attestation|
+    system(RbConfig.ruby, '-S', 'gem', 'push', '--host', host,
+           '--attestation', attestation, file, exception: true)
+  end
 end
