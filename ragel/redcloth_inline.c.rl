@@ -154,6 +154,8 @@ redcloth_inline(VALUE self, char *p, char *pe, VALUE refs)
   int cs, act;
   char *ts = NULL, *te = NULL, *reg = NULL, *attr_reg = NULL, *eof = NULL;
   char *orig_p = p;
+  char *svg_start = NULL;
+  int svg_depth = 0;
   struct redcloth_terminator comment_end = { NULL, NULL };
   struct redcloth_terminator script_end = { NULL, NULL };
   struct redcloth_terminator bracketed_code_end = { NULL, NULL };

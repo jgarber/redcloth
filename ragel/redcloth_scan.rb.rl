@@ -99,6 +99,28 @@ module RedCloth
       match && offset <= match
     end
 
+    def SVG_BEGIN()
+      @svg_start = @ts
+      @svg_depth = 1
+    end
+    def SVG_OPEN()
+      @svg_depth += 1
+    end
+    def SVG_CLOSE()
+      @svg_depth -= 1
+    end
+    def SVG_STANDALONE(mode)
+      @svg_standalone = mode
+    end
+    def SVG_END_AT_EOF()
+      @te = @ts
+    end
+    def SVG_APPEND(output)
+      output << STR_NEW(@svg_start, @te - @svg_start)
+    end
+    def SVG_RENDER(output)
+      output << @textile_doc.inline_html(:text => STR_NEW(@svg_start, @te - @svg_start))
+    end
     def RAW_PREFORMATTED(output)
       output << @textile_doc.raw_preformatted(:text => STR_NEW(@ts, @te - @ts))
     end
@@ -432,6 +454,8 @@ module RedCloth
       @extend = nil
       @listm = []
       @refs_found = {}
+      top = 0
+      stack = []
     
       %% write init;
       %% write exec;

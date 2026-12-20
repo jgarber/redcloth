@@ -34,6 +34,9 @@ redcloth_transform(VALUE self, char *p, char *pe, VALUE refs)
   char *orig_p = p, *orig_pe = pe;
   struct redcloth_terminator notextile_end = { NULL, NULL };
   int cs, act, nest = 0;
+  char *svg_start = NULL;
+  int svg_depth = 0, svg_standalone = 0;
+  int top = 0, stack[1]; // Nested SVGs use svg_depth and do not call another state.
   char *ts = NULL, *te = NULL, *reg = NULL, *bck = NULL, *attr_reg = NULL, *eof = NULL;
   VALUE html = STR_NEW2("");
   VALUE table = STR_NEW2("");

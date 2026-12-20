@@ -99,6 +99,17 @@
   
   notextile = ("<notextile" (">" when has_notextile_end)) >X LF? default+ >A %T :>> "</notextile>";
   
+  # SVG bodies use their own scanner state to preserve markup and whitespace.
+  svg_attributes = ((default - [<>"']) | '"' (default - [<"])* '"' | "'" (default - [<'])* "'")* ;
+  svg_empty_tag = "<svg"i (space svg_attributes)? "/>" ;
+  svg_open_tag = ("<svg"i (space svg_attributes)? ">") - svg_empty_tag ;
+  svg_close_tag = "</svg"i space* ">" ;
+  svg_markup = "<" "/"? (Name - "svg"i) (space svg_attributes)? "/"? ">" ;
+  svg_end_of_input = EOF @{ fhold; };
+  svg_comment = "<!--" (default* :>> ("-->" | svg_end_of_input)) ;
+  svg_cdata = "<![CDATA[" (default* :>> ("]]>" | svg_end_of_input)) ;
+  svg_content = svg_empty_tag | svg_markup | svg_comment | svg_cdata | (default - "<")+ | "<" ;
+
   # URI tokens (lifted from Mongrel)
   CTL = (cntrl | 127);
   safe = ("$" | "-" | "_" | ".");

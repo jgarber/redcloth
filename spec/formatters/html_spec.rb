@@ -68,3 +68,49 @@ describe "HTML dimension signs" do
     expect(RedCloth.new(input, [:no_dimension_signs]).to_html).to eq(expected)
   end
 end
+
+describe "SVG in Textile" do
+  let(:svg) do
+    "<svg>\n<style>.st3{fill:#FFFFFF !important}</style>\n\n<text>*ABC*</text>\n</svg>"
+  end
+
+  it "preserves standalone SVG content and blank lines" do
+    expect(RedCloth.new(svg).to_html).to eq(svg)
+  end
+
+  it "preserves SVG in a list item and resumes Textile after it" do
+    input = "* #{svg}\n* *next*"
+
+    expect(RedCloth.new(input).to_html)
+      .to eq("<ul>\n\t<li>#{svg}</li>\n\t<li><strong>next</strong></li>\n</ul>")
+  end
+
+  it "preserves nested SVG, comments, and CDATA as inline HTML" do
+    nested = %q{<svg title="left > right"><!-- </svg> --><![CDATA[</svg>]]><svg/><svg><text>*NEST*</text></svg><text>*OUTER*</text></svg>}
+    input = "*Before* #{nested} *after*"
+
+    expect(RedCloth.new(input).to_html).to eq("<p><strong>Before</strong> #{nested} <strong>after</strong></p>")
+    expect(RedCloth.new(input, [:lite_mode]).to_html).to eq("<strong>Before</strong> #{nested} <strong>after</strong>")
+  end
+
+  it "preserves an unfinished SVG through the end of the document" do
+    input = "Before <svg><!-- unfinished *SVG*"
+
+    expect(RedCloth.new(input).to_html).to eq("<p>#{input}</p>")
+  end
+
+  it "escapes all SVG tags with filter_html in full and lite mode" do
+    input = '<svg><foreignObject><code>ABC</code></foreignObject></svg>'
+    escaped = '&lt;svg&gt;&lt;foreignObject&gt;&lt;code&gt;ABC&lt;/code&gt;&lt;/foreignObject&gt;&lt;/svg&gt;'
+
+    expect(RedCloth.new(input, [:filter_html]).to_html).to eq(escaped)
+    expect(RedCloth.new(input, [:filter_html, :lite_mode]).to_html).to eq(escaped)
+  end
+
+  it "keeps SVG tags outside the sanitize_html allowlist" do
+    input = '<svg><foreignObject>example</foreignObject></svg> *after*'
+
+    expect(RedCloth.new(input, [:sanitize_html]).to_html).to eq("<p>example <strong>after</strong></p>")
+    expect(RedCloth.new(input, [:sanitize_html, :lite_mode]).to_html).to eq("example <strong>after</strong>")
+  end
+end
