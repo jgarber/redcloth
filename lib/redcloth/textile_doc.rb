@@ -68,6 +68,11 @@ module RedCloth
     #   #=> '<h2 id="getting-started">Getting started</h2>'
     attr_accessor :auto_heading_ids
 
+    # Emit <tt>align-left</tt>, <tt>align-right</tt>, and <tt>align-center</tt>
+    # classes on aligned images. The surrounding stylesheet supplies the
+    # alignment rules.
+    attr_writer :align_classes
+
     # Returns a new RedCloth object, based on _string_, observing 
     # any _restrictions_ specified.
     #
@@ -87,7 +92,14 @@ module RedCloth
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"
     #
+    # Pass +:align_classes+ to use image alignment classes for this call.
     def to_html( *rules )
+      if rules.delete(:align_classes)
+        document = clone
+        document.align_classes = true
+        return document.to_html(*rules)
+      end
+
       apply_rules(rules)
   
       to(RedCloth::Formatters::HTML)
