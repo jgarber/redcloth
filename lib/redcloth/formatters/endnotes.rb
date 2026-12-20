@@ -22,6 +22,10 @@ module RedCloth::Formatters
       @endnotes ||= Document.new(self)
     end
 
+    def text_without_endnotes(text)
+      @endnotes ? @endnotes.without_tokens(text) : text
+    end
+
     def finish_transform(text)
       @endnotes ? @endnotes.render(text) : text
     end
@@ -44,6 +48,10 @@ module RedCloth::Formatters
         index = @tokens.length
         @tokens << [type, options]
         "#{@prefix}#{index}\x02"
+      end
+
+      def without_tokens(text)
+        text.gsub(@pattern, '')
       end
 
       def render(output)
