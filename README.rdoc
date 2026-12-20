@@ -1,6 +1,7 @@
 = RedCloth - Textile parser for Ruby
 
 Homepage::  https://github.com/jgarber/redcloth
+Documentation:: {API reference}[https://gemdocs.org/gems/RedCloth/latest/]
 Maintainer:: Helio Cola https://github.com/heliocola
 License::   MIT
 
