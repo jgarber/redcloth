@@ -45,13 +45,14 @@ describe "ERB helper" do
     expect(warnings.lines.size).to eq(4)
     expect(warnings.lines.uniq).to eq([
       "RedCloth will stop loading the ERB extension by default in the next release. " \
-        "Add require \"redcloth/erb_extension\" before using textilize or t.\n"
+        "Add require \"redcloth/erb\" before using textilize or t.\n"
     ])
   end
 
-  ["require 'redcloth/erb_extension'\n",
-   "require 'redcloth'\nrequire 'redcloth/erb_extension'\n",
-   "require 'erb'\nrequire 'redcloth/erb_extension'\n"].each do |requires|
+  ["require 'redcloth/erb'\n",
+   "require 'redcloth'\nrequire 'redcloth/erb'\n",
+   "require 'erb'\nrequire 'redcloth/erb'\n",
+   "require 'redcloth/erb_extension'\n"].each do |requires|
     it "renders without warnings after #{requires.lines.map(&:strip).join(' then ')}" do
       output, warnings, status = run_ruby(requires + render_helpers)
 

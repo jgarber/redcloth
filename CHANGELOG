@@ -1,6 +1,6 @@
 == Unreleased
 
-* Warn when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb_extension'</tt> before using them to keep them available in the next release. [Jason Garber]
+* Warn when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb'</tt> before using them to keep them available in the next release. [Jason Garber]
 * Publish Sigstore attestations for the source gem and all precompiled gems on RubyGems.org. [Jason Garber]
 * Add the opt-in <tt>:auto_heading_ids</tt> option for unique GitHub-style HTML heading IDs while preserving explicit IDs. [mohits]
 * Restore JRuby support with a precompiled Java gem for JRuby 10.1. [Mohit Sindhwani]

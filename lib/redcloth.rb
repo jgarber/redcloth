@@ -59,6 +59,6 @@ end
 
 begin
   # Keep the explicit opt-in available even after the helpers load automatically.
-  require 'redcloth/erb_util'
+  require 'redcloth/erb/util'
 rescue LoadError
 end
