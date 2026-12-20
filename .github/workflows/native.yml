@@ -1,0 +1,44 @@
+name: Native C checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  sanitizers:
+    name: C23 with AddressSanitizer and UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby-pkgs@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+          apt-get: _update_ ragel clang-18 libclang-rt-18-dev
+
+      - name: Generate native sources
+        run: bundle exec rake ragel
+
+      - name: Compile the extension with Clang in C23 mode
+        working-directory: ext/redcloth_scan
+        run: |
+          ruby extconf.rb \
+            --with-cflags='-std=c23 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined' \
+            --with-ldflags='-fsanitize=address,undefined -shared-libasan'
+          make V=1 CC=clang-18 LDSHARED='clang-18 -shared'
+
+      - name: Run the specs against the instrumented extension
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: |
+          cp ext/redcloth_scan/redcloth_scan.so lib/
+          asan_runtime=$(clang-18 -print-file-name=libclang_rt.asan-x86_64.so)
+          test -f "$asan_runtime"
+          # Ruby itself is uninstrumented, so load the sanitizer runtime before the extension.
+          LD_PRELOAD="$asan_runtime" bundle exec rake test
