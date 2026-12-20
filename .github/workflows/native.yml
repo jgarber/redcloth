@@ -36,9 +36,34 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=0
           UBSAN_OPTIONS: print_stacktrace=1
+          SPEC_OPTS: --tag ~parser_performance
         run: |
           cp ext/redcloth_scan/redcloth_scan.so lib/
           asan_runtime=$(clang-18 -print-file-name=libclang_rt.asan-x86_64.so)
           test -f "$asan_runtime"
           # Ruby itself is uninstrumented, so load the sanitizer runtime before the extension.
           LD_PRELOAD="$asan_runtime" bundle exec rake test
+
+      - name: Fuzz the instrumented native parser
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: |
+          asan_runtime=$(clang-18 -print-file-name=libclang_rt.asan-x86_64.so)
+          export FUZZ_LAST_CASE="$RUNNER_TEMP/redcloth-native-case.txt"
+          if ! timeout 90s env LD_PRELOAD="$asan_runtime" bundle exec ruby -Ilib test/fuzz_parser.rb C; then
+            if test -f "$FUZZ_LAST_CASE"; then cat "$FUZZ_LAST_CASE"; fi
+            exit 1
+          fi
+
+      - name: Replay the fuzz inputs with the pure-Ruby parser
+        run: |
+          scanner_dir=$(mktemp -d "$RUNNER_TEMP/redcloth-ruby-parser.XXXXXX")
+          for machine in scan inline attributes; do
+            ragel -R -F1 "ragel/redcloth_$machine.rb.rl" -I ragel -o "$scanner_dir/redcloth_$machine.rb"
+          done
+          export FUZZ_LAST_CASE="$RUNNER_TEMP/redcloth-ruby-case.txt"
+          if ! timeout 90s bundle exec ruby -I"$scanner_dir" -Ilib test/fuzz_parser.rb Ruby; then
+            if test -f "$FUZZ_LAST_CASE"; then cat "$FUZZ_LAST_CASE"; fi
+            exit 1
+          fi
