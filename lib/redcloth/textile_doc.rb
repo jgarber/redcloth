@@ -1,5 +1,8 @@
 module RedCloth
   class TextileDoc < String
+    HTML_RENDER_OPTIONS = [:html5].freeze
+    private_constant :HTML_RENDER_OPTIONS
+
     #
     # Accessors for setting security restrictions.
     #
@@ -82,15 +85,22 @@ module RedCloth
     end
 
     #
-    # Generates HTML from the Textile contents.
+    # Render Textile acronyms as <tt>abbr</tt> in HTML5 output.
+    attr_writer :html5
+
+    # Generates HTML from the Textile contents. Pass +:html5+ to render
+    # Textile acronyms as <tt>abbr</tt> for this call.
     #
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"
     #
-    def to_html( *rules )
-      apply_rules(rules)
-  
-      to(RedCloth::Formatters::HTML)
+    def to_html(*rules)
+      options = rules & HTML_RENDER_OPTIONS
+      apply_rules(rules - options)
+
+      document = options.empty? ? self : clone
+      options.each { |option| document.public_send("#{option}=", true) }
+      document.to(RedCloth::Formatters::HTML)
     end
 
     #
