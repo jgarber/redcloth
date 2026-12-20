@@ -28,3 +28,16 @@ jobs:
 
       - name: Compile native extension and run specs
         run: bundle exec rake spec
+
+  required:
+    name: Source tests passed
+    if: ${{ always() }}
+    needs: specs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every source test job to pass
+        env:
+          SPECS_RESULT: ${{ needs.specs.result }}
+        run: test "$SPECS_RESULT" = success

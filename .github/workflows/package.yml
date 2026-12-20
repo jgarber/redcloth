@@ -1,46 +1,99 @@
 name: Gem package
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  install:
-    name: Install gem (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  build:
+    name: Build gem
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-15, windows-2022]
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ruby/setup-ruby-pkgs@v1
         with:
           ruby-version: '3.4'
           bundler-cache: true
           apt-get: _update_ ragel
-          brew: ragel
-          mingw: ragel
 
       - name: Generate and compile native extension
         run: bundle exec rake compile
 
-      - name: Build, install, and smoke-test the gem
+      - name: Build source gem and verify the version tag
+        id: package
         shell: ruby {0}
+        run: |
+          require 'fileutils'
+          require 'rbconfig'
+
+          spec = Gem::Specification.load('redcloth.gemspec')
+          if ENV['GITHUB_REF_TYPE'] == 'tag'
+            tag = ENV.fetch('GITHUB_REF_NAME')
+            expected = "v#{spec.version}"
+            abort "Tag #{tag} does not match gem version (expected #{expected})" unless tag == expected
+          end
+
+          directory = File.join(ENV.fetch('RUNNER_TEMP'), 'redcloth-package')
+          FileUtils.mkdir_p(directory)
+          filename = "#{spec.full_name}.gem"
+          system(RbConfig.ruby, '-S', 'gem', 'build', 'redcloth.gemspec',
+                 '--output', File.join(directory, filename), exception: true)
+          File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
+
+      - name: Upload source gem
+        uses: actions/upload-artifact@v7
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  install:
+    name: Install gem (${{ matrix.os }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26, windows-latest]
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Install and smoke-test the source gem
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
         run: |
           require 'rbconfig'
           require 'tmpdir'
 
           ruby = RbConfig.ruby
-          Dir.mktmpdir('redcloth-package', ENV.fetch('RUNNER_TEMP')) do |directory|
-            package = File.join(directory, 'RedCloth.gem')
+          temp = ENV.fetch('RUNNER_TEMP')
+          package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
+          Dir.mktmpdir('redcloth-install', temp) do |directory|
             gem_home = File.join(directory, 'gems')
             gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
 
-            system(ruby, '-S', 'gem', 'build', 'redcloth.gemspec', '--output', package, exception: true)
             Dir.chdir(directory) do
               system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
               system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
@@ -53,3 +106,253 @@ jobs:
               RUBY
             end
           end
+
+  compile-native:
+    name: Compile ${{ matrix.target.platform }} extension (Ruby ${{ matrix.ruby }})
+    needs: build
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: &native-rubies ['3.3', '3.4', '4.0']
+        target: &native-targets
+          - { runner: windows-latest, platform: x64-mingw-ucrt, extension: so }
+          - { runner: macos-15, platform: arm64-darwin, extension: bundle }
+          - { runner: ubuntu-22.04, platform: x86_64-linux-gnu, extension: so }
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Compile extension from the source gem
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+          RUBY_SERIES: ${{ matrix.ruby }}
+          NATIVE_PLATFORM: ${{ matrix.target.platform }}
+          NATIVE_EXTENSION: ${{ matrix.target.extension }}
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.target.platform == 'arm64-darwin' && '15.0' || '' }}
+        run: |
+          require 'fileutils'
+          require 'rbconfig'
+          require 'tmpdir'
+
+          abort "Unexpected build platform: #{Gem::Platform.local}" unless Gem::Platform.new(ENV.fetch('NATIVE_PLATFORM')) === Gem::Platform.local
+          series = RbConfig::CONFIG.values_at('MAJOR', 'MINOR').join('.')
+          abort "Unexpected Ruby series: #{series}" unless series == ENV.fetch('RUBY_SERIES')
+
+          temp = ENV.fetch('RUNNER_TEMP')
+          package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
+          filename = "redcloth_scan.#{ENV.fetch('NATIVE_EXTENSION')}"
+          output = File.join(temp, 'redcloth-extension', filename)
+          FileUtils.mkdir_p(File.dirname(output))
+          Dir.mktmpdir('redcloth-build', temp) do |directory|
+            gem_home = File.join(directory, 'gems')
+            gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
+            ruby = RbConfig.ruby
+
+            system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
+            system(gem_env, ruby, '-rredcloth', '-rfileutils', '-e', <<~'RUBY', output, exception: true)
+              extension = $LOADED_FEATURES.find { |path| File.basename(path) == File.basename(ARGV.fetch(0)) }
+              abort 'Compiled extension did not load' unless extension
+              FileUtils.cp(extension, ARGV.fetch(0))
+            RUBY
+          end
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: redcloth-extension-${{ matrix.target.platform }}-${{ matrix.ruby }}
+          path: ${{ runner.temp }}/redcloth-extension/redcloth_scan.${{ matrix.target.extension }}
+          if-no-files-found: error
+
+  build-native:
+    name: Build precompiled ${{ matrix.target.platform }} gem
+    needs: [build, compile-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        target: *native-targets
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: redcloth-extension-${{ matrix.target.platform }}-*
+          path: ${{ runner.temp }}/redcloth-extensions
+
+      - name: Package the precompiled extensions
+        id: package
+        shell: ruby {0}
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+          NATIVE_PLATFORM: ${{ matrix.target.platform }}
+          NATIVE_EXTENSION: ${{ matrix.target.extension }}
+        run: |
+          require 'fileutils'
+          require 'rubygems/package'
+          require 'tmpdir'
+
+          temp = ENV.fetch('RUNNER_TEMP')
+          packages = File.join(temp, 'redcloth-package')
+          source = Gem::Package.new(File.join(packages, ENV.fetch('GEM_FILENAME')))
+          spec = source.spec
+          platform = ENV.fetch('NATIVE_PLATFORM')
+          library = "redcloth_scan.#{ENV.fetch('NATIVE_EXTENSION')}"
+          spec.platform = platform
+          spec.extensions = []
+          spec.required_ruby_version = ['>= 3.3', '< 4.1.dev']
+
+          Dir.mktmpdir('redcloth-native', temp) do |directory|
+            source.extract_files(directory)
+            Dir.chdir(directory) do
+              %w[3.3 3.4 4.0].each do |series|
+                extension = "lib/#{series}/#{library}"
+                FileUtils.mkdir_p(File.dirname(extension))
+                FileUtils.cp(File.join(temp, 'redcloth-extensions', "redcloth-extension-#{platform}-#{series}", library), extension)
+                spec.files << extension
+              end
+
+              filename = "#{spec.full_name}.gem"
+              Gem::Package.build(spec, false, false, File.join(packages, filename))
+              File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
+            end
+          end
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RedCloth-${{ matrix.target.platform }}-gem
+          path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  install-native:
+    name: Install ${{ matrix.target.platform }} gem without a compiler (Ruby ${{ matrix.ruby }})
+    needs: [build, build-native]
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: *native-rubies
+        target: *native-targets
+
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-${{ matrix.target.platform }}-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - name: Install by gem name with compiler tools off PATH
+        shell: ruby {0}
+        env:
+          NATIVE_PLATFORM: ${{ matrix.target.platform }}
+        run: |
+          require 'rbconfig'
+          require 'tmpdir'
+
+          ruby = RbConfig.ruby
+          temp = ENV.fetch('RUNNER_TEMP')
+          paths = [File.dirname(ruby)]
+          paths << File.join(ENV.fetch('SystemRoot'), 'System32') if Gem.win_platform?
+          Dir.mktmpdir('redcloth-binary-install', temp) do |directory|
+            gem_env = {
+              'GEM_HOME' => directory,
+              'GEM_PATH' => directory,
+              'PATH' => paths.join(File::PATH_SEPARATOR)
+            }
+
+            Dir.chdir(File.join(temp, 'redcloth-package')) do
+              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', exception: true)
+            end
+            system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
+              spec = Gem.loaded_specs.fetch('RedCloth')
+              abort "Selected source or wrong platform: #{spec.platform}" unless spec.platform.to_s == ENV.fetch('NATIVE_PLATFORM')
+              abort 'Gem declares an install-time build' unless spec.extensions.empty?
+              abort 'Missing packaged LICENSE.txt' unless File.file?(File.join(spec.full_gem_path, 'LICENSE.txt'))
+              series = RbConfig::CONFIG.values_at('MAJOR', 'MINOR').join('.')
+              extension = File.join(spec.full_gem_path, 'lib', series, "redcloth_scan.#{RbConfig::CONFIG.fetch('DLEXT')}")
+              loaded = $LOADED_FEATURES.find { |path| File.basename(path) == File.basename(extension) }
+              abort 'Packaged native extension did not load' unless loaded && File.identical?(loaded, extension)
+              abort 'Unexpected Textile output' unless RedCloth.new('*hello*').to_html.strip == '<p><strong>hello</strong></p>'
+            RUBY
+          end
+
+  required:
+    name: Package installs passed
+    if: ${{ always() }}
+    needs: [install, install-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every package install job to pass
+        env:
+          SOURCE_INSTALL_RESULT: ${{ needs.install.result }}
+          NATIVE_INSTALL_RESULT: ${{ needs.install-native.result }}
+        run: test "$SOURCE_INSTALL_RESULT" = success && test "$NATIVE_INSTALL_RESULT" = success
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: RedCloth-*-gem
+          path: ${{ runner.temp }}/redcloth-release
+          merge-multiple: true
+      - name: Verify the complete release set
+        run: ruby .github/scripts/release_gems.rb check "$RUNNER_TEMP/redcloth-release"
+
+  publish:
+    name: Publish verified gems to RubyGems
+    if: ${{ github.repository == 'jgarber/redcloth' && github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted }}
+    needs: required
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    concurrency:
+      group: rubygems-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the tagged commit to be on master
+        run: git merge-base --is-ancestor HEAD origin/master
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: RedCloth-*-gem
+          path: ${{ runner.temp }}/redcloth-release
+          merge-multiple: true
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - name: Publish the tested artifacts
+        run: ruby .github/scripts/release_gems.rb publish "$RUNNER_TEMP/redcloth-release"

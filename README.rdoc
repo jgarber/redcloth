@@ -16,23 +16,44 @@ RedCloth can be installed via RubyGems:
 
   gem install RedCloth
 
-== Compiling
+=== Precompiled gems
 
-If you just want to use RedCloth, you do NOT need to build/compile it. It is
-compiled from C sources automatically when you install the gem on the ruby
-platform. Precompiled binary gems were provided for JRuby and Win32 platforms 
-prior to version 4.3, but now these platforms require compilation.
+If a precompiled gem is available for your platform and Ruby version, RubyGems
+selects it automatically and no compiler is needed. The release workflow builds
+precompiled gems for Ruby 3.3, 3.4, and 4.0 on these platforms:
 
-RedCloth can be compiled with <tt>rake compile</tt>. Ragel 6.3 or greater is
-required. Again, Ragel is NOT needed to simply use RedCloth.
+* Apple Silicon macOS 15 or newer (<tt>arm64-darwin</tt>).
+* 64-bit x86 Linux with glibc 2.35 or newer (<tt>x86_64-linux-gnu</tt>).
+* 64-bit Windows with UCRT (<tt>x64-mingw-ucrt</tt>).
 
-=== Supported platforms
+If no matching precompiled gem is available, RubyGems installs the source gem
+and compiles its C extension during installation. This requires a C compiler
+and Ruby headers. The source gem includes the generated C files.
 
-By default, the rake compile task builds a native C extension (MRI 1.8 or 1.9). A pure Ruby version can also be generated, but it's super slow and Ruby 1.8-only, and doesn't
-support multi-byte characters. 
+To explicitly select the source gem, for example on an older OS, run:
 
-The RedCloth::EXTENSION_LANGUAGE constant indicates in which language your
-copy of RedCloth is compiled.
+  gem install RedCloth --platform ruby
+
+== Compiling from a checkout
+
+Building from a Git checkout requires a C toolchain and Ragel 6.3 or later.
+Run <tt>bundle install</tt>, then <tt>bundle exec rake compile</tt> to build
+the extension, or <tt>bundle exec rake spec</tt> to build it and run the tests.
+
+== Releasing
+
+On RubyGems.org, register a trusted publisher for <tt>RedCloth</tt> with owner
+<tt>jgarber</tt>, repository <tt>redcloth</tt>, workflow <tt>package.yml</tt>,
+and environment <tt>release</tt>.
+
+Update the version in <tt>lib/redcloth/version.rb</tt> and move the pending
+changelog entries under that version. After the release commit is on
+<tt>master</tt>, tag it with <tt>v</tt> followed by the gem version and push
+the tag. GitHub Actions verifies the source gem and all precompiled gems
+before publishing them to RubyGems.org.
+
+If a push to RubyGems fails partway through, rerun the failed publish job
+in the same workflow run to reuse the original artifacts.
 
 == Bugs
 
