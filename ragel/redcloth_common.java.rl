@@ -8,6 +8,10 @@
   action endnotes_enabled { self.callMethod(context, "endnotes_enabled?").isTrue() }
   action endnotes_disabled { !self.callMethod(context, "endnotes_enabled?").isTrue() }
 
+  action svg_outermost { svgDepth == 1 }
+  action svg_standalone { svgStandalone == 1 }
+  action svg_embedded { svgStandalone == 0 }
+
   # conditionals
   action starts_line {
     p == orig_p || data[p - 1] == '\r' || data[p - 1] == '\n' || data[p - 1] == '\f'

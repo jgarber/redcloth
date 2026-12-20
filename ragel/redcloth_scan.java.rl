@@ -68,6 +68,9 @@ public class RedclothScanService implements BasicLibraryService {
     final Terminator notextileEnd = new Terminator("</notextile>");
 
     int p, cs, act, nest;
+    int svgStart, svgDepth, svgStandalone;
+    int top;
+    final int[] stack = new int[1];
     int ts = -1, te = -1, reg = -1, bck = -1, attr_reg = -1;
     RubyString html, table, block;
     RubyHash regs, attr_regs;
@@ -324,6 +327,37 @@ public class RedclothScanService implements BasicLibraryService {
 
     void INLINE(RubyString output, String formatter) {
       output.append(self.callMethod(context, formatter, regs));
+    }
+
+    void SVG_BEGIN() {
+      svgStart = ts;
+      svgDepth = 1;
+    }
+
+    void SVG_OPEN() {
+      svgDepth++;
+    }
+
+    void SVG_CLOSE() {
+      svgDepth--;
+    }
+
+    void SVG_STANDALONE(int mode) {
+      svgStandalone = mode;
+    }
+
+    void SVG_END_AT_EOF() {
+      te = ts;
+    }
+
+    void SVG_APPEND(RubyString output) {
+      output.cat(data, svgStart, te - svgStart);
+    }
+
+    void SVG_RENDER(RubyString output) {
+      RubyHash options = newHash(context);
+      put(options, "text", sourceString(data, svgStart, te - svgStart));
+      output.append(self.callMethod(context, "inline_html", options));
     }
 
     void RAW_PREFORMATTED(RubyString output) {

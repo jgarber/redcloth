@@ -122,7 +122,17 @@
     default => esc_pre;
   *|;
 
+  svg_inline := |*
+    svg_close_tag when svg_outermost { SVG_RENDER(block); fgoto main; };
+    svg_close_tag { SVG_CLOSE(); };
+    svg_open_tag { SVG_OPEN(); };
+    svg_content;
+    EOF { SVG_END_AT_EOF(); SVG_RENDER(block); fgoto main; };
+  *|;
+
   main := |*
+    svg_open_tag { SVG_BEGIN(); fgoto svg_inline; };
+    svg_empty_tag { SVG_BEGIN(); SVG_RENDER(block); };
     
     image { PARSE_IMAGE_ATTR("src"); INLINE(block, "image"); };
     bracketed_image { PARSE_IMAGE_ATTR("src"); INLINE(block, "image"); };

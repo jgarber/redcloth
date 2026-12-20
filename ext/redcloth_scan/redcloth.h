@@ -87,6 +87,18 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
     rb_hash_aset(raw_opts, ID2SYM(rb_intern("text")), STR_NEW(ts, te - ts)); \
     rb_str_append(H, rb_funcall(self, rb_intern("raw_preformatted"), 1, raw_opts)); \
   } while (0)
+#define SVG_BEGIN()    svg_start = ts; svg_depth = 1
+#define SVG_OPEN()     svg_depth++
+#define SVG_CLOSE()    svg_depth--
+#define SVG_STANDALONE(mode) svg_standalone = mode
+#define SVG_END_AT_EOF() te = ts
+#define SVG_APPEND(H)  rb_str_cat(H, svg_start, te - svg_start)
+#define SVG_RENDER(H) \
+  do { \
+    VALUE svg_opts = rb_hash_new(); \
+    rb_hash_aset(svg_opts, ID2SYM(rb_intern("text")), STR_NEW(svg_start, te - svg_start)); \
+    rb_str_append(H, rb_funcall(self, rb_intern("inline_html"), 1, svg_opts)); \
+  } while (0)
 #define DONE(H)        rb_str_append(html, H); CLEAR(H); CLEAR_REGS()
 #define PASS(H, A, T)  rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern(A)), rb_intern(T), refs))
 #define PARSE_ATTR(A)  red_parse_attr(self, regs, ID2SYM(rb_intern(A)))

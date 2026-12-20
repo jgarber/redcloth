@@ -8,6 +8,10 @@
   action endnotes_enabled { @textile_doc.send(:endnotes_enabled?) }
   action endnotes_disabled { !@textile_doc.send(:endnotes_enabled?) }
   
+  action svg_outermost { @svg_depth == 1 }
+  action svg_standalone { @svg_standalone == 1 }
+  action svg_embedded { @svg_standalone == 0 }
+
   # conditionals
   action starts_line {
     @p == 0 || @data[(@p-1), 1] == "\r" || @data[(@p-1), 1] == "\n" || @data[(@p-1), 1] == "\f"

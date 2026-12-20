@@ -8,6 +8,10 @@
   action endnotes_enabled { RTEST(rb_funcall(self, rb_intern("endnotes_enabled?"), 0)) }
   action endnotes_disabled { !RTEST(rb_funcall(self, rb_intern("endnotes_enabled?"), 0)) }
   
+  action svg_outermost { svg_depth == 1 }
+  action svg_standalone { svg_standalone == 1 }
+  action svg_embedded { svg_standalone == 0 }
+
   # conditionals
   action starts_line {
     p == orig_p || *(p-1) == '\r' || *(p-1) == '\n' || *(p-1) == '\f'

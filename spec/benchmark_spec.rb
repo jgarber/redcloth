@@ -26,6 +26,16 @@ describe "Benchmarking", :type => :formatter do
     end
   end
 
+  it "preserves long unfinished SVG regions without rescanning their contents" do
+    input = ("<svg>" * 12_000) + ("<!-- " * 12_000) + "unfinished"
+    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    output = RedCloth.new(input).to_html
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+    expect(output).to eq(input)
+    expect(elapsed).to be < 1.0
+  end
+
   it "should not be too slow" do
     # puts "Benchmarking version #{version} compiled in #{platform}..."
     fixtures.each do |name, doc|

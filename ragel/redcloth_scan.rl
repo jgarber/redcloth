@@ -59,7 +59,7 @@
   aligned_image = ( "["? "!" (IMG_A_LEFT | IMG_A_RIGHT) ) >A @{ fexec(reg); } ;
   
   # html blocks
-  BlockTagName = Name - ("pre" | "notextile" | "a" | "applet" | "basefont" | "bdo" | "br" | "font" | "iframe" | "img" | "map" | "object" | "param" | "embed" | "q" | "script" | "span" | "sub" | "sup" | "abbr" | "acronym" | "cite" | "code" | "del" | "dfn" | "em" | "ins" | "kbd" | "samp" | "strong" | "var" | "b" | "big" | "i" | "s" | "small" | "strike" | "tt" | "u");
+  BlockTagName = Name - ("pre" | "svg"i | "notextile" | "a" | "applet" | "basefont" | "bdo" | "br" | "font" | "iframe" | "img" | "map" | "object" | "param" | "embed" | "q" | "script" | "span" | "sub" | "sup" | "abbr" | "acronym" | "cite" | "code" | "del" | "dfn" | "em" | "ins" | "kbd" | "samp" | "strong" | "var" | "b" | "big" | "i" | "s" | "small" | "strike" | "tt" | "u");
   block_start_tag = "<" BlockTagName space+ AttrSet* (AttrEnd)? ">" | "<" BlockTagName ">";
   block_empty_tag = "<" BlockTagName space+ AttrSet* (AttrEnd)? "/>" | "<" BlockTagName "/>" ;
   block_end_tag = "</" BlockTagName space* ">" ;
@@ -81,6 +81,18 @@
 
   # info
   redcloth_version = ("RedCloth" >A ("::" | " " ) "VERSION"i ":"? " ")? %{STORE("prefix");} "RedCloth::VERSION" (LF* EOF | double_return) ;
+
+  action enter_embedded_svg { SVG_BEGIN(); SVG_STANDALONE(0); fcall svg_block; }
+
+  svg_block := |*
+    (svg_close_tag when svg_outermost when svg_standalone) LF? { SVG_RENDER(html); fgoto main; };
+    svg_close_tag when svg_outermost when svg_embedded { SVG_APPEND(block); fret; };
+    svg_close_tag { SVG_CLOSE(); };
+    svg_open_tag { SVG_OPEN(); };
+    svg_content;
+    EOF when svg_standalone { SVG_END_AT_EOF(); SVG_RENDER(html); fgoto main; };
+    EOF when svg_embedded { SVG_END_AT_EOF(); SVG_APPEND(block); fhold; fret; };
+  *|;
 
   pre_tag := |*
     pre_tag_end         { CAT(block); DONE(block); fgoto main; };
@@ -117,6 +129,7 @@
   *|;
  
   html := |*
+    svg_open_tag => enter_embedded_svg;
     html_end        { ADD_BLOCK(); fgoto main; };
     default => cat;
   *|;
@@ -131,6 +144,7 @@
   *|;
 
   bq := |*
+    svg_open_tag => enter_embedded_svg;
     EOF { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCK(); };
     double_return when not_extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
@@ -142,6 +156,7 @@
   *|;
 
   block := |*
+    svg_open_tag => enter_embedded_svg;
     EOF { ADD_BLOCK(); fgoto main; };
     double_return when extended { ADD_EXTENDED_BLOCK(); };
     double_return when not_extended { ADD_BLOCK(); fgoto main; };
@@ -155,11 +170,13 @@
   *|;
 
   footnote := |*
+    svg_open_tag => enter_embedded_svg;
     block_end       { ADD_BLOCK(); fgoto main; };
     default => cat;
   *|;
 
   endnote := |*
+    svg_open_tag => enter_embedded_svg;
     block_end       { ADD_BLOCK(); fgoto main; };
     next_endnote    { ADD_BLOCK(); fgoto main; };
     default => cat;
@@ -170,12 +187,14 @@
   list_item  := (" "* ( ul_item | ol_item )) @{ SET_ATTRIBUTES(); fgoto list_content; } ;
   
   list_content := |*
+    svg_open_tag => enter_embedded_svg;
     LF list_start { ADD_BLOCK(); LIST_LAYOUT(); fgoto list_item; };
     block_end     { ADD_BLOCK(); RESET_NEST(); LIST_LAYOUT(); fgoto main; };
     default => cat;
   *|;
 
   dl := |*
+    svg_open_tag => enter_embedded_svg;
     LF dt_start     { ADD_BLOCK(); ASET("type", "dt"); };
     dd_start        { ADD_BLOCK(); ASET("type", "dd"); };
     long_dd         { INLINE(html, "dd"); CLEAR_REGS(); };
@@ -184,6 +203,8 @@
   *|;
 
   main := |*
+    indent svg_open_tag { SVG_BEGIN(); SVG_STANDALONE(1); fgoto svg_block; };
+    indent svg_empty_tag LF? { SVG_BEGIN(); SVG_RENDER(html); };
     noparagraph_line_start  { ASET("type", "ignored_line"); fgoto noparagraph_line; };
     notextile_tag   { INLINE(html, "notextile"); };
     notextile_block_start { ASET("type", "notextile"); fgoto notextile_block; };
