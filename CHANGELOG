@@ -19,7 +19,7 @@
 * Add <tt>:no_smart_quotes</tt> to preserve straight quotes and apostrophes in HTML output. [Andrew Nimmo]
 * Preserve dimension-like license keys, filenames, and hexadecimal literals, and add <tt>:no_dimension_signs</tt> to disable dimension conversions. [Marek Kralewski]
 * Preserve raw SVG content without applying Textile formatting inside the SVG. [Jaskaran2]
-* Load the ERB helpers <tt>textilize</tt> and <tt>t</tt> only when applications explicitly require <tt>redcloth/erb</tt>. [Jason Garber]
+* Load the ERB helpers <tt>textilize</tt> and <tt>t</tt> only when applications explicitly require <tt>redcloth/erb_extension</tt>. [Jason Garber]
 
 == 4.3.4 / Mar 13th, 2024
 
