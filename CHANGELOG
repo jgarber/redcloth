@@ -8,6 +8,7 @@
 * Add GitHub Actions - Ubuntu, macOS, & Windows, Ruby 2.4 thru head, misc updates [MSP-Greg]
 * Preserve document content after an HTML tag with an unterminated quoted attribute. [Anton Maminov]
 * Explain difference between gem name and filename to be required. [Stephan Kämper]
+* Restore numeric RGB and RGBA colors in Textile styles, including table rows. [Brian Sam-Bodden]
 
 == 4.3.4 / Mar 13th, 2024
 

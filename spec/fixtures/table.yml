@@ -432,3 +432,33 @@ html: |-
   	</tr>
   </table>
   
+
+---
+name: numeric RGB color in table row styles
+in: |-
+  |_.a|_.b|_.c|
+  {background:rgb(240,245,250);color:red}. |a|red|row|
+html: "<table>\n\
+  \t<tr>\n\
+  \t\t<th>a</th>\n\
+  \t\t<th>b</th>\n\
+  \t\t<th>c</th>\n\
+  \t</tr>\n\
+  \t<tr style=\"background:rgb(240,245,250);color:red;\">\n\
+  \t\t<td>a</td>\n\
+  \t\t<td>red</td>\n\
+  \t\t<td>row</td>\n\
+  \t</tr>\n\
+  </table>"
+style_filtered_html: "<table>\n\
+  \t<tr>\n\
+  \t\t<th>a</th>\n\
+  \t\t<th>b</th>\n\
+  \t\t<th>c</th>\n\
+  \t</tr>\n\
+  \t<tr>\n\
+  \t\t<td>a</td>\n\
+  \t\t<td>red</td>\n\
+  \t\t<td>row</td>\n\
+  \t</tr>\n\
+  </table>"
