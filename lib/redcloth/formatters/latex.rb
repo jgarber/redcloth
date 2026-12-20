@@ -282,6 +282,8 @@ module RedCloth::Formatters::LATEX
   end
 
   def dim(opts)
+    return opts[:text] if no_dimension_signs
+
     opts[:text].gsub!('x', '\times')
     opts[:text].gsub!('"', "''")
     period = opts[:text].slice!(/\.$/)

@@ -224,6 +224,8 @@ such as script tags.
 === Typography and layout
 
 * <tt>:no_smart_quotes</tt> keeps straight quotes and apostrophes in HTML output.
+* <tt>:no_dimension_signs</tt> keeps dimension notation such as <tt>2x3</tt>
+  as typed in HTML and LaTeX output.
 * <tt>:no_span_caps</tt> omits the spans normally added around capitalized words.
 * <tt>:lite_mode</tt> renders inline markup only.
 * To suppress HTML line breaks for single newlines, set <tt>doc.hard_breaks = false</tt>.
