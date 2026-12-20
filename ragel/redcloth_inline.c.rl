@@ -50,6 +50,13 @@ VALUE
 red_parse_attr(VALUE self, VALUE regs, VALUE ref)
 {
   VALUE txt = rb_hash_aref(regs, ref);
+  /* C2 in redcloth_attributes.rl requires an attribute at the start. */
+  if (RB_TYPE_P(txt, T_STRING) && RSTRING_LEN(txt) > 0) {
+    switch (RSTRING_PTR(txt)[0]) {
+      case '(': case '{': case '[': break;
+      default: return regs;
+    }
+  }
   VALUE new_regs = redcloth_attributes(self, txt);
   return rb_funcall(regs, rb_intern("merge!"), 1, new_regs);
 }
@@ -118,7 +125,6 @@ red_block(VALUE self, VALUE regs, VALUE block, VALUE refs)
   VALUE sym_text = ID2SYM(rb_intern("text"));
   VALUE btype = rb_hash_aref(regs, ID2SYM(rb_intern("type")));
   block = rb_funcall(block, rb_intern("strip"), 0);
-  VALUE attr_regs = rb_hash_new();
   if ((!NIL_P(block)) && !NIL_P(btype))
   {
     method = rb_str_intern(btype);
@@ -133,7 +139,7 @@ red_block(VALUE self, VALUE regs, VALUE block, VALUE refs)
       fallback = rb_hash_aref(regs, ID2SYM(rb_intern("fallback")));
       if (!NIL_P(fallback)) {
         rb_str_append(fallback, rb_hash_aref(regs, sym_text));
-        CLEAR_REGS();
+        regs = rb_hash_new();
         rb_hash_aset(regs, sym_text, fallback);
       }
       block = rb_funcall(self, rb_intern("p"), 1, regs);

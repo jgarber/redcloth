@@ -18,12 +18,25 @@ if RUBY_ENGINE == 'jruby'
   Rake::JavaExtensionTask.new
 else
   require 'rake/extensiontask'
+  require_relative 'compact_c_tables'
 
   class Rake::RagelExtensionTask < Rake::ExtensionTask
     include Rake::RagelGenerationTasks
 
     def lang
       'c'
+    end
+
+    def ragel_build_files
+      super + [__FILE__, File.expand_path('compact_c_tables.rb', __dir__)]
+    end
+
+    def generate_scanner(machine)
+      super
+      return if machine == 'attributes'
+
+      path = target(machine)
+      File.write(path, CompactCTables.pack(File.read(path)))
     end
   end
 

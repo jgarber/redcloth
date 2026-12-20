@@ -154,7 +154,7 @@
     double_return next_block_start when !extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
     html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); INLINE(html, "bq_close"); END_EXTENDED(); fgoto main; };
     html_end_terminating_block when !extended { ADD_BLOCK(); INLINE(html, "bq_close"); fgoto main; };
-    default => cat;
+    default => cat_text;
   *|;
 
   block := |*
@@ -168,20 +168,20 @@
     html_end_terminating_block when !extended { ADD_BLOCK(); fgoto main; };
     LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
     
-    default => cat;
+    default => cat_text;
   *|;
 
   footnote := |*
     svg_open_tag => enter_embedded_svg;
     block_end       { ADD_BLOCK(); fgoto main; };
-    default => cat;
+    default => cat_text;
   *|;
 
   endnote := |*
     svg_open_tag => enter_embedded_svg;
     block_end       { ADD_BLOCK(); fgoto main; };
     next_endnote    { ADD_BLOCK(); fgoto main; };
-    default => cat;
+    default => cat_text;
   *|;
   
   ul_item  = ( ul | ol )* ul A_HLGN* C :> " "+ ;
@@ -192,7 +192,7 @@
     svg_open_tag => enter_embedded_svg;
     LF list_start { ADD_BLOCK(); LIST_LAYOUT(); fgoto list_item; };
     block_end     { ADD_BLOCK(); RESET_NEST(); LIST_LAYOUT(); fgoto main; };
-    default => cat;
+    default => cat_text;
   *|;
 
   dl := |*

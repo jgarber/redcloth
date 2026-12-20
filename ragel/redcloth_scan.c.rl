@@ -20,6 +20,14 @@ VALUE SYM_escape_preformatted, SYM_escape_attributes;
   getkey (unsigned char)*p;
   include redcloth_common "redcloth_common.c.rl";
 
+  # In text blocks only a newline, '<' or NUL can start another token.
+  # A nested definition can end at pe without a NUL sentinel.
+  action cat_text {
+    char *end = te;
+    while (end < pe && *end != '\n' && *end != '<' && *end != 0) ++end;
+    rb_str_cat(block, ts, end - ts);
+    fexec end;
+  }
   action extend { extend = rb_hash_aref(regs, ID2SYM(rb_intern("type"))); }
   action has_pre_end { redcloth_has_terminator(&pre_end, p, "</pre>") }
   action skip_pre_body { fexec((char *)pre_end.match + sizeof("</pre>") - 1); }

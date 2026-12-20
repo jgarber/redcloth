@@ -460,6 +460,7 @@ public class RedclothScanService implements BasicLibraryService {
   getkey (data[p] & 0xff);
   include redcloth_common "redcloth_common.java.rl";
 
+  action cat_text { CAT(block); }
   action extend { extend = get(regs, "type"); }
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
   action skip_pre_body { fexec(preEnd.afterMatch()); }

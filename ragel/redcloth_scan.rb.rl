@@ -10,6 +10,7 @@
   machine redcloth_scan;
   include redcloth_common "redcloth_common.rb.rl";
 
+  action cat_text { CAT(block); }
   action extend { @extend = @regs[:type] }
   action has_pre_end { has_terminator?("</pre>") }
   action skip_pre_body { fexec(next_terminator("</pre>") + "</pre>".length); }

@@ -80,3 +80,8 @@ html: |-
   	<dt>regular term</dt>
   	<dd>no</dd>
   </dl>
+
+---
+name: preserves the final multibyte character in a nested definition
+in: "- term := \nordinary café=:\n- next := done"
+html: "<dl>\n\t<dt>term</dt>\n\t<dd><p>ordinary café</p></dd>\n\t<dt>next</dt>\n\t<dd>done</dd>\n</dl>"
