@@ -158,6 +158,8 @@
     redcloth_version { INLINE(block, "inline_redcloth_version"); };
     
     other_phrase => esc;
+    # Consume a failed run together so image lookahead does not retry each suffix.
+    "!"+ => esc;
     PUNCT => esc;
     space => esc;
     
