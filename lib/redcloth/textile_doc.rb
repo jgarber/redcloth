@@ -1,5 +1,8 @@
 module RedCloth
   class TextileDoc < String
+    HTML_RENDER_OPTIONS = [:html5].freeze
+    private_constant :HTML_RENDER_OPTIONS
+
     #
     # Accessors for setting security restrictions.
     #
@@ -91,13 +94,12 @@ module RedCloth
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"
     #
-    def to_html( *rules )
-      apply_rules(rules)
-  
-      return to(RedCloth::Formatters::HTML) unless rules.include?(:html5)
+    def to_html(*rules)
+      options = rules & HTML_RENDER_OPTIONS
+      apply_rules(rules - options)
 
-      document = clone
-      document.html5 = true
+      document = options.empty? ? self : clone
+      options.each { |option| document.public_send("#{option}=", true) }
       document.to(RedCloth::Formatters::HTML)
     end
 
