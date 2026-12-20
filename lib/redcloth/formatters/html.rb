@@ -5,12 +5,19 @@ module RedCloth::Formatters::HTML
   include RedCloth::Formatters::Base
   include RedCloth::Formatters::Endnotes
   
-  [:h1, :h2, :h3, :h4, :h5, :h6, :p, :pre, :div].each do |m|
+  [:p, :pre, :div].each do |m|
     define_method(m) do |opts|
       "<#{m}#{pba(opts)}>#{opts[:text]}</#{m}>\n"
     end
   end
   
+  [:h1, :h2, :h3, :h4, :h5, :h6].each do |m|
+    define_method(m) do |opts|
+      placeholder = heading_id_placeholder(opts[:text]) if auto_heading_ids && !filter_ids && !opts[:id]
+      "<#{m}#{pba(opts)}#{placeholder}>#{opts[:text]}</#{m}>\n"
+    end
+  end
+
   [:strong, :code, :em, :i, :b, :ins, :sup, :sub, :span, :cite].each do |m|
     define_method(m) do |opts|
       opts[:block] = true
@@ -330,6 +337,19 @@ private
     html_esc(text, :html_escape_attributes)
   end
   
+  def heading_id_placeholder(text)
+    @heading_ids ||= begin
+      require_relative 'heading_ids'
+      HeadingIds.new
+    end
+    @heading_ids.placeholder(text_without_endnotes(text))
+  end
+
+  def finish_transform(text)
+    html = super
+    @heading_ids ? @heading_ids.apply(html) : html
+  end
+
   def after_transform(text)
     text.chomp!
   end

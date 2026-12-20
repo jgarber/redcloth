@@ -62,6 +62,12 @@ module RedCloth
     # Skip dimension sign and prime conversions in measurements.
     attr_accessor :no_dimension_signs
 
+    # Generate unique IDs for HTML headings without explicit IDs.
+    #
+    #   RedCloth.new("h2. Getting started", [:auto_heading_ids]).to_html
+    #   #=> '<h2 id="getting-started">Getting started</h2>'
+    attr_accessor :auto_heading_ids
+
     # Returns a new RedCloth object, based on _string_, observing 
     # any _restrictions_ specified.
     #
