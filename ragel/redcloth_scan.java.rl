@@ -214,6 +214,10 @@ public class RedclothScanService implements BasicLibraryService {
         te = p;
       }
 
+      STORE_URL_VALUE(key);
+    }
+
+    void STORE_URL_VALUE(String key) {
       STORE(key);
       if (!refs.isNil()) {
         RubyHash aliases = (RubyHash) refs;

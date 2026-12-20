@@ -31,7 +31,8 @@ module RedCloth::Formatters::HTML
   
   def acronym(opts)
     opts[:block] = true
-    "<acronym#{pba(opts)}>#{caps(:text => opts[:text])}</acronym>"
+    tag = @html5 ? 'abbr' : 'acronym'
+    "<#{tag}#{pba(opts)}>#{caps(:text => opts[:text])}</#{tag}>"
   end
   
   def caps(opts)
@@ -133,7 +134,10 @@ module RedCloth::Formatters::HTML
     if (filter_html || sanitize_html) && ( opts[:src] =~ /^\s*javascript:/i || opts[:href] =~ /^\s*javascript:/i )
       escape_pre(opts[:title])
     else
-      opts.delete(:align)
+      alignment = opts.delete(:align)
+      if @align_classes && alignment
+        opts[:class] = [opts[:class], "align-#{alignment}"].compact.join(' ')
+      end
       opts[:alt] = opts[:title]
       img = "<img src=\"#{escape_attribute opts[:src]}\"#{pba(opts)} alt=\"#{escape_attribute opts[:alt].to_s}\" />"  
       img = "<a href=\"#{escape_attribute opts[:href]}\">#{img}</a>" if opts[:href]
@@ -297,6 +301,12 @@ module RedCloth::Formatters::HTML
   end
   
 private
+
+  def pba(opts)
+    # The block scanner supplies a paragraph float for leading aligned images.
+    opts.delete(:float) if @align_classes
+    super
+  end
 
   def format_endnote_reference(number, id, destination, options)
     attributes = endnote_attributes(options, id)
