@@ -100,6 +100,14 @@ module RedCloth
     end
 
     private
+    def endnotes_enabled?
+      false
+    end
+
+    def finish_transform(text)
+      text
+    end
+
     def apply_rules(rules)
       rules.each do |r|
         method(r).call(self) if self.respond_to?(r)

@@ -37,7 +37,7 @@ module RedCloth
     
     def redcloth_transform2(textile_doc)
       before_transform(textile_doc)
-      return RedCloth::RedclothScan.transform(self, textile_doc, nil)
+      finish_transform(RedCloth::RedclothScan.transform(self, textile_doc, nil))
     end
     
     def redcloth_inline2(textile_doc, refs)

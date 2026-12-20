@@ -14,6 +14,7 @@
   LF = ( '\n' ) ;
   default = ^0 ;
   EOF = 0 ;
+  endnote_label = [A-Za-z0-9_:\-]+ ;
 
   # textile element attributes
   class = [A-Za-z0-9\- _]+ ;

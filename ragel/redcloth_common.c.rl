@@ -5,6 +5,8 @@
   action esc { rb_str_cat_escaped(self, block, ts, te); }
   action esc_pre { rb_str_cat_escaped_for_preformatted(self, block, ts, te); }
   action has_notextile_end { redcloth_has_terminator(&notextile_end, p, "</notextile>") }
+  action endnotes_enabled { RTEST(rb_funcall(self, rb_intern("endnotes_enabled?"), 0)) }
+  action endnotes_disabled { !RTEST(rb_funcall(self, rb_intern("endnotes_enabled?"), 0)) }
   
   # conditionals
   action starts_line {

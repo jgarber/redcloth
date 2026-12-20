@@ -41,6 +41,8 @@
 
   # footnotes
   footno = "[" >X %A digit+ %T "]" ;
+  endnote_ref = ("[" >X C_CLASS_ID? "#" endnote_label >A %{ STORE("label"); }
+    ("!" %{ ASET("no_link", "true"); })? ("]" when endnotes_enabled)) %SET_ATTR ;
 
   # markup
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
@@ -163,6 +165,7 @@
     registered { INLINE(block, "registered"); };
     copyright { INLINE(block, "copyright"); };
     footno { PASS(block, "text", "footno"); };
+    endnote_ref { INLINE(block, "endnote_reference"); };
     entity { INLINE(block, "entity"); };
     
     script_tag { INLINE(block, "inline_html"); };
