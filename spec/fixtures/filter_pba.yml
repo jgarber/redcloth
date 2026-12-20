@@ -18,3 +18,8 @@ html: '<p style="background: #white url(&quot;../chunky_bacon.jpg&quot;);">The q
 name: correct application of single quote entity when using styles
 in: "p{background: #white url('../chunky_bacon.jpg')}. The quick brown 'cartoon' fox jumps over the lazy dog"
 html: '<p style="background: #white url(&#39;../chunky_bacon.jpg&#39;);">The quick brown &#8216;cartoon&#8217; fox jumps over the lazy dog</p>'
+
+---
+name: comma-separated and space-separated RGB colors in styles
+in: 'p{color:RGBA(100%, 0%, 50%, 0.5);background:rgb(240 245 250 / 50%)}. Test'
+html: '<p style="color:RGBA(100%, 0%, 50%, 0.5);background:rgb(240 245 250 / 50%);">Test</p>'

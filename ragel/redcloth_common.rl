@@ -20,7 +20,8 @@
   id = [A-Za-z0-9\-_]+ ;
   style_chars = [A-Za-z0-9: ;\-_#&.%'"];
   style_url = "url(" [a-z0-9'".\\/#?=+@_\-]+ ")";
-  style = style_chars (style_chars+ | style_url)* ; # maybe put in uri when in url()
+  style_rgb = "rgb"i "a"i? "(" [0-9eE.,% /+\-\t]+ ")" ;
+  style = style_chars (style_chars+ | style_url | style_rgb)* ; # maybe put in uri when in url()
   language = [a-z\-_]+ ;
 
   A_LEFT = "<" %{ ATTR_SET("align", "left"); } ;
