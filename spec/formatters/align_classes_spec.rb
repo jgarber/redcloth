@@ -28,4 +28,16 @@ RSpec.describe 'image alignment classes' do
       '<p style="float:left;"><img src="/photo.png" alt="" /></p>'
     )
   end
+
+  it 'can use both call-scoped options without changing the next default render' do
+    doc = RedCloth.new('WHO(World Health Organisation) !>/photo.png!', [:no_span_caps])
+
+    expect(doc.to_html(:html5, :align_classes)).to eq(
+      '<p><abbr title="World Health Organisation">WHO</abbr> ' \
+      '<img src="/photo.png" class="align-right" alt="" /></p>'
+    )
+    expect(doc.to_html).to eq(
+      '<p><acronym title="World Health Organisation">WHO</acronym> <img src="/photo.png" alt="" /></p>'
+    )
+  end
 end

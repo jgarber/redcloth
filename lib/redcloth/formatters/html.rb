@@ -31,7 +31,8 @@ module RedCloth::Formatters::HTML
   
   def acronym(opts)
     opts[:block] = true
-    "<acronym#{pba(opts)}>#{caps(:text => opts[:text])}</acronym>"
+    tag = @html5 ? 'abbr' : 'acronym'
+    "<#{tag}#{pba(opts)}>#{caps(:text => opts[:text])}</#{tag}>"
   end
   
   def caps(opts)

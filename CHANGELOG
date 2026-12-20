@@ -1,5 +1,6 @@
 == Unreleased
 
+* Add <tt>to_html(:html5)</tt> to render Textile acronyms as <tt>abbr</tt> elements. [Jason Garber]
 * Publish Sigstore attestations for the source gem and all precompiled gems on RubyGems.org. [Jason Garber]
 * Add the opt-in <tt>:auto_heading_ids</tt> option for unique GitHub-style HTML heading IDs while preserving explicit IDs. [mohits]
 * Prevent a parser hang on bracketed image links ending in punctuation. [Jason Garber]

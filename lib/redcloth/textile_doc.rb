@@ -1,5 +1,8 @@
 module RedCloth
   class TextileDoc < String
+    HTML_RENDER_OPTIONS = [:html5, :align_classes].freeze
+    private_constant :HTML_RENDER_OPTIONS
+
     #
     # Accessors for setting security restrictions.
     #
@@ -87,22 +90,23 @@ module RedCloth
     end
 
     #
-    # Generates HTML from the Textile contents.
+    # Render Textile acronyms as <tt>abbr</tt> in HTML5 output.
+    attr_writer :html5
+
+    # Generates HTML from the Textile contents. Pass +:html5+ to render
+    # Textile acronyms as <tt>abbr</tt> or +:align_classes+ to emit image
+    # alignment classes. Both options apply to this call only.
     #
     #   RedCloth.new( "And then? She *fell*!" ).to_html
     #     #=>"<p>And then? She <strong>fell</strong>!</p>"
     #
-    # Pass +:align_classes+ to use image alignment classes for this call.
-    def to_html( *rules )
-      if rules.delete(:align_classes)
-        document = clone
-        document.align_classes = true
-        return document.to_html(*rules)
-      end
+    def to_html(*rules)
+      options = rules & HTML_RENDER_OPTIONS
+      apply_rules(rules - options)
 
-      apply_rules(rules)
-  
-      to(RedCloth::Formatters::HTML)
+      document = options.empty? ? self : clone
+      options.each { |option| document.public_send("#{option}=", true) }
+      document.to(RedCloth::Formatters::HTML)
     end
 
     #
