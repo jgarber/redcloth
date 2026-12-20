@@ -5,7 +5,7 @@ h1. RedCloth - Textile parser for Ruby
 * Maintainer: "Helio Cola":https://github.com/heliocola
 * License: MIT
 
-!https://github.com/jgarber/redcloth/actions/workflows/tests.yml/badge.svg?branch=master(Tests)!:https://github.com/jgarber/redcloth/actions/workflows/tests.yml
+!https://img.shields.io/gem/v/RedCloth(RubyGems version)!:https://rubygems.org/gems/RedCloth !https://github.com/jgarber/redcloth/actions/workflows/tests.yml/badge.svg?branch=master(Tests)!:https://github.com/jgarber/redcloth/actions/workflows/tests.yml !https://github.com/jgarber/redcloth/actions/workflows/package.yml/badge.svg?branch=master(Gem package)!:https://github.com/jgarber/redcloth/actions/workflows/package.yml
 
 RedCloth is a Ruby library for converting Textile into HTML.
 
