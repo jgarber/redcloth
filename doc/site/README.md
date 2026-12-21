@@ -13,19 +13,19 @@ Write the chapter in Textile. Link to a sibling chapter with a relative URL such
 as `"Page Layout":../page-layout/#headings`. Use plain anchored headings for new
 sections.
 
-The builder renders chapter prose with RedCloth, then evaluates ERB. Keep
-standalone ERB calls in Textile’s standard `notextile.` blocks so RedCloth passes
-them through verbatim. Use the anchors helper to preserve legacy fragments.
+The builder evaluates ERB before rendering the chapter prose with RedCloth.
+Put example and anchor helper calls on their own lines, with a blank line before
+and after each call. Use the anchors helper to preserve legacy fragments.
 
-```textile
-notextile. <%= anchors.call("old-section-id") %>
+```erb
+<%= anchors.call("old-section-id") %>
 ```
 
 Put example input in `examples/<chapter-slug>/<example-name>.textile` and insert
 it with an ERB call. Pass renderer options as symbols when an example needs them.
 
-```textile
-notextile. <%= example.call("automatic-heading-ids", options: [:auto_heading_ids]) %>
+```erb
+<%= example.call("automatic-heading-ids", options: [:auto_heading_ids]) %>
 ```
 
 Editing an example input updates the displayed Textile, browser preview, and

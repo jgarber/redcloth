@@ -69,10 +69,30 @@ class Manual
   end
 
   def render_chapter(chapter)
-    example = ->(name, options: []) { render_example(chapter.slug, name, options) }
-    anchors = ->(*ids) { ids.map { |id| %(<span id="#{CGI.escapeHTML(id)}"></span>) }.join }
-    html = RedCloth.new(chapter.textile, [:no_span_caps]).to_html
-    render(chapter.file, source: html, example: example, anchors: anchors)
+    fragments = []
+    insert = ->(html) do
+      fragments << html
+      "p(manual-fragment). #{fragments.length}"
+    end
+    example = ->(name, options: []) { insert.call(render_example(chapter.slug, name, options)) }
+    anchors = ->(*ids) do
+      insert.call(ids.map { |id| %(<span id="#{CGI.escapeHTML(id)}"></span>) }.join)
+    end
+
+    textile = render(chapter.file, source: chapter.textile, example: example, anchors: anchors)
+    html = RedCloth.new(textile, [:no_span_caps]).to_html
+
+    # Insert generated HTML after the Textile pass so RedCloth does not reformat it.
+    next_fragment = 0
+    output = html.gsub(%r{<p class="manual-fragment">(\d+)</p>}) do
+      next_fragment += 1
+      abort "Unexpected HTML fragment in #{chapter.file}" unless Regexp.last_match(1).to_i == next_fragment
+      fragments.fetch(next_fragment - 1)
+    end
+    abort "Expected each ERB helper on its own line with blank lines around it in #{chapter.file}" unless
+      next_fragment == fragments.length
+
+    output
   end
 
   def render_example(chapter, name, options)

@@ -4,112 +4,112 @@ h3(#simple-paragraphs). Simple paragraphs
 
 Paragraphs are separated by a blank line.
 
-notextile. <%= example.call("simple-paragraphs") %>
+<%= example.call("simple-paragraphs") %>
 
-notextile. <%= anchors.call("more_simple-paragraphs", "explicit-paragraphs") %>
+<%= anchors.call("more_simple-paragraphs", "explicit-paragraphs") %>
 
 You can explicitly identify a paragraph with [@p. @] (p-period-space) before the paragraph.
 
-notextile. <%= example.call("explicit-paragraphs") %>
+<%= example.call("explicit-paragraphs") %>
 
 h3(#line-breaks). Line breaks
 
 Lines without a blank line between them are part of the same paragraph. By default, RedCloth turns a single newline into an HTML line break (@<br />@). Set @doc.hard_breaks = false@ on the RedCloth document before rendering to suppress those line breaks.
 
-notextile. <%= example.call("line-breaks") %>
+<%= example.call("line-breaks") %>
 
-notextile. <%= anchors.call("more_line-breaks", "line-breaks-in-code") %>
+<%= anchors.call("more_line-breaks", "line-breaks-in-code") %>
 
 Line breaks in preformatted sections don’t become HTML breaks.
 
-notextile. <%= example.call("line-breaks-in-code") %>
+<%= example.call("line-breaks-in-code") %>
 
-notextile. <%= anchors.call("curly-quotes") %>
+<%= anchors.call("curly-quotes") %>
 
 h3(#typographers-quotes). Typographer's quotes
 
 Straight quotation marks are converted into <abbr title='a.k.a. "curly quotes"'>typographer’s quotes</abbr>, which are easier on the eyes. Administrators can keep straight quotes and apostrophes in HTML output with @:no_smart_quotes@.
 
-notextile. <%= example.call("typographers-quotes") %>
+<%= example.call("typographers-quotes") %>
 
-notextile. <%= anchors.call("more_curly-quotes", "more_typographers-quotes", "curly-apostrophes") %>
+<%= anchors.call("more_curly-quotes", "more_typographers-quotes", "curly-apostrophes") %>
 
 Apostrophes are also made curly.
 
-notextile. <%= example.call("curly-apostrophes") %>
+<%= example.call("curly-apostrophes") %>
 
 h3(#dashes). Dashes
 
 Single hyphens between words become en dashes; double hyphens become em dashes.  Hyphenated words are left alone.
 
-notextile. <%= example.call("dashes") %>
+<%= example.call("dashes") %>
 
-notextile. <%= anchors.call("more_dashes", "en-dash-must-have-spaces") %>
+<%= anchors.call("more_dashes", "en-dash-must-have-spaces") %>
 
 A dash, when it appears between words, must be surrounded by spaces.
 
-notextile. <%= example.call("en-dash-must-have-spaces") %>
+<%= example.call("en-dash-must-have-spaces") %>
 
-notextile. <%= anchors.call("em-dash-spaces-optional") %>
+<%= anchors.call("em-dash-spaces-optional") %>
 
 Em dashes may be set open or closed.
 
 bq.:http://en.wikipedia.org/wiki/Dash#Em_dash According to most American sources (e.g., ["The Chicago Manual of Style":http://en.wikipedia.org/wiki/The_Chicago_Manual_of_Style]) and to some British sources (e.g., ["The Oxford Guide to Style":http://en.wikipedia.org/wiki/Hart%27s_Rules]), an em dash should always be set closed (not surrounded by spaces). But the practice in many parts of the English-speaking world, also the style recommended by ["The New York Times Manual of Style and Usage":http://en.wikipedia.org/wiki/The_New_York_Times_Manual_of_Style_and_Usage], sets it open (separates it from its surrounding words by using spaces) when it is being used parenthetically.
 
-notextile. <%= example.call("em-dash-spaces-optional") %>
+<%= example.call("em-dash-spaces-optional") %>
 
 h3(#ellipses). Ellipses
 
 Three periods become the ellipsis character.
 
-notextile. <%= example.call("ellipses") %>
+<%= example.call("ellipses") %>
 
-notextile. <%= anchors.call("more_ellipses", "ellipses-without-leading-space") %>
+<%= anchors.call("more_ellipses", "ellipses-without-leading-space") %>
 
 Consult your style manual for proper use of ellipses in conjunction with spaces and other punctuation.
 
-notextile. <%= example.call("ellipses-without-leading-space") %>
+<%= example.call("ellipses-without-leading-space") %>
 
 h3(#dimension-sign). Dimension sign
 
 The lowercase letter @x@ between numbers can become a multiplication sign (×) in measurements. Use @:no_dimension_signs@ to keep dimension notation such as @2x3@ as typed in HTML and LaTeX output.
 
-notextile. <%= example.call("dimension-sign") %>
+<%= example.call("dimension-sign") %>
 
-notextile. <%= anchors.call("more_dimension-sign", "dimension-with-quotes") %>
+<%= anchors.call("more_dimension-sign", "dimension-with-quotes") %>
 
 In RedCloth, quotes may be applied to the dimensions to represent feet and inches.
 
-notextile. <%= example.call("dimension-with-quotes") %>
+<%= example.call("dimension-with-quotes") %>
 
-notextile. <%= anchors.call("dimension-spaces-optional") %>
+<%= anchors.call("dimension-spaces-optional") %>
 
 Spaces between the numbers and the x are optional.
 
-notextile. <%= example.call("dimension-spaces-optional") %>
+<%= example.call("dimension-spaces-optional") %>
 
-notextile. <%= anchors.call("registered-trademark-copyright-symbols") %>
+<%= anchors.call("registered-trademark-copyright-symbols") %>
 
 h3(#registered-trademark-and-copyright-symbols). Registered, trademark, and copyright symbols
 
 The copyright, registered, and trademark symbols can be produced by placing the letters in parentheses.
 
-notextile. <%= example.call("registered-trademark-and-copyright-symbols") %>
+<%= example.call("registered-trademark-and-copyright-symbols") %>
 
-notextile. <%= anchors.call("more_registered-trademark-copyright-symbols", "more_registered-trademark-and-copyright-symbols") %>
+<%= anchors.call("more_registered-trademark-copyright-symbols", "more_registered-trademark-and-copyright-symbols") %>
 
 h3(#acronyms). Acronyms
 
 You can provide the definition for acronyms inside parentheses.
 
-notextile. <%= example.call("acronyms") %>
+<%= example.call("acronyms") %>
 
-notextile. <%= anchors.call("more_acronyms") %>
+<%= anchors.call("more_acronyms") %>
 
 h3(#uppercase). Uppercase
 
 Uppercase words are enclosed in a span element that can be styled to your liking.  Administrators can disable this feature with @:no_span_caps@.
 
-notextile. <%= example.call("uppercase") %>
+<%= example.call("uppercase") %>
 
-notextile. <%= anchors.call("more_uppercase") %>
+<%= anchors.call("more_uppercase") %>
