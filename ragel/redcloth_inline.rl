@@ -61,10 +61,16 @@
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
   emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
-  # Within parentheses, a closing parenthesis can end an emphasis span.
-  parenthesized_em = ("_" when after_open_paren) >X (emtext -- "_)") >A %T "_" ;
-  em = (("[" "_" | "_" when !after_open_paren) >X emtext >A %T "_" "]"?)
-    | parenthesized_em ;
+  # Keep internal underscores, but stop at punctuation that separates phrases.
+  sentence_punctuation = [.,:;!?] ;
+  closing_bracket = ")" | "]" ;
+  em_boundary = "_" closing_bracket* sentence_punctuation (sentence_punctuation | closing_bracket)*
+    (mspace | "(" | "[") ;
+  em_phrase = emtext -- em_boundary ;
+  parenthesized_em = ("_" when after_open_paren) >X (em_phrase -- "_)") >A %T "_" ;
+  bracketed_em = "[_" >X (emtext -- "_]") >A %T "_" "]"? ;
+  em = (("_" when !after_open_paren) >X em_phrase >A %T "_" "]"?)
+    | parenthesized_em | bracketed_em ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
   del = "[-" >X C ( mtext ) >A %T :>> "-]" ;
   emdash_parenthetical_phrase_with_spaces = " -- " mtext " -- " ;
