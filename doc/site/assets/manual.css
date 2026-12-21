@@ -39,7 +39,11 @@ h1, h2, h3 {
 .project-links {
   display: flex;
   flex-wrap: wrap;
-  gap: .35rem 1rem;
+  gap: .35rem .65rem;
+}
+
+.project-links-separator {
+  margin-inline-end: .65rem;
 }
 
 .manual {
