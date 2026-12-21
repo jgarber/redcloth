@@ -63,6 +63,7 @@
   emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
   em = "["? "_" >X emtext >A %T "_" "]"? ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
+  following_apostrophe = ("'" | 0xe2 0x80 0x99) phrase? ;
   del = "[-" >X C ( mtext ) >A %T :>> "-]" ;
   emdash_parenthetical_phrase_with_spaces = " -- " mtext " -- " ;
   del_phrase = (( " " >A %{ STORE("beginning_space"); } "-" | "-" when starts_line) >X C ( mtext ) >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
@@ -142,6 +143,11 @@
     EOF { SVG_END_AT_EOF(); SVG_RENDER(block); fgoto main; };
   *|;
 
+  emphasis_suffix := |*
+    following_apostrophe => esc;
+    any { fhold; fgoto main; };
+  *|;
+
   main := |*
     svg_open_tag { SVG_BEGIN(); fgoto svg_inline; };
     svg_empty_tag { SVG_BEGIN(); SVG_RENDER(block); };
@@ -162,6 +168,14 @@
     b { PARSE_ATTR("text"); PASS(block, "text", "b"); };
     em { PARSE_ATTR("text"); PASS(block, "text", "em"); };
     i { PARSE_ATTR("text"); PASS(block, "text", "i"); };
+    em following_apostrophe >A {
+      PARSE_ATTR("text"); PASS(block, "text", "em");
+      fexec(reg); fgoto emphasis_suffix;
+    };
+    i following_apostrophe >A {
+      PARSE_ATTR("text"); PASS(block, "text", "i");
+      fexec(reg); fgoto emphasis_suffix;
+    };
     del { PASS(block, "text", "del"); };
     del_phrase { PASS(block, "text", "del_phrase"); };
     ins { PARSE_ATTR("text"); PASS(block, "text", "ins"); };

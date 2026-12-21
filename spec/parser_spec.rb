@@ -1,6 +1,14 @@
 require File.dirname(__FILE__) + '/spec_helper'
 
 describe RedCloth do
+  it "keeps apostrophes outside emphasis and italics" do
+    input = "_Chinatown_'s, _Jaws_'s"
+    expect(RedCloth.new(input).to_html).to eq("<p><em>Chinatown</em>&#8217;s, <em>Jaws</em>&#8217;s</p>")
+    expect(RedCloth.new(input, [:no_smart_quotes]).to_html).to eq("<p><em>Chinatown</em>'s, <em>Jaws</em>'s</p>")
+    expect(RedCloth.new("_dogs_' toys").to_html).to eq("<p><em>dogs</em>&#8217; toys</p>")
+    expect(RedCloth.new("__Chinatown__’s").to_html).to eq("<p><i>Chinatown</i>’s</p>")
+  end
+
   
   describe "#new" do
     it "should accept options" do
