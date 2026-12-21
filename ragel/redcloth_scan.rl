@@ -98,7 +98,7 @@
 
   pre_tag := |*
     pre_tag_end         { CAT(block); DONE(block); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
   
   pre_block := |*
@@ -107,7 +107,7 @@
     double_return when not_extended { ADD_BLOCKCODE(); fgoto main; } ;
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); END_EXTENDED(); fgoto main; };
     double_return next_block_start when not_extended { ADD_BLOCKCODE(); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
 
   script_tag := |*
@@ -142,7 +142,7 @@
     double_return when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); CAT(html); RSTRIP_BANG(html); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); END_EXTENDED(); fgoto main; };
     double_return next_block_start when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
 
   bq := |*
