@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-26, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         ruby: ['3.3', '3.4', '4.0']
 
     steps:
@@ -36,11 +36,45 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
           apt-get: _update_ ragel
-          brew: ragel
           mingw: ragel
 
       - name: Compile native extension and run specs
         run: bundle exec rake spec
+
+  specs-macos:
+    name: Specs (macos-26, Ruby 3.3, 3.4, 4.0)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
+    runs-on: macos-26
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ragel
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: brew install ragel
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Compile native extension and run specs (Ruby 3.3)
+        run: bundle exec rake clobber spec
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - name: Compile native extension and run specs (Ruby 3.4)
+        run: bundle exec rake clobber spec
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Compile native extension and run specs (Ruby 4.0)
+        run: bundle exec rake clobber spec
 
   specs-jruby:
     needs: changes
@@ -67,7 +101,7 @@ jobs:
   required:
     name: Source tests passed
     if: ${{ always() }}
-    needs: [changes, specs, specs-jruby]
+    needs: [changes, specs, specs-macos, specs-jruby]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -77,9 +111,11 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           TESTS_NEEDED: ${{ needs.changes.outputs.tests }}
           SPECS_RESULT: ${{ needs.specs.result }}
+          MACOS_SPECS_RESULT: ${{ needs.specs-macos.result }}
           JRUBY_SPECS_RESULT: ${{ needs.specs-jruby.result }}
         run: |
           test "$CHANGES_RESULT" = success
           if [ "$TESTS_NEEDED" = false ]; then exit 0; fi
           test "$SPECS_RESULT" = success
+          test "$MACOS_SPECS_RESULT" = success
           test "$JRUBY_SPECS_RESULT" = success
