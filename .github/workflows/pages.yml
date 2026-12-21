@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +28,13 @@ jobs:
           apt-get: _update_ ragel
       - name: Compile RedCloth
         run: bundle exec rake compile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Try RedCloth
+        run: |
+          gem install ruby_wasm -v 2.10.1 --no-document
+          sh doc/site/wasm/build.sh
       - name: Render the Textile manual
         run: bundle exec ruby -Ilib doc/site/build.rb tmp/textile-site
       - name: Upload GitHub Pages artifact

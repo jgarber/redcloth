@@ -34,11 +34,13 @@ HTML source together.
 
 ## Build locally
 
-Use CRuby with a C toolchain and Ragel. Run these commands at the repository root.
+Use CRuby with a C toolchain, Ragel, and Node.js. Run these commands at the repository root.
 
 ```sh
 bundle install
 bundle exec rake compile
+gem install ruby_wasm -v 2.10.1
+sh doc/site/wasm/build.sh
 bundle exec ruby -Ilib doc/site/build.rb
 ```
 

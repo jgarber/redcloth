@@ -1,0 +1,12 @@
+<div class="example" id="try-redcloth-editor" data-initial-html="<%= CGI.escapeHTML(html) %>">
+  <div class="example-source">
+    <label class="example-label" for="try-redcloth-input">Textile</label>
+    <textarea id="try-redcloth-input" class="example-input" spellcheck="false"><%= CGI.escapeHTML(textile) %></textarea>
+  </div>
+  <div class="example-result">
+    <p class="example-label">Rendered output</p>
+    <iframe class="example-preview example-frame" id="try-redcloth-preview" title="Rendered Textile" sandbox></iframe>
+    <p id="try-redcloth-error" role="alert" hidden></p>
+  </div>
+</div>
+<script type="module" src="<%= site_root %>/assets/try-redcloth/editor.mjs"></script>

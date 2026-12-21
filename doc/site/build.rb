@@ -54,6 +54,10 @@ class Manual
 
     write('index.html', render('index.html.erb', project_links: project_links))
     FileUtils.cp_r(SOURCE_DIR / 'assets', @output)
+    wasm_assets = SOURCE_DIR / '../../tmp/textile-wasm/assets'
+    abort 'Run sh doc/site/wasm/build.sh to build the Try RedCloth assets' unless
+      %w[redcloth.wasm.gz ruby-wasm-wasi.js].all? { |name| (wasm_assets / name).file? }
+    FileUtils.cp_r(wasm_assets.children, @output / 'assets/try-redcloth')
   end
 
   private
@@ -77,7 +81,13 @@ class Manual
       passthrough(ids.map { |id| %(<span id="#{CGI.escapeHTML(id)}"></span>) }.join)
     end
 
-    textile = render(chapter.file, source: chapter.textile, example: example, anchors: anchors)
+    try_redcloth = -> do
+      input = "h2. Hello\n\nThis is *Textile*."
+      site_root = Pathname.new('.').relative_path_from(chapter.route)
+      passthrough(render('try-redcloth.html.erb', textile: input, html: RedCloth.new(input).to_html, site_root: site_root))
+    end
+
+    textile = render(chapter.file, source: chapter.textile, example: example, anchors: anchors, try_redcloth: try_redcloth)
     RedCloth.new(textile, [:no_span_caps]).to_html
   end
 
