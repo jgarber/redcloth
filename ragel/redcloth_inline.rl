@@ -60,10 +60,12 @@
   strong = "["? "*" >X mtext >A %T :> "*" "]"? ;
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
-  emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
+  apostrophe = "'" | 0xe2 0x80 0x99 ;
+  apostrophe_boundary = "_" apostrophe alpha* [.,:;!?]+ (mspace | "(" | "[") ;
+  emtext = (mtext_excluding_underscore ("_" mtext_excluding_underscore)*) -- apostrophe_boundary ;
   em = "["? "_" >X emtext >A %T "_" "]"? ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
-  following_apostrophe = ("'" | 0xe2 0x80 0x99) phrase? ;
+  following_apostrophe = apostrophe phrase? ;
   del = "[-" >X C ( mtext ) >A %T :>> "-]" ;
   emdash_parenthetical_phrase_with_spaces = " -- " mtext " -- " ;
   del_phrase = (( " " >A %{ STORE("beginning_space"); } "-" | "-" when starts_line) >X C ( mtext ) >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
@@ -168,13 +170,13 @@
     b { PARSE_ATTR("text"); PASS(block, "text", "b"); };
     em { PARSE_ATTR("text"); PASS(block, "text", "em"); };
     i { PARSE_ATTR("text"); PASS(block, "text", "i"); };
-    em following_apostrophe >A {
+    em following_apostrophe >B {
       PARSE_ATTR("text"); PASS(block, "text", "em");
-      fexec(reg); fgoto emphasis_suffix;
+      fexec(bck); fgoto emphasis_suffix;
     };
-    i following_apostrophe >A {
+    i following_apostrophe >B {
       PARSE_ATTR("text"); PASS(block, "text", "i");
-      fexec(reg); fgoto emphasis_suffix;
+      fexec(bck); fgoto emphasis_suffix;
     };
     del { PASS(block, "text", "del"); };
     del_phrase { PASS(block, "text", "del_phrase"); };

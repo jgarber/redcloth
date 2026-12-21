@@ -167,7 +167,7 @@ static VALUE
 redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
 {
   int cs, act;
-  char *ts = NULL, *te = NULL, *reg = NULL, *attr_reg = NULL, *eof = NULL;
+  char *ts = NULL, *te = NULL, *reg = NULL, *bck = NULL, *attr_reg = NULL, *eof = NULL;
   char *orig_p = p;
   char *svg_start = NULL;
   int svg_depth = 0;

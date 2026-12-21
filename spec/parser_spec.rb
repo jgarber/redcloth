@@ -10,6 +10,11 @@ describe RedCloth do
   end
 
   
+  it "keeps later emphasis separate from a possessive suffix and punctuation" do
+    input = "_Chinatown_'s, then (_Jaws_)"
+    expect(RedCloth.new(input).to_html).to eq("<p><em>Chinatown</em>&#8217;s, then (<em>Jaws</em>)</p>")
+  end
+
   describe "#new" do
     it "should accept options" do
       expect {
