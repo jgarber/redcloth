@@ -124,6 +124,11 @@ module RedCloth
     end
 
     private
+
+    def embedded_div_enabled?
+      false
+    end
+
     def endnotes_enabled?
       false
     end

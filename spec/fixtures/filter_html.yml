@@ -179,3 +179,8 @@ filtered_html: <p>/me &lt;3 beer</p>
 name: preserves content after an unterminated single-quoted block attribute
 in: "<div title='oops>broken</div> tail"
 filtered_html: "<p>&lt;div title=&#8217;oops&gt;broken&lt;/div&gt; tail</p>"
+
+---
+name: keeps existing line break handling when filtering raw HTML
+in: "Before <div>\n  One\n  Two\n</div>"
+filtered_html: "<p>Before &lt;div&gt;<br />\n  One<br />\n  Two</p>\n&lt;/div&gt;"

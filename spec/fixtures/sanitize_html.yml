@@ -40,3 +40,7 @@ in: |-
   </script></script>
 sanitized_html: |-
   alert(&#8220;Hai. I`m in ya PC. Makin ya <span class="caps">XSS</span> viruzz! KThxBye&#8221;);
+---
+name: strips the div before scanning when sanitizing raw HTML
+in: "Before <div>\n  One\n  Two\n</div>"
+sanitized_html: "<p>Before <br />\n  One<br />\n  Two</p>"

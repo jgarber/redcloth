@@ -67,6 +67,11 @@
   html_end = indent >B %{STORE_B("indent_before_end");} block_end_tag >B %{STORE_B("end_tag");} (indent LF?) >B %{STORE_B("indent_after_end");} ;
   standalone_html = indent (block_start_tag | block_empty_tag | block_end_tag) indent (LF+ | EOF);
   html_end_terminating_block = ( LF indent block_end_tag ) >A @{ fexec(reg); } ;
+  div_name = "div"i;
+  line_ending_div = ("<" div_name space+ AttrSet* (AttrEnd)? ">" | "<" div_name ">")
+    indent (LF when embedded_div_enabled);
+  # Let the inline scanner handle paragraphs that may contain literal markup.
+  inline_markup_delimiter = "<" | "@" | "=" | "[" | '"' | "'" | "`";
 
   # tables
   # Once a paired <pre> opens, its pipes and line breaks belong to the cell.
@@ -167,7 +172,23 @@
     html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
     html_end_terminating_block when not_extended { ADD_BLOCK(); fgoto main; };
     LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
-    
+    line_ending_div when not_extended { ADD_BLOCK(); fexec(ts); fgoto main; };
+    # Keep word-internal apostrophes in the same token.
+    alpha+ ("'" alpha+)* => cat;
+    inline_markup_delimiter { CAT(block); fgoto protected_block; };
+    default => cat;
+  *|;
+
+  protected_block := |*
+    svg_open_tag => enter_embedded_svg;
+    EOF { ADD_BLOCK(); fgoto main; };
+    double_return when extended { ADD_EXTENDED_BLOCK(); };
+    double_return when not_extended { ADD_BLOCK(); fgoto main; };
+    double_return next_block_start when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
+    double_return next_block_start when not_extended { ADD_BLOCK(); fgoto main; };
+    html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
+    html_end_terminating_block when not_extended { ADD_BLOCK(); fgoto main; };
+    LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
     default => cat;
   *|;
 
@@ -233,7 +254,7 @@
     { 
       CLEAR_REGS();
       RESET_TYPE();
-      CAT(block);
+      fhold;
       fgoto block;
     };
     EOF;
