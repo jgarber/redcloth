@@ -37,7 +37,6 @@ extern int SYM_escape_preformatted;
 /* function defs */
 void rb_str_cat_escaped(VALUE self, VALUE str, char *ts, char *te);
 void rb_str_cat_escaped_for_preformatted(VALUE self, VALUE str, char *ts, char *te);
-VALUE redcloth_inline(VALUE, char *, char *, VALUE);
 VALUE redcloth_inline2(VALUE, VALUE, VALUE);
 VALUE redcloth_attribute_parser(int, VALUE, char *, char *);
 VALUE redcloth_attributes(VALUE, VALUE);
@@ -48,7 +47,7 @@ VALUE redcloth_transform2(VALUE, VALUE);
 void red_inc(VALUE, VALUE);
 VALUE red_block(VALUE, VALUE, VALUE, VALUE);
 VALUE red_blockcode(VALUE, VALUE, VALUE);
-VALUE red_pass(VALUE, VALUE, VALUE, ID, VALUE);
+VALUE red_pass(VALUE, VALUE, VALUE, ID, VALUE, int);
 VALUE red_pass_code(VALUE, VALUE, VALUE, ID);
 
 struct redcloth_terminator {
@@ -100,7 +99,8 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
     rb_str_append(H, rb_funcall(self, rb_intern("inline_html"), 1, svg_opts)); \
   } while (0)
 #define DONE(H)        rb_str_append(html, H); CLEAR(H); CLEAR_REGS()
-#define PASS(H, A, T)  rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern(A)), rb_intern(T), refs))
+#define PASS(H, A, T)  rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern(A)), rb_intern(T), refs, table_cell))
+#define PASS_CELL(H) rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern("text")), rb_intern("td"), refs, 1))
 #define PARSE_ATTR(A)  red_parse_attr(self, regs, ID2SYM(rb_intern(A)))
 #define PARSE_LINK_ATTR(A)  red_parse_link_attr(self, regs, ID2SYM(rb_intern(A)))
 #define PARSE_IMAGE_ATTR(A)  red_parse_image_attr(self, regs, ID2SYM(rb_intern(A)))

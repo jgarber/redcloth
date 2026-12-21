@@ -17,8 +17,14 @@
   action has_comment_end { redcloth_has_terminator(&comment_end, p, "-->") }
   action has_script_end { redcloth_has_terminator(&script_end, p, "</script>") }
   action has_bracketed_code_end { redcloth_has_terminator(&bracketed_code_end, p, "@]") }
+  action has_cell_pre_end { table_cell && redcloth_has_terminator(&pre_end, p, "</pre>") }
   action allow_raw_code {
     !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) || redcloth_has_terminator(&code_end, p, "</code>")
+  }
+  action allow_raw_code_in_pre {
+    !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) ||
+      (redcloth_has_terminator(&code_end, p, "</code>") &&
+       redcloth_has_terminator(&pre_end, p, "</pre>") && code_end.match < pre_end.match)
   }
   include redcloth_inline "redcloth_inline.rl";
 
@@ -26,11 +32,17 @@
 
 %% write data nofinal;
 
+static VALUE redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell);
+
 VALUE
-red_pass(VALUE self, VALUE regs, VALUE ref, ID meth, VALUE refs)
+red_pass(VALUE self, VALUE regs, VALUE ref, ID meth, VALUE refs, int table_cell)
 {
   VALUE txt = rb_hash_aref(regs, ref);
-  if (!NIL_P(txt)) rb_hash_aset(regs, ref, redcloth_inline2(self, txt, refs));
+  if (!NIL_P(txt)) {
+    StringValue(txt);
+    char *start = RSTRING_PTR(txt);
+    rb_hash_aset(regs, ref, redcloth_inline(self, start, start + RSTRING_LEN(txt) + 1, refs, table_cell));
+  }
   return rb_funcall(self, meth, 1, regs);
 }
 
@@ -151,8 +163,8 @@ red_inc(VALUE regs, VALUE ref)
   rb_hash_aset(regs, ref, INT2NUM(aint + 1));
 }
 
-VALUE
-redcloth_inline(VALUE self, char *p, char *pe, VALUE refs)
+static VALUE
+redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
 {
   int cs, act;
   char *ts = NULL, *te = NULL, *reg = NULL, *attr_reg = NULL, *eof = NULL;
@@ -162,6 +174,7 @@ redcloth_inline(VALUE self, char *p, char *pe, VALUE refs)
   struct redcloth_terminator comment_end = { NULL, NULL };
   struct redcloth_terminator script_end = { NULL, NULL };
   struct redcloth_terminator bracketed_code_end = { NULL, NULL };
+  struct redcloth_terminator pre_end = { NULL, NULL };
   struct redcloth_terminator code_end = { NULL, NULL };
   struct redcloth_terminator notextile_end = { NULL, NULL };
   VALUE block = STR_NEW2("");
@@ -200,5 +213,5 @@ VALUE
 redcloth_inline2(VALUE self, VALUE str, VALUE refs)
 {
   StringValue(str);
-  return redcloth_inline(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, refs);
+  return redcloth_inline(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, refs, 0);
 }

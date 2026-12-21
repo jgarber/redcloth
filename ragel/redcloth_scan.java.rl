@@ -30,6 +30,13 @@ public class RedclothScanService implements BasicLibraryService {
     private int match = -1;
     private int nextSearch;
 
+    int afterMatch() {
+      return match + delimiter.length;
+    }
+    boolean endsBefore(Terminator other) {
+      return match < other.match;
+    }
+
     Terminator(String delimiter) {
       this.delimiter = delimiter.getBytes(StandardCharsets.US_ASCII);
     }
@@ -73,6 +80,7 @@ public class RedclothScanService implements BasicLibraryService {
     final int[] stack = new int[1];
     int ts = -1, te = -1, reg = -1, bck = -1, attr_reg = -1;
     RubyString html, table, block;
+    boolean tableCell;
     RubyHash regs, attr_regs;
     RubyArray<?> listLayout, listIndex;
     String listType;
@@ -199,8 +207,16 @@ public class RedclothScanService implements BasicLibraryService {
     }
 
     void PASS(RubyString output, String key, String formatter) {
+      passInline(output, key, formatter, tableCell);
+    }
+
+    void PASS_CELL(RubyString output) {
+      passInline(output, "text", "td", true);
+    }
+
+    private void passInline(RubyString output, String key, String formatter, boolean inCell) {
       IRubyObject text = get(regs, key);
-      if (!text.isNil()) put(regs, key, RedclothInline.inline(self, text, refs));
+      if (!text.isNil()) put(regs, key, RedclothInline.inline(self, text, refs, inCell));
       INLINE(output, formatter);
     }
 
@@ -443,6 +459,8 @@ public class RedclothScanService implements BasicLibraryService {
   include redcloth_common "redcloth_common.java.rl";
 
   action extend { extend = get(regs, "type"); }
+  action has_pre_end { preEnd.hasMatch(data, p, pe) }
+  action skip_pre_body { fexec(preEnd.afterMatch()); }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";
@@ -457,7 +475,7 @@ public class RedclothScanService implements BasicLibraryService {
 
     private boolean codeEndInPre() {
       return codeEnd.hasMatch(data, p, pe) &&
-        (!preEnd.hasMatch(data, p, pe) || codeEnd.match < preEnd.match);
+        (!preEnd.hasMatch(data, p, pe) || codeEnd.endsBefore(preEnd));
     }
 
     Transformer(IRubyObject self, byte[] data, int start, int length, IRubyObject refs, boolean atEnd) {

@@ -462,3 +462,76 @@ style_filtered_html: "<table>\n\
   \t\t<td>row</td>\n\
   \t</tr>\n\
   </table>"
+---
+name: preformatted Textile example in a spanning cell
+in: |-
+  |/3. Example Textile:
+  <pre>|This|is|a|row|
+  {background:#ddd}. |This|is|grey|row|
+  </pre>|
+  |This|is|a|row|
+  {background:#ddd}. |This|is|grey|row|
+html: "<table>\n\
+  \t<tr>\n\
+  \t\t<td rowspan=\"3\">Example Textile:<br />\n\
+  <pre>|This|is|a|row|\n\
+  {background:#ddd}. |This|is|grey|row|\n\
+  </pre></td>\n\
+  \t</tr>\n\
+  \t<tr>\n\
+  \t\t<td>This</td>\n\
+  \t\t<td>is</td>\n\
+  \t\t<td>a</td>\n\
+  \t\t<td>row</td>\n\
+  \t</tr>\n\
+  \t<tr style=\"background:#ddd;\">\n\
+  \t\t<td>This</td>\n\
+  \t\t<td>is</td>\n\
+  \t\t<td>grey</td>\n\
+  \t\t<td>row</td>\n\
+  \t</tr>\n\
+  </table>"
+---
+name: preformatted cell followed by another cell
+in: |-
+  |before|<pre class="example">*one*|café & three
+
+  |four|five|</pre>|*after*|
+  |before|<pre><code example</pre>|after|
+html: "<table>\n\
+  \t<tr>\n\
+  \t\t<td>before</td>\n\
+  \t\t<td><pre class=\"example\">*one*|café &amp; three\n\
+  \n\
+  |four|five|</pre></td>\n\
+  \t\t<td><strong>after</strong></td>\n\
+  \t</tr>\n\
+  \t<tr>\n\
+  \t\t<td>before</td>\n\
+  \t\t<td><pre>&lt;code example</pre></td>\n\
+  \t\t<td>after</td>\n\
+  \t</tr>\n\
+  </table>"
+filtered_html: "<table>\n\
+  \t<tr>\n\
+  \t\t<td>before</td>\n\
+  \t\t<td><pre>*one*|café &amp; three\n\
+  \n\
+  |four|five|</pre></td>\n\
+  \t\t<td><strong>after</strong></td>\n\
+  \t</tr>\n\
+  \t<tr>\n\
+  \t\t<td>before</td>\n\
+  \t\t<td><pre>&lt;code example</pre></td>\n\
+  \t\t<td>after</td>\n\
+  \t</tr>\n\
+  </table>"
+---
+name: unclosed preformatted tag leaves ordinary cell separators
+in: '|<pre>one|two|'
+html: "<table>\n\
+  \t<tr>\n\
+  \t\t<td><pre>one</td>\n\
+  \t\t<td>two</td>\n\
+  \t</tr>\n\
+  </table>"

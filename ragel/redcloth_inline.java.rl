@@ -19,7 +19,12 @@ public class RedclothInline extends RedclothScanService.Base {
   action has_comment_end { commentEnd.hasMatch(data, p, pe) }
   action has_script_end { scriptEnd.hasMatch(data, p, pe) }
   action has_bracketed_code_end { bracketedCodeEnd.hasMatch(data, p, pe) }
+  action has_cell_pre_end { tableCell && preEnd.hasMatch(data, p, pe) }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEnd.hasMatch(data, p, pe) }
+  action allow_raw_code_in_pre {
+    !self.callMethod(context, "filter_html").isTrue() ||
+      (codeEnd.hasMatch(data, p, pe) && preEnd.hasMatch(data, p, pe) && codeEnd.endsBefore(preEnd))
+  }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%
@@ -29,11 +34,13 @@ public class RedclothInline extends RedclothScanService.Base {
   private final RedclothScanService.Terminator commentEnd = new RedclothScanService.Terminator("-->");
   private final RedclothScanService.Terminator scriptEnd = new RedclothScanService.Terminator("</script>");
   private final RedclothScanService.Terminator bracketedCodeEnd = new RedclothScanService.Terminator("@]");
+  private final RedclothScanService.Terminator preEnd = new RedclothScanService.Terminator("</pre>");
   private final RedclothScanService.Terminator codeEnd = new RedclothScanService.Terminator("</code>");
 
-  private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs) {
+  private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs, boolean tableCell) {
     super(self, input.getUnsafeBytes(), input.begin(), input.realSize());
     this.refs = refs;
+    this.tableCell = tableCell;
     block = emptyString();
     extend = context.nil;
   }
@@ -46,8 +53,12 @@ public class RedclothInline extends RedclothScanService.Base {
   }
 
   static RubyString inline(IRubyObject self, IRubyObject string, IRubyObject refs) {
+    return inline(self, string, refs, false);
+  }
+
+  static RubyString inline(IRubyObject self, IRubyObject string, IRubyObject refs, boolean tableCell) {
     ByteList input = RubyString.stringValue(string).getByteList();
-    return new RedclothInline(self, input, refs).scan();
+    return new RedclothInline(self, input, refs, tableCell).scan();
   }
 
   void PASS_CODE(RubyString output, String key, String formatter) {
