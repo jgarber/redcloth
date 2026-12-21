@@ -279,6 +279,22 @@ in: |-
 html: |-
   <p>I <i>know</i>.<br />
   I <b>really</b> <i>know</i>.</p>
+---
+name: possessive apostrophes after emphasized words
+in: "_Chinatown_'s, _Jaws_'s"
+html: "<p><em>Chinatown</em>&#8217;s, <em>Jaws</em>&#8217;s</p>"
+---
+name: plural possessive apostrophe after emphasis
+in: "_dogs_' toys"
+html: "<p><em>dogs</em>&#8217; toys</p>"
+---
+name: typographic apostrophe after italics
+in: "__Chinatown__’s"
+html: "<p><i>Chinatown</i>’s</p>"
+---
+name: possessive and punctuation between emphasized phrases
+in: "_Chinatown_'s, then (_Jaws_)"
+html: "<p><em>Chinatown</em>&#8217;s, then (<em>Jaws</em>)</p>"
 --- 
 name: citation
 desc: Use double question marks to indicate <em>citation</em>.  The title of a book, for instance.
