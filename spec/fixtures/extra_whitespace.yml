@@ -62,3 +62,7 @@ in: |+
 
 
 html: <h1>Header</h1>
+---
+name: strips carriage returns from CRLF line endings
+in: "This is a paragraph\r\n\r\nThis is a\r\nline break.\r\n\r\n<div>\r\ntest\r\n\r\n</div>"
+html: "<p>This is a paragraph</p>\n<p>This is a<br />\nline break.</p>\n<div>\n<p>test</p>\n</div>"
