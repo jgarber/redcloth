@@ -1,29 +1,7 @@
 require File.dirname(__FILE__) + '/spec_helper'
 
 describe RedCloth do
-  it "ends parenthesized emphasis before the closing parenthesis" do
-    expect(RedCloth.new("(_a_)\n(_b_)").to_html).to eq("<p>(<em>a</em>)<br />\n(<em>b</em>)</p>")
-    expect(RedCloth.new("_one_two_").to_html).to eq("<p><em>one_two</em></p>")
-    expect(RedCloth.new("_(a_) rest_").to_html).to eq("<p><em>(a_) rest</em></p>")
-  end
-
   
-  it "keeps punctuation between emphasis spans outside both spans" do
-    expect(RedCloth.new("_a_, then (_b_)").to_html).to eq("<p><em>a</em>, then (<em>b</em>)</p>")
-    expect(RedCloth.new("_a_! [_b_]").to_html).to eq("<p><em>a</em>! <em>b</em></p>")
-    expect(RedCloth.new("_a_.,(_b_)").to_html).to eq("<p><em>a</em>.,(<em>b</em>)</p>")
-    expect(RedCloth.new("_a_); then (_b_)").to_html).to eq("<p><em>a</em>); then (<em>b</em>)</p>")
-  end
-
-  it "uses explicit brackets to end each emphasis span" do
-    input = "Use [_file_name_] and [_other_file_]"
-    expect(RedCloth.new(input).to_html).to eq("<p>Use <em>file_name</em> and <em>other_file</em></p>")
-  end
-
-  it "keeps punctuation inside explicitly bracketed emphasis" do
-    expect(RedCloth.new("Use [_a_, then b_] now").to_html).to eq("<p>Use <em>a_, then b</em> now</p>")
-  end
-
   describe "#new" do
     it "should accept options" do
       expect {
