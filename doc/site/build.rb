@@ -10,9 +10,8 @@ abort "Expected the checkout's native RedCloth extension" unless RedCloth::EXTEN
 
 class Manual
   SOURCE_DIR = Pathname.new(__dir__)
-  EXAMPLE_DIRECTIVE = /^example\. ([a-z0-9-]+)((?: [a-z_]+)*)$/
 
-  Chapter = Struct.new(:slug, :title, :textile, keyword_init: true) do
+  Chapter = Struct.new(:slug, :title, :textile, :file, keyword_init: true) do
     def route
       Pathname.new(slug == 'index' ? 'textile' : "textile/#{slug}")
     end
@@ -24,13 +23,13 @@ class Manual
 
   def initialize(output)
     @output = output
-    @chapters = SOURCE_DIR.glob('chapters/*.textile').sort.map do |file|
-      slug = file.basename('.textile').to_s[/\A\d+-([a-z0-9-]+)\z/, 1]
+    @chapters = SOURCE_DIR.glob('chapters/*.textile.erb').sort.map do |file|
+      slug = file.basename('.textile.erb').to_s[/\A\d+-([a-z0-9-]+)\z/, 1]
       textile = file.read(encoding: 'UTF-8')
       title = textile.lines.first.to_s[/\Ah2\. (.+)$/, 1]
       abort "Expected a numbered chapter filename and an opening h2. title in #{file}" unless slug && title
 
-      Chapter.new(slug: slug, title: title, textile: textile)
+      Chapter.new(slug: slug, title: title, textile: textile, file: file)
     end
 
     @introduction = @chapters.find { |chapter| chapter.slug == 'index' }
@@ -56,9 +55,9 @@ class Manual
 
   private
 
-  def render(template, **locals)
+  def render(template, source: nil, **locals)
     path = SOURCE_DIR / template
-    erb = ERB.new(path.read(encoding: 'UTF-8'), trim_mode: '-')
+    erb = ERB.new(source || path.read(encoding: 'UTF-8'), trim_mode: '-')
     erb.filename = path.to_s
     erb.result_with_hash(locals)
   end
@@ -70,21 +69,10 @@ class Manual
   end
 
   def render_chapter(chapter)
-    examples = []
-    textile = chapter.textile.gsub(EXAMPLE_DIRECTIVE) do
-      name, options = Regexp.last_match.captures
-      examples << render_example(chapter.slug, name, options.split.map(&:to_sym))
-      "p. manual-example-slot-#{examples.length}"
-    end
-    html = RedCloth.new(textile, [:no_span_caps]).to_html
-    slots = 0
-    rendered = html.gsub(%r{<p>manual-example-slot-(\d+)</p>}) do
-      slots += 1
-      examples.fetch(Regexp.last_match(1).to_i - 1)
-    end
-    abort "Expected standalone example blocks in #{chapter.slug}" unless slots == examples.length
-
-    rendered
+    example = ->(name, options: []) { render_example(chapter.slug, name, options) }
+    anchors = ->(*ids) { ids.map { |id| %(<span id="#{CGI.escapeHTML(id)}"></span>) }.join }
+    html = RedCloth.new(chapter.textile, [:no_span_caps]).to_html
+    render(chapter.file, source: html, example: example, anchors: anchors)
   end
 
   def render_example(chapter, name, options)

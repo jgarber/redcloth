@@ -4,48 +4,46 @@ h3(#css-classes-and-ids). CSS classes and IDs
 
 You can apply CSS classes and IDs to phrase modifiers or block modifiers.
 
-example. css-classes-and-ids
+notextile. <%= example.call("css-classes-and-ids") %>
 
-notextile. <span id="more_css-classes-and-ids"></span>
+notextile. <%= anchors.call("more_css-classes-and-ids", "css-ids") %>
 
-notextile. <span id="css-ids"></span>
+notextile. <%= example.call("css-ids") %>
 
-example. css-ids
-
-notextile. <span id="css-classes-and-ids-combined"></span>
+notextile. <%= anchors.call("css-classes-and-ids-combined") %>
 
 You can specify both class and ID, but the class must always come first.
 
-example. css-classes-and-ids-combined
+notextile. <%= example.call("css-classes-and-ids-combined") %>
 
 h3(#css-styles). CSS styles
 
 Apply CSS styles directly to block or phrase modifiers by putting the style rules in curly braces.
 
-example. css-styles
+notextile. <%= example.call("css-styles") %>
 
-notextile. <span id="more_css-styles"></span>
+notextile. <%= anchors.call("more_css-styles") %>
 
 h3(#language). Language
 
 Specify the language of text with square brackets.
 
-example. language
+notextile. <%= example.call("language") %>
 
-notextile. <span id="more_language"></span>
+notextile. <%= anchors.call("more_language") %>
 
 h3(#alignment). Alignment
 
 Text inside blocks can be aligned in four ways:
 
-example. alignment
+notextile. <%= example.call("alignment") %>
 
-notextile. <span id="more_alignment"></span>
+notextile. <%= anchors.call("more_alignment") %>
 
 h3(#indentation). Indentation
 
 Text can be indented with single parentheses.  For each left paren, left pad 1em.  For each right paren, right pad 1em.  They may be combined for left and right padding.
 
-example. indentation
+notextile. <%= example.call("indentation") %>
 
-notextile. <span id="more_indentation"></span>
+notextile. <%= anchors.call("more_indentation") %>

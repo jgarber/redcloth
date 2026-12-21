@@ -4,116 +4,108 @@ h3(#strong-importance). Strong importance
 
 Strong importance can be given to the text by surrounding it with asterisks.  The strong text is commonly styled as **bold**.
 
-example. strong-importance
+notextile. <%= example.call("strong-importance") %>
 
-notextile. <span id="more_strong-importance"></span>
+notextile. <%= anchors.call("more_strong-importance") %>
 
 h3(#stress-emphasis). Stress emphasis
 
 To add emphasis to a stressed word or phrase, surround it with underscores.  Emphasized text is typically styled as __italics__.
 
-example. stress-emphasis
+notextile. <%= example.call("stress-emphasis") %>
 
-notextile. <span id="more_stress-emphasis"></span>
+notextile. <%= anchors.call("more_stress-emphasis") %>
 
 h3(#stylistic-offset). Stylistic offset
 
 To stylistically differentiate a word or phrase from the surrounding text *without conveying any extra importance*, place two asterisks on either side.  Uses are key words in a document abstract, product names in a review, or other spans of text whose typical typographic presentation is boldened.
 
-example. stylistic-offset
+notextile. <%= example.call("stylistic-offset") %>
 
-notextile. <span id="more_stylistic-offset"></span>
+notextile. <%= anchors.call("more_stylistic-offset") %>
 
 h3(#alternate-voice). Alternate voice
 
 Double underscores surround a span of text in an alternate mood or voice, a technical term, an idiomatic phrase from another language, a thought, a ship name, or some other prose whose typical typographic presentation is italicized.
 
-example. alternate-voice
+notextile. <%= example.call("alternate-voice") %>
 
-notextile. <span id="more_alternate-voice"></span>
+notextile. <%= anchors.call("more_alternate-voice") %>
 
 h3(#citation). Citation
 
 Cite the title of a work (e.g. a book, paper, essay, poem, score, song, script, film, TV show, game, sculpture, painting, theater production, play, opera, musical, exhibition, or anything other work whose title is italicized in traditional style guides) by surrounding it with two question marks on either side. This can be a work that is being quoted or referenced in detail (i.e. a citation), or it can just be a work that is mentioned in passing.
 
-example. citation
+notextile. <%= example.call("citation") %>
 
-notextile. <span id="more_citation"></span>
+notextile. <%= anchors.call("more_citation") %>
 
 h3(#insertions-and-deletions). Insertions and deletions
 
 To indicate a passage which has been deleted, surround it with minuses.  To indicate an insertion, use pluses.
 
-example. insertions-and-deletions
+notextile. <%= example.call("insertions-and-deletions") %>
 
-notextile. <span id="more_insertions-and-deletions"></span>
-
-notextile. <span id="explicit-insertion-and-deletion"></span>
+notextile. <%= anchors.call("more_insertions-and-deletions", "explicit-insertion-and-deletion") %>
 
 If your insertion or deletion isn’t being recognized or is being confused with another modifier, you can make it more explicit by surrounding it with square brackets.
 
-example. explicit-insertion-and-deletion
+notextile. <%= example.call("explicit-insertion-and-deletion") %>
 
 h3(#superscript-and-subscript). Superscript and subscript
 
 Superscript and subscript phrases are surrounded with caret and tilde characters, respectively.
 
-example. superscript-and-subscript
+notextile. <%= example.call("superscript-and-subscript") %>
 
-notextile. <span id="more_superscript-and-subscript"></span>
-
-notextile. <span id="tight-superscript-and-subscript"></span>
+notextile. <%= anchors.call("more_superscript-and-subscript", "tight-superscript-and-subscript") %>
 
 If you want it without spaces around the super- and subscripted text, use square brackets.
 
-example. tight-superscript-and-subscript
+notextile. <%= example.call("tight-superscript-and-subscript") %>
 
 h3(#links). Links
 
 Links have the text of the link in quotes, followed by a colon and the URL.
 
-example. links
+notextile. <%= example.call("links") %>
 
-notextile. <span id="more_links"></span>
-
-notextile. <span id="link-title"></span>
+notextile. <%= anchors.call("more_links", "link-title") %>
 
 A title may be placed in parentheses at the end of the link text.  Link titles help users predict where they are going.  ["Jakob Nielsen (Nielsen's guidelines for link titles)":http://www.useit.com/alertbox/980111.html] recommends you use them sparingly and not assume the user will see them at all.
 
-example. link-title
+notextile. <%= example.call("link-title") %>
 
-notextile. <span id="bracketed-link"></span>
+notextile. <%= anchors.call("bracketed-link") %>
 
 When the link isn’t surrounded by spaces or punctuation, or when the URL ending may be ambiguous, surround the link with square brackets.
 
-example. bracketed-link
+notextile. <%= example.call("bracketed-link") %>
 
-notextile. <span id="link-alias"></span>
+notextile. <%= anchors.call("link-alias") %>
 
 If you link to a URL repeatedly, you can replace the URL with a link alias defined elsewhere in the Textile document.
 
-example. link-alias
+notextile. <%= example.call("link-alias") %>
 
-notextile. <span id="link-attributes"></span>
+notextile. <%= anchors.call("link-attributes") %>
 
 Link ["attributes":../attributes/] can be specified at the beginning of the link text followed by a period and space.
 
-example. link-attributes
+notextile. <%= example.call("link-attributes") %>
 
 h3(#images). Images
 
 Include an image by surrounding its URL with exclamation marks.  Alt text can be provided in parentheses.
 
-example. images
+notextile. <%= example.call("images") %>
 
-notextile. <span id="more_images"></span>
-
-notextile. <span id="image-links"></span>
+notextile. <%= anchors.call("more_images", "image-links") %>
 
 Images can be linked by putting a colon and the link URL after the image.
 
-example. image-links
+notextile. <%= example.call("image-links") %>
 
-notextile. <span id="more_html-spans"></span>
+notextile. <%= anchors.call("more_html-spans") %>
 
 p(#html-spans). See ["HTML spans":../html-integration-and-escapement/#html-spans].
