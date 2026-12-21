@@ -4,7 +4,7 @@
       <label class="example-label" for="example-input-<%= name %>">Textile</label>
       <button class="example-reset" type="button" hidden>Reset</button>
     </div>
-    <textarea id="example-input-<%= name %>" class="example-input" rows="<%= textile.lines.size.clamp(3, 12) %>" spellcheck="false">
+    <textarea id="example-input-<%= name %>" class="example-input" rows="<%= [textile.lines.size, 3].max %>" spellcheck="false">
 <%= CGI.escapeHTML(textile) %></textarea>
   </div>
   <div class="example-result">

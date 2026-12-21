@@ -137,6 +137,8 @@ h1, h2, h3 {
 }
 
 .example-input {
+  field-sizing: content;
+  min-height: calc(3lh + .9rem + 2px);
   padding: .45rem;
   border: 1px solid #d9d0c5;
   border-radius: .2rem;

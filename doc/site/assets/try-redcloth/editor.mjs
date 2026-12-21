@@ -35,7 +35,24 @@ function previewDocument(html) {
     </head><body>${html}</body></html>`;
 }
 
-for (const editor of document.querySelectorAll(".example[data-render-options]")) {
+const editors = document.querySelectorAll(".example[data-render-options]");
+const nativeSizing = CSS.supports("field-sizing", "content");
+
+function fitInput(input) {
+  if (nativeSizing) return;
+
+  input.style.height = "auto";
+  const borders = input.offsetHeight - input.clientHeight;
+  input.style.height = `${input.scrollHeight + borders}px`;
+}
+
+if (!nativeSizing) {
+  window.addEventListener("resize", () => {
+    for (const editor of editors) fitInput(editor.querySelector(".example-input"));
+  });
+}
+
+for (const editor of editors) {
   const input = editor.querySelector(".example-input");
   const preview = editor.querySelector(".example-preview");
   const output = editor.querySelector(".example-html code");
@@ -67,6 +84,7 @@ for (const editor of document.querySelectorAll(".example[data-render-options]"))
   }
 
   function update() {
+    fitInput(input);
     clearTimeout(timer);
     pending.delete(requestId);
     error.hidden = true;
@@ -93,6 +111,7 @@ for (const editor of document.querySelectorAll(".example[data-render-options]"))
     }, 250);
   }
 
+  fitInput(input);
   input.addEventListener("input", update);
   reset.addEventListener("click", () => {
     input.value = input.defaultValue;
