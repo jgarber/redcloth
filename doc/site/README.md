@@ -14,8 +14,9 @@ as `"Page Layout":../page-layout/#headings`. Use plain anchored headings for new
 sections.
 
 The builder evaluates ERB before rendering the chapter prose with RedCloth.
-Put example and anchor helper calls on their own lines, with a blank line before
-and after each call. Use the anchors helper to preserve legacy fragments.
+The example and anchor helpers protect their generated HTML during that pass.
+Put helper calls on their own lines, with a blank line before and after each
+call. Use the anchors helper to preserve legacy fragments.
 
 ```erb
 <%= anchors.call("old-section-id") %>
