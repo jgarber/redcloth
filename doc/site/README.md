@@ -41,11 +41,14 @@ bundle exec rake compile
 bundle exec ruby -Ilib doc/site/build.rb
 ```
 
-Open `tmp/textile-site/index.html` through a local static server to preview it.
+Install WEBrick once with `gem install webrick`. Then start Ruby’s static server
+from the repository root.
 
 ```sh
-python3 -m http.server --directory tmp/textile-site
+ruby -run -e httpd -- --bind-address=127.0.0.1 --port=8765 tmp/textile-site
 ```
+
+Open [the local manual](http://127.0.0.1:8765/textile/).
 
 ## Publish
 

@@ -1,6 +1,6 @@
 Textile has several advantages over HTML:
 
-* It's easier on the eyes
+* The source is easier to scan
 * You don't have to write all those HTML tags
 ** By not writing the tags yourself, you're less likely to make coding mistakes
 ** It requires fewer keystrokes
