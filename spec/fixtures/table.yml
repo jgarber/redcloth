@@ -463,7 +463,7 @@ style_filtered_html: "<table>\n\
   \t</tr>\n\
   </table>"
 ---
-name: preformatted Textile example in a spanning cell
+name: pre text inside a cell
 in: |-
   |/3. Example Textile:
   <pre>|This|is|a|row|
