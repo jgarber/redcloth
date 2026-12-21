@@ -1,12 +1,26 @@
 name: Native C checks
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: native-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   sanitizers:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: C23 with AddressSanitizer and UndefinedBehaviorSanitizer
     runs-on: ubuntu-24.04
     timeout-minutes: 15

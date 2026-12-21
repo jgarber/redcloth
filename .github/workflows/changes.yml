@@ -1,0 +1,36 @@
+name: Classify changes
+
+on:
+  workflow_call:
+    outputs:
+      tests:
+        value: ${{ jobs.detect.outputs.tests }}
+      package:
+        value: ${{ jobs.detect.outputs.package }}
+      native:
+        value: ${{ jobs.detect.outputs.native }}
+      pages:
+        value: ${{ jobs.detect.outputs.pages }}
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.paths.outputs.tests }}
+      package: ${{ steps.paths.outputs.package }}
+      native: ${{ steps.paths.outputs.native }}
+      pages: ${{ steps.paths.outputs.pages }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/ci-changes.sh "$GITHUB_EVENT_NAME" "$GITHUB_REF_TYPE" "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
