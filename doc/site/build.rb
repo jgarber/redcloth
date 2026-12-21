@@ -76,7 +76,10 @@ class Manual
   end
 
   def render_chapter(chapter)
-    example = ->(name, options: []) { passthrough(render_example(chapter.slug, name, options)) }
+    example = ->(name, options: []) do
+      input = (SOURCE_DIR / "examples/#{chapter.slug}/#{name}.textile").read(encoding: 'UTF-8')
+      passthrough(render_example(input, "#{chapter.slug}-#{name}", options))
+    end
     anchors = ->(*ids) do
       passthrough(ids.map { |id| %(<span id="#{CGI.escapeHTML(id)}"></span>) }.join)
     end
@@ -87,8 +90,7 @@ class Manual
 
         This is *Textile* rendered by "RedCloth":https://github.com/jgarber/redcloth
       TEXTILE
-      site_root = Pathname.new('.').relative_path_from(chapter.route)
-      passthrough(render('try-redcloth.html.erb', textile: input, html: RedCloth.new(input).to_html, site_root: site_root))
+      passthrough(render_example(input, 'try-redcloth', []))
     end
 
     textile = render(chapter.file, source: chapter.textile, example: example, anchors: anchors, try_redcloth: try_redcloth)
@@ -99,10 +101,9 @@ class Manual
     "<notextile>#{html}</notextile>"
   end
 
-  def render_example(chapter, name, options)
-    textile = (SOURCE_DIR / "examples/#{chapter}/#{name}.textile").read(encoding: 'UTF-8')
+  def render_example(textile, name, options)
     html = RedCloth.new(textile, options).to_html
-    render('example.html.erb', textile: textile, html: html)
+    render('example.html.erb', name: name, textile: textile, html: html, options: options)
   end
 end
 

@@ -1,12 +1,29 @@
-const editor = document.querySelector("#try-redcloth-editor");
-const input = editor.querySelector("#try-redcloth-input");
-const preview = editor.querySelector("#try-redcloth-preview");
-const output = editor.querySelector("#try-redcloth-html");
-const error = editor.querySelector("#try-redcloth-error");
+let worker;
+let nextId = 0;
+const pending = new Map();
 
-function showPreview(html) {
-  output.textContent = html;
-  preview.srcdoc = `<!doctype html>
+function getWorker() {
+  if (worker) return worker;
+
+  worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+  worker.addEventListener("message", ({ data }) => {
+    const receive = pending.get(data.id);
+    pending.delete(data.id);
+    receive?.(data);
+  });
+  worker.addEventListener("error", () => {
+    for (const receive of pending.values()) {
+      receive({ error: "Could not load RedCloth." });
+    }
+    pending.clear();
+    worker.terminate();
+    worker = undefined;
+  });
+  return worker;
+}
+
+function previewDocument(html) {
+  return `<!doctype html>
     <html lang="en"><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:">
     <style>
@@ -18,30 +35,68 @@ function showPreview(html) {
     </head><body>${html}</body></html>`;
 }
 
-function showError(message) {
-  error.textContent = message;
-  error.hidden = false;
-}
+for (const editor of document.querySelectorAll(".example[data-render-options]")) {
+  const input = editor.querySelector(".example-input");
+  const preview = editor.querySelector(".example-preview");
+  const output = editor.querySelector(".example-html code");
+  const error = editor.querySelector(".example-error");
+  const reset = editor.querySelector(".example-reset");
+  const options = editor.dataset.renderOptions ? editor.dataset.renderOptions.split(",") : [];
+  const originalHtml = output.textContent;
+  let frame;
+  let timer;
+  let requestId;
 
-showPreview(output.textContent);
-
-let worker;
-let timer;
-let latest = 0;
-input.addEventListener("input", () => {
-  const id = ++latest;
-  error.hidden = true;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    if (!worker) {
-      worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
-      worker.addEventListener("message", ({ data }) => {
-        if (data.id !== latest) return;
-        if (data.error) showError(data.error);
-        else showPreview(data.html);
-      });
-      worker.addEventListener("error", () => showError("Could not load RedCloth."));
+  function receive(result) {
+    if (result.error !== undefined) {
+      error.textContent = result.error;
+      error.hidden = false;
+      return;
     }
-    worker.postMessage({ id, textile: input.value });
-  }, 250);
-});
+
+    if (!frame) {
+      frame = document.createElement("iframe");
+      frame.className = "example-preview example-frame";
+      frame.title = "Rendered HTML";
+      frame.setAttribute("sandbox", "");
+      preview.after(frame);
+    }
+    preview.hidden = true;
+    output.textContent = result.html;
+    frame.srcdoc = previewDocument(result.html);
+  }
+
+  function update() {
+    clearTimeout(timer);
+    pending.delete(requestId);
+    error.hidden = true;
+    const changed = input.value !== input.defaultValue;
+    reset.hidden = !changed;
+
+    if (!changed) {
+      frame?.remove();
+      frame = undefined;
+      preview.hidden = false;
+      output.textContent = originalHtml;
+      return;
+    }
+
+    timer = setTimeout(() => {
+      requestId = ++nextId;
+      pending.set(requestId, receive);
+      try {
+        getWorker().postMessage({ id: requestId, textile: input.value, options });
+      } catch (error) {
+        pending.delete(requestId);
+        receive({ error: error.message });
+      }
+    }, 250);
+  }
+
+  input.addEventListener("input", update);
+  reset.addEventListener("click", () => {
+    input.value = input.defaultValue;
+    update();
+    input.focus();
+  });
+}

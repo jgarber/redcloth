@@ -104,8 +104,29 @@ h1, h2, h3 {
   overflow-x: auto;
 }
 
-label.example-label {
-  display: block;
+.example-source-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.example-source-header .example-label {
+  margin: 0;
+}
+
+.example-reset {
+  color: #922b31;
+  background: #fffdf9;
+  border: 1px solid #d9d0c5;
+  border-radius: .2rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.example-preview[hidden] {
+  display: none;
 }
 
 .example-input,
@@ -113,7 +134,6 @@ label.example-label {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 12rem;
 }
 
 .example-input {
@@ -127,6 +147,7 @@ label.example-label {
 }
 
 .example-frame {
+  height: 12rem;
   border: 0;
 }
 

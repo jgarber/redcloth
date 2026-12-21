@@ -14,17 +14,15 @@ async function loadRenderer() {
 }
 
 let renderer;
-let latest;
-self.addEventListener("message", async ({ data: { id, textile } }) => {
-  latest = id;
+self.addEventListener("message", async ({ data: { id, textile, options } }) => {
   try {
     renderer ??= loadRenderer().catch((error) => {
       renderer = undefined;
       throw error;
     });
     const render = await renderer;
-    if (id === latest) self.postMessage({ id, html: render(textile) });
+    self.postMessage({ id, html: render(textile, options) });
   } catch (error) {
-    if (id === latest) self.postMessage({ id, error: error.message });
+    self.postMessage({ id, error: error.message });
   }
 });
