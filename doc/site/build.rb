@@ -38,6 +38,8 @@ class Manual
   end
 
   def build
+    project_links = render('project-links.html.erb', version: RedCloth::VERSION.to_s)
+
     @chapters.each do |chapter|
       write(chapter.route / 'index.html', render(
         'layout.html.erb',
@@ -45,11 +47,12 @@ class Manual
         content: render_chapter(chapter),
         chapters: @chapters,
         introduction: @introduction,
+        project_links: project_links,
         site_root: Pathname.new('.').relative_path_from(chapter.route)
       ))
     end
 
-    write('index.html', render('index.html.erb'))
+    write('index.html', render('index.html.erb', project_links: project_links))
     FileUtils.cp_r(SOURCE_DIR / 'assets', @output)
   end
 

@@ -36,6 +36,12 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+
 .manual {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
