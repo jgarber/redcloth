@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Textile Reference Manual</title>
+  <link rel="canonical" href="<%= destination %>">
+</head>
+<body>
+  <a id="destination" href="<%= destination %>">Continue to the Textile Reference Manual</a>
+  <script>
+    const destination = new URL(document.getElementById('destination').href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination);
+  </script>
+</body>
+</html>
