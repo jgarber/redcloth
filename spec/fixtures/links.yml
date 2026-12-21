@@ -289,3 +289,7 @@ in: |-
   "<r:attachment:image name="checkmark.gif" alt="Apply online" />*apply online*":/admissions/apply/
 html: |-
   <p><a href="/admissions/apply/"><r:attachment:image name="checkmark.gif" alt="Apply online" /><strong>apply online</strong></a></p>
+---
+name: resolves aliases whose URL trims to an empty value
+in: "[id]#\n\n\"label\":id"
+html: "<p>#</p>\n<p><a href=\"\">label</a></p>"

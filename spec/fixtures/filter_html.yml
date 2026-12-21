@@ -175,3 +175,7 @@ filtered_html: |-
 ---
 in: /me <3 beer
 filtered_html: <p>/me &lt;3 beer</p>
+---
+name: preserves content after an unterminated single-quoted block attribute
+in: "<div title='oops>broken</div> tail"
+filtered_html: "<p>&lt;div title=&#8217;oops&gt;broken&lt;/div&gt; tail</p>"
