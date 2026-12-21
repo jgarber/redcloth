@@ -1,6 +1,11 @@
 require File.dirname(__FILE__) + '/spec_helper'
 
 describe RedCloth do
+  it "ends parenthesized emphasis before the closing parenthesis" do
+    expect(RedCloth.new("(_a_)\n(_b_)").to_html).to eq("<p>(<em>a</em>)<br />\n(<em>b</em>)</p>")
+    expect(RedCloth.new("_one_two_").to_html).to eq("<p><em>one_two</em></p>")
+  end
+
   
   describe "#new" do
     it "should accept options" do
