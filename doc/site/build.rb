@@ -10,27 +10,44 @@ abort "Expected the checkout's native RedCloth extension" unless RedCloth::EXTEN
 
 class Manual
   SOURCE_DIR = Pathname.new(__dir__)
+  EXAMPLE_DIRECTIVE = /^example\. ([a-z0-9-]+)((?: [a-z_]+)*)$/
 
-  CHAPTERS = %w[
-    textile
-    writing-paragraph-text
-    page-layout
-    phrase-modifiers
-    attributes
-    html-integration-and-escapement
-  ].freeze
+  Chapter = Struct.new(:slug, :title, :textile, keyword_init: true) do
+    def route
+      Pathname.new(slug == 'index' ? 'textile' : "textile/#{slug}")
+    end
+
+    def sections
+      textile.scan(/^h3\(#([a-z0-9_-]+)\)\. (.+)$/)
+    end
+  end
 
   def initialize(output)
     @output = output
+    @chapters = SOURCE_DIR.glob('chapters/*.textile').sort.map do |file|
+      slug = file.basename('.textile').to_s[/\A\d+-([a-z0-9-]+)\z/, 1]
+      textile = file.read(encoding: 'UTF-8')
+      title = textile.lines.first.to_s[/\Ah2\. (.+)$/, 1]
+      abort "Expected a numbered chapter filename and an opening h2. title in #{file}" unless slug && title
+
+      Chapter.new(slug: slug, title: title, textile: textile)
+    end
+
+    @introduction = @chapters.find { |chapter| chapter.slug == 'index' }
+    abort 'Expected exactly one file per chapter slug, including index' unless
+      @introduction && @chapters.map(&:slug).uniq.length == @chapters.length
   end
 
   def build
-    CHAPTERS.each do |chapter|
-      @page = Pathname.new(chapter == 'textile' ? 'textile' : "textile/#{chapter}")
-      @site_root = Pathname.new('.').relative_path_from(@page)
-      @contents = render('contents.html.erb')
-      @chapter = render("chapters/#{chapter}.html.erb")
-      write(@page / 'index.html', render('layout.html.erb'))
+    @chapters.each do |chapter|
+      write(chapter.route / 'index.html', render(
+        'layout.html.erb',
+        chapter: chapter,
+        content: render_chapter(chapter),
+        chapters: @chapters,
+        introduction: @introduction,
+        site_root: Pathname.new('.').relative_path_from(chapter.route)
+      ))
     end
 
     write('index.html', render('index.html.erb'))
@@ -39,10 +56,11 @@ class Manual
 
   private
 
-  def render(path)
-    template = ERB.new((SOURCE_DIR / path).read(encoding: 'UTF-8'))
-    template.filename = path
-    template.result(binding)
+  def render(template, **locals)
+    path = SOURCE_DIR / template
+    erb = ERB.new(path.read(encoding: 'UTF-8'), trim_mode: '-')
+    erb.filename = path.to_s
+    erb.result_with_hash(locals)
   end
 
   def write(path, contents)
@@ -51,31 +69,28 @@ class Manual
     destination.write(contents)
   end
 
-  def chapter_url(chapter)
-    target = chapter == 'textile' ? Pathname.new('textile') : Pathname.new("textile/#{chapter}")
-    "#{target.relative_path_from(@page)}/"
+  def render_chapter(chapter)
+    examples = []
+    textile = chapter.textile.gsub(EXAMPLE_DIRECTIVE) do
+      name, options = Regexp.last_match.captures
+      examples << render_example(chapter.slug, name, options.split.map(&:to_sym))
+      "p. manual-example-slot-#{examples.length}"
+    end
+    html = RedCloth.new(textile, [:no_span_caps]).to_html
+    slots = 0
+    rendered = html.gsub(%r{<p>manual-example-slot-(\d+)</p>}) do
+      slots += 1
+      examples.fetch(Regexp.last_match(1).to_i - 1)
+    end
+    abort "Expected standalone example blocks in #{chapter.slug}" unless slots == examples.length
+
+    rendered
   end
 
-  def example(name, options: [])
-    textile = (SOURCE_DIR / "examples/#{name}.textile").read(encoding: 'UTF-8')
+  def render_example(chapter, name, options)
+    textile = (SOURCE_DIR / "examples/#{chapter}/#{name}.textile").read(encoding: 'UTF-8')
     html = RedCloth.new(textile, options).to_html
-
-    <<~HTML
-      <div class="example">
-        <div class="example-source">
-          <p class="example-label">Textile</p>
-          <pre><code>#{CGI.escapeHTML(textile)}</code></pre>
-        </div>
-        <div class="example-result">
-          <p class="example-label">Rendered output</p>
-          <div class="example-preview">#{html}</div>
-        </div>
-        <details class="example-html">
-          <summary>Show HTML</summary>
-          <pre><code>#{CGI.escapeHTML(html)}</code></pre>
-        </details>
-      </div>
-    HTML
+    render('example.html.erb', textile: textile, html: html)
   end
 end
 

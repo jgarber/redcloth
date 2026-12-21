@@ -1,0 +1,81 @@
+h2. HTML Integration and Escapement
+
+h3(#html-spans). HTML spans
+
+You can enclose a bit of text in an HTML span tag by enclosing it in percent signs.  Then you can apply attributes to the span (see ["attributes":../attributes/]).
+
+example. html-spans
+
+notextile. <span id="more_html-spans"></span>
+
+h3(#inline-code). Inline code
+
+To mark code in your text, surround the code with at signs.
+
+example. inline-code
+
+notextile. <span id="more_inline-code"></span>
+
+h3(#block-code). Block code
+
+You can insert a block of code with the @bc.@ block signature.
+
+example. block-code
+
+notextile. <span id="more_block-code"></span>
+
+notextile. <span id="extended-block-code"></span>
+
+Use @bc..@ and the block of code will continue to include blank lines until it encounters another block signature such as @p.@
+
+example. extended-block-code
+
+h3(#inline-html). Inline HTML
+
+You can use HTML right in your paragraph text, presuming the site administrator allows it. The administrator can use @:filter_html@ to escape raw HTML or @:sanitize_html@ to keep only allowed tags and attributes.
+
+example. inline-html
+
+notextile. <span id="more_inline-html"></span>
+
+h3(#block-html). Block HTML
+
+You can use HTML freely within your RedCloth 4 Textile.  HTML tags on a line by themselves will not be mangled.  Don’t forget to leave a blank line after any Textile, just like usual.
+
+example. block-html
+
+notextile. <span id="more_block-html"></span>
+
+h4(#inline-svg). Inline SVG
+
+When raw markup is allowed, RedCloth preserves an inline ==<code>&lt;svg&gt;</code>== element and its contents. The asterisks inside the SVG text in this example appear literally.
+
+example. inline-svg
+
+h3(#no-textile). No Textile
+
+You can have RedCloth skip a chunk of text with the ==<code>&lt;notextile&gt;</code>== tag or double-equals.
+
+example. no-textile
+
+notextile. <span id="more_no-textile"></span>
+
+notextile. <span id="notextile-block"></span>
+
+Notextile can also be used as a normal or extended Textile block.
+
+example. notextile-block
+
+h3(#preformatted-text). Preformatted text
+
+Preformatted text can be put in a @pre.@ block and its whitespace will be preserved.  @pre.@ is almost identical to @bc.@, except that ==<code>&lt;code&gt;...&lt;/code&gt;</code>== tags are not used within the ==<code>&lt;pre&gt;</code>== block.
+
+example. preformatted-text
+
+notextile. <span id="more_preformatted-text"></span>
+
+notextile. <span id="extended-preformatted"></span>
+
+Use @pre..@ to make a block of extended preformatted text that continues until it encounters another block signature, like @p.@
+
+example. extended-preformatted

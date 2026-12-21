@@ -1,0 +1,113 @@
+h2. Page Layout
+
+h3(#headings). Headings
+
+Headings convey a hierarchy of information on the page.  They structure the document like an outline. Heading 1 is the most important or general and Heading 6 is the least important or most specific.  Leave a blank line after every heading.
+
+example. headings
+
+notextile. <span id="more_headings"></span>
+
+h4(#automatic-heading-ids). Automatic heading IDs
+
+Pass @[:auto_heading_ids]@ as the second argument to @RedCloth.new@ to generate GitHub-style IDs in HTML. Repeated headings get unique IDs, and headings with explicit IDs keep them. Open *Show HTML* to see the IDs in this example.
+
+example. automatic-heading-ids auto_heading_ids
+
+h3(#block-quotations). Block quotations
+
+Block quotations designate long quotations where a paragraph break is appropriate.  It ends with a blank line.
+
+example. block-quotations
+
+notextile. <span id="more_block-quotations"></span>
+
+notextile. <span id="citing-block-quotations"></span>
+
+Block quotations may include a citation URL(Uniform Resource Locator) immediately following the period.
+
+example. citing-block-quotations
+
+notextile. <span id="extended-block-quotations"></span>
+
+If your block quotation needs to go on for more than one paragraph, use two periods.  The block quotation ends when a paragraph of a different type (such as an explicit paragraph or a header) is encountered.
+
+example. extended-block-quotations
+
+h3(#bullet-lists). Bullet lists
+
+Make a bullet list with asterisks.  Use more asterisks to make nested lists.
+
+example. bullet-lists
+
+notextile. <span id="more_bullet-lists"></span>
+
+h3(#numbered-lists). Numbered lists
+
+Start each item in your numbered list with a number sign.  For nested lists, use more number signs.
+
+example. numbered-lists
+
+notextile. <span id="more_numbered-lists"></span>
+
+Put the starting number immediately after @#@ to start a new list at that number. The following items continue counting from there.
+
+example. numbered-list-start
+
+h3(#mixed-nested-lists). Mixed nested lists
+
+You can nest ordered lists inside unordered lists and vice-versa.
+
+example. mixed-nested-lists
+
+notextile. <span id="more_mixed-nested-lists"></span>
+
+h3(#definition-lists). Definition lists
+
+Each term in a definition list starts with a dash.  Put a @:=@ between the term and the definition.  If your definition spans multiple lines, end the definition with @=:@
+
+example. definition-lists
+
+notextile. <span id="more_definition-lists"></span>
+
+h3(#footnotes). Footnotes
+
+To reference a footnote, place the footnote number in square brackets. Don’t forget the corresponding footnote at the bottom of the page.
+
+example. footnotes
+
+notextile. <span id="more_footnotes"></span>
+
+h3(#endnotes). Endnotes
+
+Cite a named endnote with @[#name]@, define it with @note#name.@, and insert the list of notes with @notelist.@ RedCloth numbers the notes in the order you first cite them. In HTML, each citation links to its note, and each note links back to its citations.
+
+example. endnotes
+
+h3(#tables). Tables
+
+Simple tables are made by separating each cell with vertical pipes.  Begin the cell with @_.@ to indicate the cell is a heading.
+
+example. tables
+
+notextile. <span id="more_tables"></span>
+
+notextile. <span id="table-cell-attributes"></span>
+
+You can make a table cell span rows or columns with a slash or backslash and the number to span.  Classes, IDs, style, and alignment are also possible on table cells as with other elements.
+
+example. table-cell-attributes
+
+notextile. <span id="table-attributes"></span>
+
+To apply attributes to the entire table, use the @table.@ signature on a line by itself before the table data.
+
+example. table-attributes
+
+h3(#divisions). Divisions
+
+@DIV@ tags are used to define a division or section in an HTML document.  It has no inherent meaning, but is often used by designers and developers to group or style part of a page differently than another.  You can easily create a @div@ with Textile but most people who need a @div@ just use ["HTML tags":../html-integration-and-escapement/#block-html] in their Textile.
+
+example. divisions
+
+notextile. <span id="more_divisions"></span>

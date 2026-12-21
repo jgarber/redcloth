@@ -1,9 +1,24 @@
 # Textile Reference Manual
 
-The original RedCloth.org chapters are in `chapters/`. Each example points to a
-file in `examples/`. Edit that Textile file to change the displayed input,
-browser preview, and HTML source together. Keep the chapter paths and existing
-fragment IDs when editing the prose so links to specific sections keep working.
+## Add or edit a chapter
+
+Add a file such as `chapters/60-textile-links.textile`. The numeric prefix sets
+its order, and the rest of the filename becomes its URL under `textile/`. Begin
+with a plain-text `h2. Chapter title`. Use `h3(#section-id). Section title` for a
+section heading in the generated table of contents. Keep existing filenames
+apart from their order prefixes, and keep existing IDs so bookmarks keep working.
+The introduction uses the reserved filename suffix `-index.textile`.
+
+Write the chapter in Textile. Link to a sibling chapter with a relative URL such
+as `"Page Layout":../page-layout/#headings`. Use plain anchored headings for new
+sections. The archived chapter content uses Textile’s `notextile.` blocks for
+legacy anchor IDs that share a location with another section.
+
+Put example input in `examples/<chapter-slug>/<example-name>.textile` and add a
+standalone `example. example-name` block where it belongs. To pass options to
+`RedCloth.new`, list their names after the example name, as in
+`example. automatic-heading-ids auto_heading_ids`. Editing the input updates the
+displayed Textile, browser preview, and HTML source together.
 
 ## Build locally
 
