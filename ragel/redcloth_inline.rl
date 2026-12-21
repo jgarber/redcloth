@@ -48,6 +48,7 @@
     ("!" %{ ASET("no_link", "true"); })? ("]" when endnotes_enabled)) %SET_ATTR ;
 
   # markup
+  code_tag_start = code_tag_prefix (">" when allow_raw_code) ;
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
   code = ("@" >X mtext >A %T :> "@") | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
   # A '<' outside an attribute value ends a malformed opening tag.
@@ -145,6 +146,8 @@
     
     code { PASS_CODE(block, "text", "code"); };
     code_tag_start { RAW_PREFORMATTED(block); fgoto code_tag; };
+    # Consume the same opener when there is no closer to avoid retrying its suffix.
+    code_tag_prefix ">" => esc_pre;
     notextile { INLINE(block, "notextile"); };
     strong { PARSE_ATTR("text"); PASS(block, "text", "strong"); };
     b { PARSE_ATTR("text"); PASS(block, "text", "b"); };

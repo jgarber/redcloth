@@ -94,7 +94,7 @@
   script_tag_start = ( "<script" [^>]* ">" ) >X >A %T ;
   script_tag_end = ( "</script>" >A %T LF? ) >X ;
   
-  code_tag_start = "<code" [^>]* ">" ;
+  code_tag_prefix = "<code" [^>]* ;
   code_tag_end = "</code>" ;
   
   notextile = ("<notextile" (">" when has_notextile_end)) >X LF? default+ >A %T :>> "</notextile>";

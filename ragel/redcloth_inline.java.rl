@@ -19,6 +19,7 @@ public class RedclothInline extends RedclothScanService.Base {
   action has_comment_end { commentEnd.hasMatch(data, p, pe) }
   action has_script_end { scriptEnd.hasMatch(data, p, pe) }
   action has_bracketed_code_end { bracketedCodeEnd.hasMatch(data, p, pe) }
+  action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEnd.hasMatch(data, p, pe) }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%
@@ -28,6 +29,7 @@ public class RedclothInline extends RedclothScanService.Base {
   private final RedclothScanService.Terminator commentEnd = new RedclothScanService.Terminator("-->");
   private final RedclothScanService.Terminator scriptEnd = new RedclothScanService.Terminator("</script>");
   private final RedclothScanService.Terminator bracketedCodeEnd = new RedclothScanService.Terminator("@]");
+  private final RedclothScanService.Terminator codeEnd = new RedclothScanService.Terminator("</code>");
 
   private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs) {
     super(self, input.getUnsafeBytes(), input.begin(), input.realSize());

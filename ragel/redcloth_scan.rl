@@ -11,7 +11,7 @@
   notextile_tag = notextile (LF+ | EOF) ;
   noparagraph_line_start = " "+ ;
   notextile_block_start = ( "notextile" >A %{ STORE("type"); } A C :> "." ( "." %extend | "" ) " "+ ) %SET_ATTR ;
-  pre_tag_start = "<pre" [^>]* ">" (space* code_tag_start)? ;
+  pre_tag_start = "<pre" [^>]* ">" (space* code_tag_prefix (">" when allow_raw_code))? ;
   pre_tag_end = (code_tag_end space*)? "</pre>" LF? ;
   pre_block_start = ( "pre" >A %{ STORE("type"); } A C :> "." ( "." %extend | "" ) " " ) %SET_ATTR ;
   bc_start = ( "bc" >A %{ STORE("type"); } A C :> "." ( "." %extend | "" ) " " ) %SET_ATTR ;
