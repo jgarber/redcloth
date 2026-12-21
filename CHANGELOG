@@ -1,7 +1,6 @@
 == Unreleased
 
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
-* Publish GitHub Releases with changelog notes and a RubyGems.org link after the gems are published. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
 * Warn once per process when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb_extension'</tt> before using them to keep them available in the next release. [Jason Garber]
 * Add <tt>to_html(:html5)</tt> to render Textile acronyms as <tt>abbr</tt> elements. [Jason Garber]
