@@ -443,6 +443,7 @@ public class RedclothScanService implements BasicLibraryService {
   include redcloth_common "redcloth_common.java.rl";
 
   action extend { extend = get(regs, "type"); }
+  action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";
 
@@ -451,6 +452,13 @@ public class RedclothScanService implements BasicLibraryService {
 %% write data nofinal;
 
     private final boolean atEnd;
+    private final Terminator codeEnd = new Terminator("</code>");
+    private final Terminator preEnd = new Terminator("</pre>");
+
+    private boolean codeEndInPre() {
+      return codeEnd.hasMatch(data, p, pe) &&
+        (!preEnd.hasMatch(data, p, pe) || codeEnd.match < preEnd.match);
+    }
 
     Transformer(IRubyObject self, byte[] data, int start, int length, IRubyObject refs, boolean atEnd) {
       super(self, data, start, length, atEnd);

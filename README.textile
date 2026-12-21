@@ -197,6 +197,8 @@ Raw HTML is allowed by default. Use @:filter_html@ to escape raw HTML such as sc
 bc. RedCloth.new("<script>alert(1)</script>", [:filter_html]).to_html
 # => "&lt;script&gt;alert(1)&lt;/script&gt;"
 
+Paired @<code>...</code>@ tags mark literal code like <code>@...@</code>. With @:filter_html@, RedCloth keeps the code element, strips its input attributes, and escapes unmatched code openers.
+
 * @:sanitize_html@ keeps allowed HTML tags and attributes and strips other markup.
 * @:filter_styles@ omits Textile style attributes.
 * @:filter_classes@ omits Textile class attributes.

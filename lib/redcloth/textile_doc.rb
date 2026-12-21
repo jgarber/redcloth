@@ -10,8 +10,10 @@ module RedCloth
     # formatting in public places (e.g. Wikis) where you
     # don't want users to abuse HTML for bad things.
     #
-    # If +:filter_html+ is set, HTML which wasn't
-    # created by the Textile processor will be escaped.
+    # With +:filter_html+, raw HTML is escaped except for supported
+    # preformatted markup. Paired <tt>\<code>...\</code></tt> tags mark
+    # literal code like <tt>@...@</tt>. RedCloth keeps the code element
+    # and strips its input attributes. An unmatched code opener is escaped.
     # Alternatively, if +:sanitize_html+ is set, 
     # HTML can pass through the Textile processor but
     # unauthorized tags and attributes will be removed.

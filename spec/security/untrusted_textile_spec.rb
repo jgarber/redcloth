@@ -17,6 +17,15 @@ describe 'rendering untrusted Textile' do
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<p><code>example</code></p>')
   end
 
+  it 'escapes an unmatched inline code opener when filtering HTML' do
+    expect(RedCloth.new('<code>', [:filter_html]).to_html).to eq('<p>&lt;code&gt;</p>')
+  end
+
+  it 'continues parsing Textile after an unmatched code opener in lite mode' do
+    input = '<code> @example@'
+    expect(RedCloth.new(input, [:filter_html, :lite_mode]).to_html).to eq('&lt;code&gt; <code>example</code>')
+  end
+
   it 'filters inline code attributes in lite mode' do
     input = %q{<code onfocus="alert(1)">example</code>}
     expect(RedCloth.new(input, [:filter_html, :lite_mode]).to_html).to eq('<code>example</code>')
@@ -25,6 +34,12 @@ describe 'rendering untrusted Textile' do
   it 'filters the optional raw code tag inside a pre block' do
     input = %q{<pre><code onfocus="alert(1)">example</code></pre>}
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<pre><code>example</code></pre>')
+  end
+
+  it 'escapes an unmatched code opener inside a raw pre block' do
+    input = "<pre><code>example</pre>\n\n<code>later</code>"
+    expected = "<pre>&lt;code&gt;example</pre>\n<p><code>later</code></p>"
+    expect(RedCloth.new(input, [:filter_html]).to_html).to eq(expected)
   end
 
   it 'preserves whitespace between filtered pre and code tags' do

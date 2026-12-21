@@ -21,6 +21,11 @@ VALUE SYM_escape_preformatted, SYM_escape_attributes;
   include redcloth_common "redcloth_common.c.rl";
 
   action extend { extend = rb_hash_aref(regs, ID2SYM(rb_intern("type"))); }
+  action allow_raw_code {
+    !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) ||
+      (redcloth_has_terminator(&code_end, p, "</code>") &&
+       (!redcloth_has_terminator(&pre_end, p, "</pre>") || code_end.match < pre_end.match))
+  }
 
   include redcloth_scan "redcloth_scan.rl";
 
@@ -33,6 +38,8 @@ redcloth_transform(VALUE self, char *p, char *pe, VALUE refs)
 {
   char *orig_p = p, *orig_pe = pe;
   struct redcloth_terminator notextile_end = { NULL, NULL };
+  struct redcloth_terminator code_end = { NULL, NULL };
+  struct redcloth_terminator pre_end = { NULL, NULL };
   int cs, act, nest = 0;
   char *svg_start = NULL;
   int svg_depth = 0, svg_standalone = 0;
