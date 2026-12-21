@@ -1,6 +1,7 @@
 == Unreleased
 
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
+* Keep text such as <tt>A..</tt> from being repeated in later paragraphs when it resembles an unrecognized extended block marker. [Phoenix Zhong]
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
