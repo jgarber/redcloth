@@ -2,7 +2,6 @@ name: Native C checks
 
 on:
   push:
-    branches: [master]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
