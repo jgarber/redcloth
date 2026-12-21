@@ -58,8 +58,7 @@ module RedCloth
 end
 
 begin
-  require 'erb'
-  require 'redcloth/erb_extension'
-  include ERB::Util
+  # Keep the explicit opt-in available even after the helpers load automatically.
+  require 'redcloth/erb/util'
 rescue LoadError
 end
