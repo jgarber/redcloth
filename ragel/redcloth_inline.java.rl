@@ -16,6 +16,7 @@ public class RedclothInline extends RedclothScanService.Base {
   alphtype char;
   getkey (data[p] & 0xff);
   include redcloth_common "redcloth_common.java.rl";
+  action has_ignore_end { hasIgnoreEnd(p) }
   action has_comment_end { commentEnd.hasMatch(data, p, pe) }
   action has_script_end { scriptEnd.hasMatch(data, p, pe) }
   action has_bracketed_code_end { bracketedCodeEnd.hasMatch(data, p, pe) }
@@ -31,11 +32,21 @@ public class RedclothInline extends RedclothScanService.Base {
 
 %% write data nofinal;
 
+  private final RedclothScanService.Terminator ignoreEnd = new RedclothScanService.Terminator("==");
   private final RedclothScanService.Terminator commentEnd = new RedclothScanService.Terminator("-->");
   private final RedclothScanService.Terminator scriptEnd = new RedclothScanService.Terminator("</script>");
   private final RedclothScanService.Terminator bracketedCodeEnd = new RedclothScanService.Terminator("@]");
   private final RedclothScanService.Terminator preEnd = new RedclothScanService.Terminator("</pre>");
   private final RedclothScanService.Terminator codeEnd = new RedclothScanService.Terminator("</code>");
+
+  private static boolean isSpace(byte value) {
+    return value == ' ' || (value >= 9 && value <= 13);
+  }
+
+  private boolean hasIgnoreEnd(int start) {
+    return start + 2 < pe && data[start + 1] != 0 && !isSpace(data[start + 1])
+      && ignoreEnd.hasMatch(data, start + 2, pe) && !isSpace(data[ignoreEnd.position() - 1]);
+  }
 
   private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs, boolean tableCell) {
     super(self, input.getUnsafeBytes(), input.begin(), input.realSize());

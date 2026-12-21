@@ -107,7 +107,8 @@
   code_tag_prefix = "<code" [^>]* ;
   code_tag_end = "</code>" ;
   
-  notextile = ("<notextile" (">" when has_notextile_end)) >X LF? default+ >A %T :>> "</notextile>";
+  notextile_start = "<notextile" (">" when has_notextile_end) ;
+  notextile = notextile_start >X LF? default+ >A %T :>> "</notextile>";
   
   # SVG bodies use their own scanner state to preserve markup and whitespace.
   svg_attributes = ((default - [<>"']) | '"' (default - [<"])* '"' | "'" (default - [<'])* "'")* ;

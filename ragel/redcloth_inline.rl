@@ -63,10 +63,17 @@
   emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
   em = "["? "_" >X emtext >A %T "_" "]"? ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
-  del = "[-" >X C ( mtext ) >A %T :>> "-]" ;
+  # A change marker can wrap a literal span, but cannot close inside it.
+  ignore_opener = "=" ("=" when has_ignore_end) ;
+  literal_opener = notextile_start | ignore_opener ;
+  literal_span = (notextile_start default* :>> "</notextile>") | (ignore_opener mtext :> "==") ;
+  change_word = chars -- literal_opener ;
+  change_chunk = change_word | (change_word? literal_span (change_word? literal_span)* change_word?) ;
+  change_text = change_chunk (mspace change_chunk)* ;
+  del = "[-" >X C change_text >A %T :>> "-]" ;
   emdash_parenthetical_phrase_with_spaces = " -- " mtext " -- " ;
-  del_phrase = (( " " >A %{ STORE("beginning_space"); } "-" | "-" when starts_line) >X C ( mtext ) >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
-  ins = "["? "+" >X mtext >A %T :> "+" "]"? ;
+  del_phrase = (( " " >A %{ STORE("beginning_space"); } "-" | "-" when starts_line) >X C change_text >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
+  ins = "["? "+" >X change_text >A %T :> "+" "]"? ;
   sup = "[^" >X mtext >A %T :> "^]" ;
   sup_phrase = ( "^" when starts_phrase) >X ( mtext ) >A %T :>> ( "^" end_markup_phrase ) ;
   sub = "[~" >X mtext >A %T :> "~]" ;
