@@ -2,7 +2,6 @@ name: Gem package
 
 on:
   push:
-    branches: ['**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -10,8 +9,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: package-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   build:
+    needs: changes
+    if: needs.changes.outputs.package == 'true'
     name: Build gem
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -451,32 +459,40 @@ jobs:
   required:
     name: Package installs passed
     if: ${{ always() }}
-    needs: [install, install-native, install-java]
+    needs: [changes, install, install-native, install-java]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every package install job to pass
         env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          PACKAGE_NEEDED: ${{ needs.changes.outputs.package }}
           SOURCE_INSTALL_RESULT: ${{ needs.install.result }}
           NATIVE_INSTALL_RESULT: ${{ needs.install-native.result }}
           JAVA_INSTALL_RESULT: ${{ needs.install-java.result }}
         run: |
+          test "$CHANGES_RESULT" = success
+          if [ "$PACKAGE_NEEDED" = false ]; then exit 0; fi
           test "$SOURCE_INSTALL_RESULT" = success
           test "$NATIVE_INSTALL_RESULT" = success
           test "$JAVA_INSTALL_RESULT" = success
 
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.package == 'true'
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
+        if: needs.changes.outputs.package == 'true'
         with:
           ruby-version: '3.4'
       - uses: actions/download-artifact@v8
+        if: needs.changes.outputs.package == 'true'
         with:
           pattern: RedCloth-*-gem
           path: ${{ runner.temp }}/redcloth-release
           merge-multiple: true
       - name: Verify the complete release set
+        if: needs.changes.outputs.package == 'true'
         run: ruby .github/scripts/release_gems.rb check "$RUNNER_TEMP/redcloth-release"
 
   publish:
