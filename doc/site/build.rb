@@ -82,7 +82,11 @@ class Manual
     end
 
     try_redcloth = -> do
-      input = "h2. Hello\n\nThis is *Textile*."
+      input = <<~TEXTILE.chomp
+        h2. Hello, world!
+
+        This is *Textile* rendered by "RedCloth":https://github.com/jgarber/redcloth
+      TEXTILE
       site_root = Pathname.new('.').relative_path_from(chapter.route)
       passthrough(render('try-redcloth.html.erb', textile: input, html: RedCloth.new(input).to_html, site_root: site_root))
     end

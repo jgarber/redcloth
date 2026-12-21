@@ -1,9 +1,11 @@
 const editor = document.querySelector("#try-redcloth-editor");
 const input = editor.querySelector("#try-redcloth-input");
 const preview = editor.querySelector("#try-redcloth-preview");
+const output = editor.querySelector("#try-redcloth-html");
 const error = editor.querySelector("#try-redcloth-error");
 
 function showPreview(html) {
+  output.textContent = html;
   preview.srcdoc = `<!doctype html>
     <html lang="en"><head><meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:">
@@ -21,7 +23,7 @@ function showError(message) {
   error.hidden = false;
 }
 
-showPreview(editor.dataset.initialHtml);
+showPreview(output.textContent);
 
 let worker;
 let timer;
