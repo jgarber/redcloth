@@ -1,0 +1,19 @@
+<div class="example" data-render-options="<%= CGI.escapeHTML(options.join(',')) %>">
+  <div class="example-source">
+    <div class="example-source-header">
+      <label class="example-label" for="example-input-<%= name %>">Textile</label>
+      <button class="example-reset" type="button" hidden>Reset</button>
+    </div>
+    <textarea id="example-input-<%= name %>" class="example-input" rows="<%= [textile.lines.size, 3].max %>" spellcheck="false">
+<%= CGI.escapeHTML(textile) %></textarea>
+  </div>
+  <div class="example-result">
+    <p class="example-label">Rendered HTML</p>
+    <div class="example-preview"><%= html %></div>
+    <p class="example-error" role="alert" hidden></p>
+  </div>
+  <details class="example-html">
+    <summary>Show HTML</summary>
+    <pre><code><%= CGI.escapeHTML(html) %></code></pre>
+  </details>
+</div>

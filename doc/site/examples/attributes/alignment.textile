@@ -1,0 +1,7 @@
+p<. align left
+
+p>. align right
+
+p=. centered
+
+p<>. justified justified justified justified justified justified justified justified justified

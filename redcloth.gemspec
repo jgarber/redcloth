@@ -32,6 +32,7 @@ Gem::Specification.new do |s|
   s.rdoc_options     = ["--charset=UTF-8", "--line-numbers", "--inline-source", "--title", "RedCloth"]
   s.require_paths   += ["lib/case_sensitive_require", "ext"]
 
+  s.files -= Dir['doc/site/**/*']
   s.files -= Dir['lib/**/*.bundle']
   s.files -= Dir['lib/**/*.so']
   s.files -= Dir['lib/**/*.jar']

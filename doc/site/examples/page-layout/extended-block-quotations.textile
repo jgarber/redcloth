@@ -1,0 +1,5 @@
+bq.. This is one paragraph.
+
+Another paragraph, also part of the quote.
+
+p. A normal paragraph ends the quote.

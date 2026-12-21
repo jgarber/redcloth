@@ -1,0 +1,3 @@
+table(#prices).
+|Adults|$5|
+|Children|$2|

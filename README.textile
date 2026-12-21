@@ -2,6 +2,7 @@ h1. RedCloth - Textile parser for Ruby
 
 * "GitHub repository":https://github.com/jgarber/redcloth
 * "API reference":https://gemdocs.org/gems/RedCloth/latest/
+* "Textile formatting reference":https://jgarber.github.io/redcloth/textile/
 * Maintainer: "Helio Cola":https://github.com/heliocola
 * License: MIT
 
@@ -84,6 +85,8 @@ This also loads RedCloth itself. RedCloth will stop loading the ERB helpers by d
 h2. What is Textile?
 
 Textile is a simple formatting style for text documents, loosely based on some HTML conventions.
+
+See the "Textile Reference Manual for RedCloth":https://jgarber.github.io/redcloth/textile/ for syntax and rendered examples.
 
 h2. Sample Textile Text
 

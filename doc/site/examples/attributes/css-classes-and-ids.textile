@@ -1,0 +1,1 @@
+p(my-class). This is a paragraph that has a class and this *(#special-phrase)emphasized phrase* has an id.
