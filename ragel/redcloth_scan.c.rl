@@ -24,6 +24,12 @@ VALUE SYM_escape_preformatted, SYM_escape_attributes;
   action has_pre_end { redcloth_has_terminator(&pre_end, p, "</pre>") }
   action skip_pre_body { fexec((char *)pre_end.match + sizeof("</pre>") - 1); }
   action embedded_div_enabled { RTEST(rb_funcall(self, rb_intern("embedded_div_enabled?"), 0)) }
+  action check_block_extension {
+    if (!NIL_P(extend) &&
+        !rb_ary_includes(rb_funcall(self, rb_intern("formatter_methods"), 0), rb_str_intern(extend))) {
+      extend = Qnil;
+    }
+  }
   action allow_raw_code {
     !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) ||
       (redcloth_has_terminator(&code_end, p, "</code>") &&

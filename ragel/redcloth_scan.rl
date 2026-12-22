@@ -238,7 +238,7 @@
     html_start      { ASET("type", "html_block"); fgoto html; };
     bc_start        { INLINE(html, "bc_open"); ASET("type", "code"); SET_PLAIN_BLOCK("code"); fgoto bc; };
     bq_start        { INLINE(html, "bq_open"); ASET("type", "p"); fgoto bq; };
-    block_start     { fgoto block; };
+    block_start %check_block_extension { fgoto block; };
     footnote_start  { fgoto footnote; };
     endnote_start   { ASET("type", "endnote_definition"); fgoto endnote; };
     notelist        @{ INLINE(html, "endnote_list"); CLEAR_REGS(); fgoto main; };

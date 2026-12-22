@@ -1058,3 +1058,8 @@ html: <p><strong>- I would expect it to be a bolded paragraph.</strong></p>
 name: preserves non-ASCII text and the bytes that follow it
 in: "Müller 😀 *lives* in 東京"
 html: "<p>Müller 😀 <strong>lives</strong> in 東京</p>"
+
+---
+name: unrecognized extended block marker
+in: "A.. \n\nB\n\nC"
+html: "<p>A.. </p>\n<p>B</p>\n<p>C</p>"
