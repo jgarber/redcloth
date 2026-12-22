@@ -2,7 +2,7 @@
 
 ## Fixing bugs
 
-Reproduce the report and trace it to the rule or code path responsible. Before calling the fix complete, exercise nearby cases that use the same path. For an inline parsing bug, check other delimiters, adjacent punctuation, bracketed forms, and neighboring markup where relevant. Fix confirmed cases that share the cause and add regression tests for them.
+Reproduce the report and trace the cause. Before calling the fix complete, look for the same failure in related syntax and inputs, including forms handled by separate rules. For example, if an apostrophe breaks emphasis, try it after italics, bold, strong, and other inline markup. Check punctuation, bracketed forms, and neighboring markup where relevant. Fix confirmed instances of the same bug and add regression tests for them.
 
 Use RedCloth's documentation, specs, and existing behavior to determine the expected result. When the expected Textile behavior is unclear, run the same input through other Textile implementations and use their output as evidence. A difference between implementations alone is insufficient grounds for a change.
 
