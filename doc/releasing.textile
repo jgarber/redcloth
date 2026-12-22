@@ -1,7 +1,7 @@
 h1. Releasing RedCloth
 
 # Open a release PR that updates @lib/redcloth/version.rb@. Use an exact version such as @4.4.0.pre.1@ for a prerelease or @4.4.0@ for the stable release.
-# Move the included @Unreleased@ entries to a dated RDoc version heading in @CHANGELOG@, such as @== 4.4.0.pre.1 / Dec 22nd, 2026@. Group the bullets under @=== Added@, @=== Fixed@, and @=== Security@ as applicable. Merge the release PR after the source tests and package-install checks pass.
+# Move the included @Unreleased@ entries to a dated RDoc version heading in @CHANGELOG.rdoc@, such as @== 4.4.0.pre.1 / Dec 22nd, 2026@. Keep the category groups from @Unreleased@, such as @=== Added@ or @=== Deprecated@. Merge the release PR after the source tests and package-install checks pass.
 # Tag the merged release commit on @master@ with @v@ followed by the exact gem version, such as @v4.4.0.pre.1@. A maintainer authorized to create release tags pushes the tag to @origin@.
 # Follow the "Gem package workflow":https://github.com/jgarber/redcloth/actions/workflows/package.yml for the tag. It tests installation of the source gem and the precompiled gems for macOS, Linux, Windows, and JRuby, then publishes the tested gems with Sigstore attestations through RubyGems Trusted Publishing.
 # After publishing the gems, the workflow creates a GitHub Release with the changelog bullets and a link to that version on RubyGems.org. Add any maintainer prose to the GitHub Release after it appears.

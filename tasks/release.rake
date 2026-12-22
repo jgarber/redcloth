@@ -1,7 +1,7 @@
 namespace :release do
   desc 'Push all gems to rubygems.org'
   # 1. run rake test
-  # 2. update changelog
+  # 2. update CHANGELOG.rdoc
   # 3. change version in version.rb
   # 4. branch into stable vx.x branch
   # 5. git tag and push tag

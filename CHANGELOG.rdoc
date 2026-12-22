@@ -5,7 +5,6 @@
 === Added
 
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
-* Warn once per process when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb_extension'</tt> before using them to keep them available in the next release. [Jason Garber]
 * Add <tt>to_html(:html5)</tt> to render Textile acronyms as <tt>abbr</tt> elements. [Jason Garber]
 * Publish Sigstore attestations for the source gem and all precompiled gems on RubyGems.org. [Jason Garber]
 * Add the opt-in <tt>:auto_heading_ids</tt> option for unique GitHub-style HTML heading IDs while preserving explicit IDs. [mohits]
@@ -13,6 +12,10 @@
 * Restore JRuby support with a precompiled Java gem for JRuby 10.1. [Mohit Sindhwani]
 * Add GitHub Actions - Ubuntu, macOS, & Windows, Ruby 2.4 thru head, misc updates [MSP-Greg]
 * Add <tt>:no_smart_quotes</tt> to preserve straight quotes and apostrophes in HTML output. [Andrew Nimmo]
+
+=== Deprecated
+
+* Deprecate automatic loading of the ERB helpers <tt>textilize</tt> and <tt>t</tt>. Using them without an explicit require warns once per process. Add <tt>require 'redcloth/erb_extension'</tt> before using either helper to keep it available after 4.4.0. [Jason Garber]
 
 === Fixed
 

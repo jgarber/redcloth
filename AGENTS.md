@@ -10,9 +10,18 @@ RedCloth’s primary job is to keep legacy Textile content working in existing a
 
 ## Changelog
 
-Every pull request that changes behavior users can observe must include an entry in the `== Unreleased` section of `CHANGELOG`. This includes bug fixes, performance and security fixes, changes to rendering or public APIs, and changes to installation or supported platforms.
+The [changelog](CHANGELOG.rdoc) uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) categories in RDoc markup, with RedCloth's existing slash-dated release headings. Use an RDoc subheading such as `=== Added` and omit empty categories.
 
-Describe what changes for users in one bullet and credit the reporter or PR author in square brackets. Use their public name when available and their GitHub handle otherwise. Pure refactors, test-only changes, and CI maintenance can skip the entry when they leave user-facing behavior unchanged. Check this before opening or updating a pull request.
+- `Added` for new features.
+- `Changed` for changes to existing functionality.
+- `Deprecated` for features scheduled for removal.
+- `Removed` for features that have been removed.
+- `Fixed` for bug fixes.
+- `Security` for vulnerabilities and their fixes.
+
+Every pull request that changes behavior users can observe must include an entry in the `== Unreleased` section of `CHANGELOG.rdoc`. This includes bug fixes, performance and security fixes, changes to rendering or public APIs, and changes to installation or supported platforms.
+
+Add one bullet under the appropriate category and credit the reporter or PR author in square brackets. Use their public name when available and their GitHub handle otherwise. Pure refactors, test-only changes, and CI maintenance can skip the entry when they leave user-facing behavior unchanged. Check this before opening or updating a pull request.
 
 ## Releasing
 
