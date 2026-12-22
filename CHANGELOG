@@ -5,6 +5,7 @@
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
 * Keep deletion and insertion markers inside inline notextile spans literal. [Nicholas Rutherford]
 * Preserve emphasis, bold, inline code, and inserted text followed by an apostrophe. [Jack O'Connor]
+* Keep separate emphasis spans from merging across parentheses, brackets, and sentence punctuation. [Robert Kolanko]
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
 * Warn once per process when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb_extension'</tt> before using them to keep them available in the next release. [Jason Garber]
