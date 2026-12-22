@@ -48,6 +48,9 @@
     ("!" %{ ASET("no_link", "true"); })? ("]" when endnotes_enabled)) %SET_ATTR ;
 
   # markup
+  cell_pre_code_prefix = "<code" ((space - LF) (default - [<>])*)? ;
+  pre_tag_start = pre_tag_prefix (">" when has_cell_pre_end)
+    (space* cell_pre_code_prefix (">" when allow_raw_code_in_pre))? ;
   code_tag_start = code_tag_prefix (">" when allow_raw_code) ;
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
   code = ("@" >X mtext >A %T :> "@") | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
@@ -121,6 +124,11 @@
 
   other_phrase = phrase -- dim_noactions;
 
+  pre_tag := |*
+    (code_tag_end space*)? pre_tag_close { CAT(block); fgoto main; };
+    (utf8_character | default) => esc_pre;
+  *|;
+
   code_tag := |*
     code_tag_end { CAT(block); fgoto main; };
     default => esc_pre;
@@ -145,6 +153,7 @@
     bracketed_link { PARSE_LINK_ATTR("name"); PASS(block, "name", "link"); };
     
     code { PASS_CODE(block, "text", "code"); };
+    pre_tag_start { RAW_PREFORMATTED(block); fgoto pre_tag; };
     code_tag_start { RAW_PREFORMATTED(block); fgoto code_tag; };
     # Consume the same opener when there is no closer to avoid retrying its suffix.
     code_tag_prefix ">" => esc_pre;

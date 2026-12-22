@@ -11,14 +11,16 @@
   action has_comment_end { has_terminator?("-->") }
   action has_script_end { has_terminator?("</script>") }
   action has_bracketed_code_end { has_terminator?("@]") }
+  action has_cell_pre_end { @table_cell && has_terminator?("</pre>") }
   action allow_raw_code { !@textile_doc.filter_html || has_terminator?("</code>") }
+  action allow_raw_code_in_pre { !@textile_doc.filter_html || code_end_in_pre? }
   include redcloth_inline "redcloth_inline.rl";
 
 }%%
 module RedCloth
   class RedclothInline < BaseScanner
-    def self.redcloth_inline2(textile_doc, data, refs)
-      self.new.redcloth_inline(textile_doc, data, refs)
+    def self.redcloth_inline2(textile_doc, data, refs, table_cell = false)
+      self.new.redcloth_inline(textile_doc, data, refs, table_cell)
     end
     
     def red_parse_attr(regs, ref)
@@ -74,7 +76,8 @@ module RedCloth
       return @textile_doc.send(meth, regs)
     end
 
-    def redcloth_inline(textile_doc, data, refs)
+    def redcloth_inline(textile_doc, data, refs, table_cell = false)
+      @table_cell = table_cell
       @textile_doc = textile_doc
       @data = data + "\0"
       @refs = refs

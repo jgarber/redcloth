@@ -69,10 +69,12 @@
   html_end_terminating_block = ( LF indent block_end_tag ) >A @{ fexec(reg); } ;
 
   # tables
-  td_text = (default - LF)+ ;
+  # Once a paired <pre> opens, its pipes and line breaks belong to the cell.
+  td_pre = (pre_tag_prefix (">" when has_pre_end)) @(cell_pre, 1) @skip_pre_body ;
+  td_text = ((default - LF) $(cell_pre, 0) | td_pre)+ ;
   btext = (td_text (LF td_text)* ( LF{2} )?) | [\t ]* ;
   tddef = ( D? S A C :> dotspace ) %SET_ATTR ;
-  td = ( tddef? btext >A %T :> "|" >{PASS(table, "text", "td");} ) >X ;
+  td = ( tddef? btext >A %T :> "|" >{PASS_CELL(table);} ) >X ;
   trdef = ( A C :> dotspace ) %SET_ATTR ;
   tr = ( trdef? "|" %{INLINE(table, "tr_open");} td+ ) >X %{INLINE(table, "tr_close");} ;
   trows = ( tr (LF >X tr)* ) ;

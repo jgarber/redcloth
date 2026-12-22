@@ -14,6 +14,14 @@
   LF = ( '\n' ) ;
   default = ^0 ;
   EOF = 0 ;
+  # Preformatted scanners escape one character at a time.
+  utf8_character = (0xc2..0xdf 0x80..0xbf)
+    | (0xe0 0xa0..0xbf 0x80..0xbf)
+    | ((0xe1..0xec | 0xee..0xef) 0x80..0xbf{2})
+    | (0xed 0x80..0x9f 0x80..0xbf)
+    | (0xf0 0x90..0xbf 0x80..0xbf{2})
+    | (0xf1..0xf3 0x80..0xbf{3})
+    | (0xf4 0x80..0x8f 0x80..0xbf{2}) ;
   endnote_label = [A-Za-z0-9_:\-]+ ;
 
   # textile element attributes
@@ -94,6 +102,8 @@
   script_tag_start = ( "<script" [^>]* ">" ) >X >A %T ;
   script_tag_end = ( "</script>" >A %T LF? ) >X ;
   
+  pre_tag_prefix = "<pre" ((space - LF) (default - [<>|\n])*)? ;
+  pre_tag_close = "</pre>" ;
   code_tag_prefix = "<code" [^>]* ;
   code_tag_end = "</code>" ;
   

@@ -11,6 +11,8 @@
   include redcloth_common "redcloth_common.rb.rl";
 
   action extend { @extend = @regs[:type] }
+  action has_pre_end { has_terminator?("</pre>") }
+  action skip_pre_body { fexec(next_terminator("</pre>") + "</pre>".length); }
   action allow_raw_code { !@textile_doc.filter_html || code_end_in_pre? }
 
   include redcloth_scan "redcloth_scan.rl";
@@ -96,20 +98,20 @@ module RedCloth
       pre_end.nil? || code_end < pre_end
     end
 
-    def next_terminator(delimiter)
-      if @segment_end.nil? || @p > @segment_end
+    def next_terminator(delimiter, position = @p)
+      if @segment_end.nil? || position > @segment_end
         @segment_start = @p
         @segment_end = @data.index("\0", @p) || @data.length
         @segment = @data[@segment_start...@segment_end]
         @terminators = {}
       end
-      offset = @p - @segment_start
+      offset = position - @segment_start
       match, next_search = @terminators[delimiter]
       if next_search.nil? || offset >= next_search
         match = @segment.index(delimiter, offset)
         @terminators[delimiter] = [match, (match || @segment.length) + 1]
       end
-      match if match && offset <= match
+      @segment_start + match if match && offset <= match
     end
 
     def SVG_BEGIN()
@@ -189,6 +191,9 @@ module RedCloth
     end
     def PASS(h, a, t)
       h << red_pass(@regs, a.to_sym, t, @refs)
+    end
+    def PASS_CELL(output)
+      output << red_pass(@regs, :text, "td", @refs, true)
     end
     def PARSE_ATTR(a)
       red_parse_attr(@regs, a)
@@ -387,9 +392,9 @@ module RedCloth
       end
     end
 
-    def red_pass(regs, ref, meth, refs)
+    def red_pass(regs, ref, meth, refs, table_cell = @table_cell)
       txt = regs[ref]
-      regs[ref] = RedCloth::RedclothInline.redcloth_inline2(@textile_doc, txt, refs) if (!txt.nil?)
+      regs[ref] = RedCloth::RedclothInline.redcloth_inline2(@textile_doc, txt, refs, table_cell) if (!txt.nil?)
       return @textile_doc.send(meth, regs)
     end
 

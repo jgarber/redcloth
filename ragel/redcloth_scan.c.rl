@@ -21,6 +21,8 @@ VALUE SYM_escape_preformatted, SYM_escape_attributes;
   include redcloth_common "redcloth_common.c.rl";
 
   action extend { extend = rb_hash_aref(regs, ID2SYM(rb_intern("type"))); }
+  action has_pre_end { redcloth_has_terminator(&pre_end, p, "</pre>") }
+  action skip_pre_body { fexec((char *)pre_end.match + sizeof("</pre>") - 1); }
   action allow_raw_code {
     !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) ||
       (redcloth_has_terminator(&code_end, p, "</code>") &&
