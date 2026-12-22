@@ -5,7 +5,6 @@
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
 * Close the paragraph before a multiline HTML <tt>\<div></tt> that starts after prose and keep its indented lines free of inserted line breaks. [Joost Harts]
 * Keep text such as <tt>A..</tt> from being repeated in later paragraphs when it resembles an unrecognized extended block marker. [Phoenix Zhong]
-* Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
 * Keep deletion and insertion markers inside inline notextile spans literal. [Nicholas Rutherford]
 * Preserve emphasis, bold, inline code, and inserted text followed by an apostrophe. [Jack O'Connor]
 * Keep separate emphasis spans from merging across parentheses, brackets, and sentence punctuation. [Robert Kolanko]
