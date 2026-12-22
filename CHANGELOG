@@ -1,5 +1,6 @@
 == Unreleased
 
+* Pass complete UTF-8 characters to custom formatters when escaping preformatted text. [Daniel Martin]
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
 * Close the paragraph before a multiline HTML <tt>\<div></tt> that starts after prose and keep its indented lines free of inserted line breaks. [Joost Harts]
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
