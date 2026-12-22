@@ -29,28 +29,47 @@ describe "ERB helper" do
       "<p><strong>bold</strong></p>\n<p><em>emphasis</em></p>\n"
   end
 
-  it "does not warn when RedCloth is loaded without using the helpers" do
-    output, warnings, status = run_ruby("require 'redcloth'; puts RedCloth.new('*bold*').to_html")
+  it "renders Textile without loading the ERB extension" do
+    output, warnings, status = run_ruby(<<~'RUBY_SOURCE')
+      require 'redcloth'
+      abort 'RedCloth loaded ERB' if defined?(ERB)
+      puts RedCloth.new('*bold*').to_html
+    RUBY_SOURCE
 
     expect(status.success?).to eq(true), warnings
     expect(output).to eq("<p><strong>bold</strong></p>\n")
     expect(warnings).to be_empty
   end
 
-  it "warns once across repeated calls to both automatically loaded helpers" do
-    output, warnings, status = run_ruby("require 'redcloth'\n" + render_helpers)
+  it "does not install the helpers when ERB is already loaded" do
+    output, warnings, status = run_ruby(<<~'RUBY_SOURCE')
+      require 'erb'
+      require 'redcloth'
+      [:textilize, :t].each do |helper|
+        abort "RedCloth installed #{helper}" if ERB::Util.respond_to?(helper) || respond_to?(helper, true)
+      end
+    RUBY_SOURCE
 
     expect(status.success?).to eq(true), warnings
-    expect(output).to eq(rendered_html)
-    expect(warnings.lines).to eq([
-      "RedCloth will stop loading the ERB extension by default in the next release. " \
-        "Add require \"redcloth/erb_extension\" before using textilize or t.\n"
-    ])
+    expect(output).to be_empty
+    expect(warnings).to be_empty
   end
 
-  ["require 'redcloth/erb_extension'\n",
-   "require 'redcloth'\nrequire 'redcloth/erb_extension'\n",
-   "require 'erb'\nrequire 'redcloth/erb_extension'\n"].each do |requires|
+  it "loads textilize without the alias through the ERB extension" do
+    output, warnings, status = run_ruby(<<~'RUBY_SOURCE')
+      require 'redcloth/erb_extension'
+      abort 'RedCloth installed the t alias' if ERB::Util.respond_to?(:t) || respond_to?(:t, true)
+      puts ERB.new('<%= textilize("*bold*") %>').result
+    RUBY_SOURCE
+
+    expect(status.success?).to eq(true), warnings
+    expect(output).to eq("<p><strong>bold</strong></p>\n")
+    expect(warnings).to be_empty
+  end
+
+  ["require 'redcloth/erb_alias_extension'\n",
+   "require 'redcloth'\nrequire 'redcloth/erb_alias_extension'\n",
+   "require 'erb'\nrequire 'redcloth/erb_alias_extension'\n"].each do |requires|
     it "renders without warnings after #{requires.lines.map(&:strip).join(' then ')}" do
       output, warnings, status = run_ruby(requires + render_helpers)
 
