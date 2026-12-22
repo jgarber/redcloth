@@ -1,6 +1,6 @@
 h1. RedCloth - Textile parser for Ruby
 
-bq. :warning: *ERB deprecation notice.* Automatic loading of @textilize@ and its @t@ alias is deprecated. If your ERB templates use either helper, add @require 'redcloth/erb_extension'@ before rendering them. See the "ERB helpers":#erb-helpers section.
+bq. :warning: *ERB deprecation notice.* Automatic loading of @textilize@ and its @t@ alias has been removed. If your ERB templates use either helper, add @require 'redcloth/erb_extension'@ before rendering them. See the "ERB helpers":#erb-helpers section.
 
 * "GitHub repository":https://github.com/jgarber/redcloth
 * "API reference":https://gemdocs.org/gems/RedCloth/latest/
@@ -74,7 +74,7 @@ If you use @textilize@ or its @t@ alias in ERB templates, add this require befor
 
 bc. require 'redcloth/erb_extension'
 
-This also loads RedCloth itself. RedCloth will stop loading the ERB helpers by default in the next release.
+This also loads RedCloth itself.
 
 h2. What is Textile?
 
