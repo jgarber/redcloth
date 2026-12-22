@@ -3,15 +3,16 @@
 ## Add or edit a chapter
 
 Add a file such as `chapters/60-textile-links.textile.erb`. The numeric prefix sets
-its order, and the rest of the filename becomes its URL under `textile/`. Begin
-with a plain-text `h2. Chapter title`. Use `h3(#section-id). Section title` for a
+its order, and the rest of the filename becomes its URL under the project site
+root. Begin with a plain-text `h2. Chapter title`. Use `h3(#section-id). Section title` for a
 section heading in the generated table of contents. Keep existing filenames
 apart from their order prefixes, and keep existing IDs so bookmarks keep working.
 The introduction uses the reserved filename suffix `-index.textile.erb`.
 
 Write the chapter in Textile. Link to a sibling chapter with a relative URL such
-as `"Page Layout":../page-layout/#headings`. Use plain anchored headings for new
-sections.
+as `"Page Layout":../page-layout/#headings`. From the introduction at the site
+root, use `"Page Layout":page-layout/#headings`. Use plain anchored headings for
+new sections.
 
 The builder evaluates ERB before rendering the chapter prose with RedCloth.
 The example and anchor helpers protect their generated HTML during that pass.
@@ -51,11 +52,13 @@ from the repository root.
 ruby -run -e httpd -- --bind-address=127.0.0.1 --port=8765 tmp/textile-site
 ```
 
-Open [the local manual](http://127.0.0.1:8765/textile/).
+Open [the local manual](http://127.0.0.1:8765/).
 
 ## Publish
 
 Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 The **Textile manual** workflow builds pull requests and publishes builds from
 `master`. It uploads only the generated static files. The project site serves
-the manual at `/redcloth/textile/` on the default GitHub Pages host.
+the manual at `/redcloth/` on the default GitHub Pages host. Existing
+`/redcloth/textile/` URLs redirect to the corresponding pages, including section
+fragments.

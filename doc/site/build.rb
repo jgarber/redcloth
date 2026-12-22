@@ -13,7 +13,7 @@ class Manual
 
   Chapter = Struct.new(:slug, :title, :textile, :file, keyword_init: true) do
     def route
-      Pathname.new(slug == 'index' ? 'textile' : "textile/#{slug}")
+      Pathname.new(slug == 'index' ? '.' : slug)
     end
 
     def sections
@@ -50,9 +50,12 @@ class Manual
         project_links: project_links,
         site_root: Pathname.new('.').relative_path_from(chapter.route)
       ))
-    end
 
-    write('index.html', render('index.html.erb', project_links: project_links))
+      legacy_route = Pathname.new('textile') / chapter.route
+      write(legacy_route / 'index.html', render(
+        'redirect.html.erb', destination: "#{chapter.route.relative_path_from(legacy_route)}/"
+      ))
+    end
     FileUtils.cp_r(SOURCE_DIR / 'assets', @output)
     wasm_assets = SOURCE_DIR / '../../tmp/textile-wasm/assets'
     abort 'Run sh doc/site/wasm/build.sh to build the Try RedCloth assets' unless
