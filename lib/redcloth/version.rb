@@ -3,7 +3,7 @@ module RedCloth
     MAJOR = 4
     MINOR = 4
     TINY  = 0
-    PRERELEASE = 'pre.1'
+    PRERELEASE = 'pre.2'
 
     STRING = [MAJOR, MINOR, TINY, PRERELEASE].compact.join('.')
     TAG = "REL_#{STRING}".upcase.gsub(/\.|-/, '_')

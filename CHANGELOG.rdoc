@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. The format 
 
 == Unreleased
 
-== 4.4.0.pre.1 / Dec 22nd, 2026
+== 4.4.0.pre.2 / Dec 22nd, 2026
 
 === Added
 
