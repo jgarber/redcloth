@@ -462,9 +462,20 @@ html: |-
   </ol>
 ---
 name: resume a nested ordered list after a code block
-in: "# One\n# Two\n## One\n## Two\n\n\
-  bc. # Output \"Block of code\"\nsay = \"Block of code\"\nputs say\n\n\
-  #2 \n##_ Three\n# Three"
+# Keep the space after #2 so Textile recognizes the empty parent item.
+in: |-
+  # One
+  # Two
+  ## One
+  ## Two
+
+  bc. # Output "Block of code"
+  say = "Block of code"
+  puts say
+
+  #2 
+  ##_ Three
+  # Three
 html: |-
   <ol>
   	<li>One</li>
