@@ -399,6 +399,14 @@ public class RedclothScanService implements BasicLibraryService {
       END_EXTENDED();
     }
 
+    void ADD_LIST_ITEM() {
+      IRubyObject start = get(attr_regs, "start");
+      IRubyObject continuation = get(attr_regs, "list_continue");
+      ADD_BLOCK();
+      if (!start.isNil()) put(attr_regs, "start", start);
+      if (!continuation.isNil()) put(attr_regs, "list_continue", continuation);
+    }
+
     void ADD_EXTENDED_BLOCK() {
       html.append(formatBlock());
       block = emptyString();
