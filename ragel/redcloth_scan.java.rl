@@ -463,7 +463,11 @@ public class RedclothScanService implements BasicLibraryService {
   action cat_text { CAT(block); }
   action extend { extend = get(regs, "type"); }
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
-  action skip_pre_body { fexec(preEnd.afterMatch()); }
+  action skip_pre_body {
+    // Ragel 7's Java backend requires the fexec target as a local value.
+    int afterPre = preEnd.afterMatch();
+    fexec afterPre;
+  }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";
