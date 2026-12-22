@@ -107,7 +107,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-26, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
         ruby: ['3.4']
         include:
           - os: ubuntu-24.04
@@ -177,7 +177,6 @@ jobs:
         ruby: &native-rubies ['3.3', '3.4', '4.0']
         target: &native-targets
           - { runner: windows-latest, platform: x64-mingw-ucrt, extension: so }
-          - { runner: macos-15, platform: arm64-darwin, extension: bundle }
           - { runner: ubuntu-22.04, platform: x86_64-linux-gnu, extension: so }
 
     steps:
@@ -196,8 +195,7 @@ jobs:
           RUBY_SERIES: ${{ matrix.ruby }}
           NATIVE_PLATFORM: ${{ matrix.target.platform }}
           NATIVE_EXTENSION: ${{ matrix.target.extension }}
-          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.target.platform == 'arm64-darwin' && '15.0' || '' }}
-        run: |
+        run: &compile-extension |
           require 'fileutils'
           require 'rbconfig'
           require 'tmpdir'
@@ -209,7 +207,8 @@ jobs:
           temp = ENV.fetch('RUNNER_TEMP')
           package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
           filename = "redcloth_scan.#{ENV.fetch('NATIVE_EXTENSION')}"
-          output = File.join(temp, 'redcloth-extension', filename)
+          platform = ENV.fetch('NATIVE_PLATFORM')
+          output = File.join(temp, 'redcloth-extensions', "redcloth-extension-#{platform}-#{series}", filename)
           FileUtils.mkdir_p(File.dirname(output))
           Dir.mktmpdir('redcloth-build', temp) do |directory|
             gem_home = File.join(directory, 'gems')
@@ -227,7 +226,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: redcloth-extension-${{ matrix.target.platform }}-${{ matrix.ruby }}
-          path: ${{ runner.temp }}/redcloth-extension/redcloth_scan.${{ matrix.target.extension }}
+          path: ${{ runner.temp }}/redcloth-extensions/redcloth-extension-${{ matrix.target.platform }}-${{ matrix.ruby }}/redcloth_scan.${{ matrix.target.extension }}
           if-no-files-found: error
 
   build-native:
@@ -260,7 +259,7 @@ jobs:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
           NATIVE_PLATFORM: ${{ matrix.target.platform }}
           NATIVE_EXTENSION: ${{ matrix.target.extension }}
-        run: |
+        run: &package-extensions |
           require 'fileutils'
           require 'rubygems/package'
           require 'tmpdir'
@@ -326,9 +325,13 @@ jobs:
         env:
           NATIVE_PLATFORM: ${{ matrix.target.platform }}
           GEM_VERSION: ${{ needs.build.outputs.version }}
-        run: |
+          RUBY_SERIES: ${{ matrix.ruby }}
+        run: &install-extension |
           require 'rbconfig'
           require 'tmpdir'
+
+          series = RbConfig::CONFIG.values_at('MAJOR', 'MINOR').join('.')
+          abort "Unexpected Ruby series: #{series}" unless series == ENV.fetch('RUBY_SERIES')
 
           ruby = RbConfig.ruby
           temp = ENV.fetch('RUNNER_TEMP')
@@ -358,6 +361,88 @@ jobs:
               abort 'Unexpected Textile output' unless RedCloth.new('*hello*').to_html.strip == '<p><strong>hello</strong></p>'
             RUBY
           end
+
+  package-macos:
+    name: Build and verify arm64-darwin gem (Ruby 3.3, 3.4, 4.0)
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      GEM_FILENAME: ${{ needs.build.outputs.filename }}
+      GEM_VERSION: ${{ needs.build.outputs.version }}
+      NATIVE_PLATFORM: arm64-darwin
+      NATIVE_EXTENSION: bundle
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: RedCloth-source-gem
+          path: ${{ runner.temp }}/redcloth-package
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Compile extension from the source gem (Ruby 3.3)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '3.3'
+          MACOSX_DEPLOYMENT_TARGET: '15.0'
+        run: *compile-extension
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - name: Compile extension from the source gem (Ruby 4.0)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '4.0'
+          MACOSX_DEPLOYMENT_TARGET: '15.0'
+        run: *compile-extension
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - name: Compile extension from the source gem (Ruby 3.4)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '3.4'
+          MACOSX_DEPLOYMENT_TARGET: '15.0'
+        run: *compile-extension
+
+      - name: Package the precompiled extensions
+        id: package
+        shell: ruby {0}
+        run: *package-extensions
+
+      - name: Install by gem name with compiler tools off PATH (Ruby 3.4)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '3.4'
+        run: *install-extension
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install by gem name with compiler tools off PATH (Ruby 3.3)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '3.3'
+        run: *install-extension
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+      - name: Install by gem name with compiler tools off PATH (Ruby 4.0)
+        shell: ruby {0}
+        env:
+          RUBY_SERIES: '4.0'
+        run: *install-extension
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RedCloth-arm64-darwin-gem
+          path: ${{ runner.temp }}/redcloth-package/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
 
   install-java:
     name: Install Java gem without build tools (JRuby 10.1)
@@ -469,7 +554,7 @@ jobs:
   required:
     name: Package installs passed
     if: ${{ always() }}
-    needs: [changes, install, install-native, install-java]
+    needs: [changes, install, install-native, package-macos, install-java]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -479,12 +564,14 @@ jobs:
           PACKAGE_NEEDED: ${{ needs.changes.outputs.package }}
           SOURCE_INSTALL_RESULT: ${{ needs.install.result }}
           NATIVE_INSTALL_RESULT: ${{ needs.install-native.result }}
+          MACOS_PACKAGE_RESULT: ${{ needs.package-macos.result }}
           JAVA_INSTALL_RESULT: ${{ needs.install-java.result }}
         run: |
           test "$CHANGES_RESULT" = success
           if [ "$PACKAGE_NEEDED" = false ]; then exit 0; fi
           test "$SOURCE_INSTALL_RESULT" = success
           test "$NATIVE_INSTALL_RESULT" = success
+          test "$MACOS_PACKAGE_RESULT" = success
           test "$JAVA_INSTALL_RESULT" = success
 
       - uses: actions/checkout@v7
