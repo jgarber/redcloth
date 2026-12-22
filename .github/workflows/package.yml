@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       filename: ${{ steps.package.outputs.filename }}
+      version: ${{ steps.package.outputs.version }}
 
     steps:
       - uses: actions/checkout@v7
@@ -58,7 +59,9 @@ jobs:
           filename = "#{spec.full_name}.gem"
           system(RbConfig.ruby, '-S', 'gem', 'build', 'redcloth.gemspec',
                  '--output', File.join(directory, filename), exception: true)
-          File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') { |output| output.puts("filename=#{filename}") }
+          File.open(ENV.fetch('GITHUB_OUTPUT'), 'a') do |output|
+            output.puts("filename=#{filename}", "version=#{spec.version}")
+          end
 
       - name: Upload source gem
         uses: actions/upload-artifact@v7
@@ -322,12 +325,15 @@ jobs:
         shell: ruby {0}
         env:
           NATIVE_PLATFORM: ${{ matrix.target.platform }}
+          GEM_VERSION: ${{ needs.build.outputs.version }}
         run: |
           require 'rbconfig'
           require 'tmpdir'
 
           ruby = RbConfig.ruby
           temp = ENV.fetch('RUNNER_TEMP')
+          version = Gem::Version.new(ENV.fetch('GEM_VERSION'))
+          version_args = version.prerelease? ? ['--version', version.to_s] : []
           paths = [File.dirname(ruby)]
           paths << File.join(ENV.fetch('SystemRoot'), 'System32') if Gem.win_platform?
           Dir.mktmpdir('redcloth-binary-install', temp) do |directory|
@@ -338,7 +344,7 @@ jobs:
             }
 
             Dir.chdir(File.join(temp, 'redcloth-package')) do
-              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', exception: true)
+              system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', *version_args, exception: true)
             end
             system(gem_env, ruby, '-rredcloth', '-e', <<~'RUBY', exception: true)
               spec = Gem.loaded_specs.fetch('RedCloth')
@@ -381,6 +387,7 @@ jobs:
         shell: ruby {0}
         env:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
+          GEM_VERSION: ${{ needs.build.outputs.version }}
         run: |
           require 'fileutils'
           require 'open3'
@@ -392,6 +399,8 @@ jobs:
           abort 'Expected a runtime-only Java installation' if File.exist?(File.join(java_home, 'bin', 'javac'))
           temp = ENV.fetch('RUNNER_TEMP')
           packages = File.join(temp, 'redcloth-package')
+          version = Gem::Version.new(ENV.fetch('GEM_VERSION'))
+          version_args = version.prerelease? ? ['--version', version.to_s] : []
           source = ENV.fetch('GEM_FILENAME')
           java = source.sub(/\.gem\z/, '-java.gem')
           artifacts = [source, java].map { |filename| File.join(packages, filename) }
@@ -429,7 +438,7 @@ jobs:
                 FileUtils.mkdir_p(app)
                 FileUtils.cp(artifacts, app)
                 Dir.chdir(app) do
-                  system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', exception: true)
+                  system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', 'RedCloth', *version_args, exception: true)
                 end
                 api = [ruby]
                 cli = [ruby, File.join(gem_home, 'bin', 'redcloth')]
@@ -437,7 +446,8 @@ jobs:
                 cache = File.join(app, 'vendor', 'cache')
                 FileUtils.mkdir_p(cache)
                 FileUtils.cp(artifacts, cache)
-                File.write(File.join(app, 'Gemfile'), "source 'https://rubygems.org'\ngem 'RedCloth'\n")
+                requirement = version.prerelease? ? ", #{version.to_s.inspect}" : ""
+                File.write(File.join(app, 'Gemfile'), "source 'https://rubygems.org'\ngem 'RedCloth'#{requirement}\n")
                 bundle = [ruby, '-S', 'bundle']
                 gem_env['BUNDLE_PATH'] = File.join(app, 'bundle')
                 Dir.chdir(app) do

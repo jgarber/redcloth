@@ -34,6 +34,40 @@
 * Preserve dimension-like license keys, filenames, and hexadecimal literals, and add <tt>:no_dimension_signs</tt> to disable dimension conversions. [Marek Kralewski]
 * Preserve raw SVG content without applying Textile formatting inside the SVG. [Jaskaran2]
 
+== 4.4.0.pre.1
+
+This is a prerelease of RedCloth 4.4.0 for testing.
+
+This release fixes bugs and adds features people have been asking for over the years. RedCloth saw long stretches of sparse maintenance because working in Ragel took specialized knowledge and focused time. Even a dozen years ago, fixing bugs and especially maintaining JRuby support was laborious, but AI coding agents have made that work immeasurably easier!
+
+Going forward, we’ll focus on fixing bugs and closing gaps with other Textile parsers while preserving backward compatibility. Keeping legacy content and apps working is the main reason RedCloth is still in use.
+
+Thanks to everyone who reported bugs, contributed fixes, and helped keep RedCloth usable as Ruby moved ahead over the years!
+
+## Security fixes
+**Please test this prerelease if you render user-submitted Textile.** This release fixes cross-site scripting bypasses in `:filter_html` and `:sanitize_html`, including in `:lite_mode`. It also fixes handling of unmatched `<code>` tags under `:filter_html` and addresses cases where malformed input could cause excessive processing or output. [Security hardening changes](https://github.com/jgarber/redcloth/pull/109)
+
+## Easier installs and restored JRuby support
+- **No C compiler needed** on 64-bit Windows with UCRT, Apple Silicon macOS 15+, or x86-64 Linux with glibc 2.35+, when running Ruby 3.3, 3.4, or 4.0. RubyGems selects the matching precompiled gem automatically. The source gem still supports Ruby 2.4 and later.
+- **JRuby is back.** The precompiled `java` gem supports JRuby 10.1 with Java 21 or later.
+- **Every release gem has a Sigstore attestation** so you can verify where it came from. [RedCloth on RubyGems](https://rubygems.org/gems/RedCloth)
+
+## The Textile manual is back
+The guide to RedCloth Textile syntax is online again, published to GitHub Pages. You can edit the examples or try your own Textile right in the browser thanks to WASM. [Read the manual](https://jgarber.github.io/redcloth/)
+
+## Deprecation of automatic ERB helpers
+RedCloth still adds `textilize` and `t` to `ERB::Util` automatically in 4.4.0. Calling these helpers now warns you once per process that automatic loading will be removed in the release following 4.4.0. Add this to your application startup before calling either helper to prepare for automatic loading to be dropped.
+```ruby
+require "redcloth/erb_extension"
+```
+Your existing calls to `textilize` and `t` can stay as they are. In Ruby on Rails, `t` should be overridden with the translation helper.
+
+## More rendering improvements
+- Auto-numbered endnotes in HTML and LaTeX, plus opt-in GitHub-style heading IDs, HTML5 acronyms, and CSS classes for image alignment.
+- New options to disable smart quotes and dimension conversion. Filenames, license keys, and other dimension-like identifiers are better preserved by default.
+- Fixes for inline SVG, large ordered-list numbers, URL parentheses, RGB and RGBA styles, and text following malformed HTML attributes.
+- Fixes for parser hangs, non-ASCII text on platforms such as Linux ARM64, and native builds in C23 mode.
+
 == 4.3.4 / Mar 13th, 2024
 
 * A round of cleanups [Helio Cola]
