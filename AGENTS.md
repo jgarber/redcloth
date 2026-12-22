@@ -14,6 +14,10 @@ Every pull request that changes behavior users can observe must include an entry
 
 Describe what changes for users in one bullet and credit the reporter or PR author in square brackets. Use their public name when available and their GitHub handle otherwise. Pure refactors, test-only changes, and CI maintenance can skip the entry when they leave user-facing behavior unchanged. Check this before opening or updating a pull request.
 
+## Releasing
+
+Follow [the release guide](doc/releasing.textile) when preparing or publishing a release.
+
 ## Writing specs
 
 Place new cases with the behavior they verify. Reserve `spec/parser_spec.rb` for parser API and parser-specific behavior. If a regression checks rendered output, use a rendering fixture or formatter spec even when the fix is in the parser.
