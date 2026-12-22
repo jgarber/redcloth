@@ -197,6 +197,7 @@ jobs:
           NATIVE_EXTENSION: ${{ matrix.target.extension }}
         run: &compile-extension |
           require 'fileutils'
+          require 'open3'
           require 'rbconfig'
           require 'tmpdir'
 
@@ -208,11 +209,19 @@ jobs:
           package = File.join(temp, 'redcloth-package', ENV.fetch('GEM_FILENAME'))
           filename = "redcloth_scan.#{ENV.fetch('NATIVE_EXTENSION')}"
           platform = ENV.fetch('NATIVE_PLATFORM')
+          dependency_command = case platform
+                               when 'arm64-darwin' then ['otool', '-L']
+                               when 'x86_64-linux-gnu' then ['readelf', '-d']
+                               end
           output = File.join(temp, 'redcloth-extensions', "redcloth-extension-#{platform}-#{series}", filename)
           FileUtils.mkdir_p(File.dirname(output))
           Dir.mktmpdir('redcloth-build', temp) do |directory|
             gem_home = File.join(directory, 'gems')
             gem_env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => gem_home }
+            if dependency_command
+              # Resolve Ruby symbols from the loading interpreter on macOS and Linux.
+              gem_env['MAKEFLAGS'] = [ENV['MAKEFLAGS'], 'LIBRUBYARG_SHARED=', 'LIBRUBYARG_STATIC='].compact.join(' ')
+            end
             ruby = RbConfig.ruby
 
             system(gem_env, ruby, '-S', 'gem', 'install', '--local', '--no-document', package, exception: true)
@@ -221,6 +230,12 @@ jobs:
               abort 'Compiled extension did not load' unless extension
               FileUtils.cp(extension, ARGV.fetch(0))
             RUBY
+          end
+
+          if dependency_command
+            dependencies, status = Open3.capture2(*dependency_command, output)
+            abort "Could not inspect #{output}" unless status.success?
+            abort "Precompiled extension requires the build Ruby's library:\n#{dependencies}" if dependencies.match?(/\blibruby[^\s]*\.(?:dylib|so)\b/)
           end
 
       - uses: actions/upload-artifact@v7
