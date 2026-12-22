@@ -8,6 +8,7 @@
 
   machine redcloth_inline;
   include redcloth_common "redcloth_common.rb.rl";
+  action has_ignore_end { has_ignore_end? }
   action has_comment_end { has_terminator?("-->") }
   action has_script_end { has_terminator?("</script>") }
   action has_bracketed_code_end { has_terminator?("@]") }
@@ -23,6 +24,14 @@ module RedCloth
       self.new.redcloth_inline(textile_doc, data, refs, table_cell)
     end
     
+    def has_ignore_end?
+      first = @data[@p + 1]
+      return false if !first || first == "\0" || first.match?(/[ \t-\r]/)
+
+      closer = next_terminator("==", @p + 2)
+      closer && !@data[closer - 1].match?(/[ \t-\r]/)
+    end
+
     def red_parse_attr(regs, ref)
       txt = regs[ref.to_sym]
       new_regs = redcloth_attributes(txt)

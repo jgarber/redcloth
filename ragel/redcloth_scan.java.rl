@@ -41,6 +41,10 @@ public class RedclothScanService implements BasicLibraryService {
       this.delimiter = delimiter.getBytes(StandardCharsets.US_ASCII);
     }
 
+    int position() {
+      return match;
+    }
+
     // Cache the next closer, including searches that reach a NUL sentinel.
     boolean hasMatch(byte[] data, int start, int end) {
       if (start >= nextSearch) {
