@@ -219,6 +219,13 @@ module RedCloth
       CLEAR(@block)
       CLEAR_REGS()
     end
+    def ADD_LIST_ITEM()
+      start = @attr_regs[:start]
+      continuation = @attr_regs[:list_continue]
+      ADD_BLOCK()
+      @attr_regs[:start] = start unless start.nil?
+      @attr_regs[:list_continue] = continuation unless continuation.nil?
+    end
     def ADD_EXTENDED_BLOCK()
       @html << red_block(@regs, @block, @refs)
       CLEAR(@block)

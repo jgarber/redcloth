@@ -110,6 +110,17 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
   extend = Qnil; \
   CLEAR(block); \
   CLEAR_REGS()
+/* The next item's numbering was scanned before the previous item was emitted. */
+#define ADD_LIST_ITEM() \
+  do { \
+    VALUE start_key = ID2SYM(rb_intern("start")); \
+    VALUE continue_key = ID2SYM(rb_intern("list_continue")); \
+    VALUE start = rb_hash_aref(attr_regs, start_key); \
+    VALUE continuation = rb_hash_aref(attr_regs, continue_key); \
+    ADD_BLOCK(); \
+    if (!NIL_P(start)) rb_hash_aset(attr_regs, start_key, start); \
+    if (!NIL_P(continuation)) rb_hash_aset(attr_regs, continue_key, continuation); \
+  } while (0)
 #define ADD_EXTENDED_BLOCK()    rb_str_append(html, red_block(self, regs, block, refs)); CLEAR(block);
 #define END_EXTENDED()     extend = Qnil; CLEAR_REGS();
 #define ADD_BLOCKCODE()    rb_str_append(html, red_blockcode(self, regs, block)); CLEAR(block); CLEAR_REGS()

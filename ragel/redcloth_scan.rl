@@ -211,7 +211,7 @@
   
   list_content := |*
     svg_open_tag => enter_embedded_svg;
-    LF list_start { ADD_BLOCK(); LIST_LAYOUT(); fgoto list_item; };
+    LF list_start { ADD_LIST_ITEM(); LIST_LAYOUT(); fgoto list_item; };
     block_end     { ADD_BLOCK(); RESET_NEST(); LIST_LAYOUT(); fgoto main; };
     default => cat;
   *|;

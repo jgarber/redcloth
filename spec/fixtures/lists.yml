@@ -460,3 +460,64 @@ html: |-
   <ol style="padding-left:1em;padding-right:1em;" class="myclass">
   	<li>two</li>
   </ol>
+---
+name: resume a nested ordered list after a code block
+# Keep the space after #2 so Textile recognizes the empty parent item.
+in: |-
+  # One
+  # Two
+  ## One
+  ## Two
+
+  bc. # Output "Block of code"
+  say = "Block of code"
+  puts say
+
+  #2 
+  ##_ Three
+  # Three
+html: |-
+  <ol>
+  	<li>One</li>
+  	<li>Two
+  	<ol>
+  		<li>One</li>
+  		<li>Two</li>
+  	</ol></li>
+  </ol>
+  <pre><code># Output "Block of code"
+  say = "Block of code"
+  puts say</code></pre>
+  <ol start="2">
+  	<li>
+  	<ol start="3">
+  		<li>Three</li>
+  	</ol></li>
+  	<li>Three</li>
+  </ol>
+---
+name: start and resume nested numbering under bullet items
+in: |-
+  * First parent
+  *#7(nested) Seven
+  *#99 Eight
+  * Second parent
+  *#_ Nine
+  * Third parent
+  *# Fresh
+html: |-
+  <ul>
+  	<li>First parent
+  	<ol start="7">
+  		<li class="nested">Seven</li>
+  		<li>Eight</li>
+  	</ol></li>
+  	<li>Second parent
+  	<ol start="9">
+  		<li>Nine</li>
+  	</ol></li>
+  	<li>Third parent
+  	<ol>
+  		<li>Fresh</li>
+  	</ol></li>
+  </ul>
