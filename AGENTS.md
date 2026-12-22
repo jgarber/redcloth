@@ -1,5 +1,13 @@
 # RedCloth contributor instructions
 
+## Fixing bugs
+
+Reproduce the reported bug and trace its cause. Look for other ways users might encounter the same problem, including syntax handled by separate rules. For example, if an apostrophe after emphasis breaks the markup, try it after italics, bold, strong, and other inline markup. Check nearby punctuation, bracketed forms, and adjacent markup where relevant. Fix each confirmed instance and add regression tests.
+
+Use RedCloth’s documentation, specs, and existing behavior to determine the expected output. When the intent of the Textile syntax is unclear, try the same input in other Textile implementations. Use their output as evidence. A difference alone doesn’t justify changing RedCloth.
+
+RedCloth’s primary job is to keep legacy Textile content working in existing applications. As you fix bugs, preserve established syntax and output for unaffected inputs, including RedCloth-specific behavior. Add tests for nearby valid inputs when the fix could change how they render.
+
 ## Changelog
 
 Every pull request that changes behavior users can observe must include an entry in the `== Unreleased` section of `CHANGELOG`. This includes bug fixes, performance and security fixes, changes to rendering or public APIs, and changes to installation or supported platforms.
