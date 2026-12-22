@@ -259,12 +259,60 @@ desc: Emphasis to text is added by surrounding a phrase with underscores.  In HT
 in: I _believe_ every word.
 html: <p>I <em>believe</em> every word.</p>
 lite_mode_html: "I <em>believe</em> every word."
+---
+name: separate parenthesized emphasis on consecutive lines
+in: |-
+  (_a_)
+  (_b_)
+html: |-
+  <p>(<em>a</em>)<br />
+  (<em>b</em>)</p>
+---
+name: emphasis with an internal underscore
+in: "_one_two_"
+html: "<p><em>one_two</em></p>"
+---
+name: closing parenthesis inside emphasis
+in: "_(a_) rest_"
+html: "<p><em>(a_) rest</em></p>"
+---
+name: comma before parenthesized emphasis
+in: "_a_, then (_b_)"
+html: "<p><em>a</em>, then (<em>b</em>)</p>"
+---
+name: exclamation point before bracketed emphasis
+in: "_a_! [_b_]"
+html: "<p><em>a</em>! <em>b</em></p>"
+---
+name: punctuation without a space before parenthesized emphasis
+in: "_a_.,(_b_)"
+html: "<p><em>a</em>.,(<em>b</em>)</p>"
+---
+name: closing parenthesis and semicolon before emphasis
+in: "_a_); then (_b_)"
+html: "<p><em>a</em>); then (<em>b</em>)</p>"
+---
+name: separate bracketed emphasis with internal underscores
+in: "Use [_file_name_] and [_other_file_]"
+html: "<p>Use <em>file_name</em> and <em>other_file</em></p>"
+---
+name: punctuation inside explicitly bracketed emphasis
+in: "Use [_a_, then b_] now"
+html: "<p>Use <em>a_, then b</em> now</p>"
 --- 
 name: strong
 desc: Strength can be give to text by surrounding with asterisks.  In HTML, this strength appears as <strong>bold</strong>.
 in: And then? She *fell*!
 html: <p>And then? She <strong>fell</strong>!</p>
 lite_mode_html: "And then? She <strong>fell</strong>!"
+---
+name: apostrophes after strong and bold text
+in: "*Thompson*'s and **Jones**' books"
+html: "<p><strong>Thompson</strong>&#8217;s and <b>Jones</b>&#8217; books</p>"
+---
+name: a quoted phrase after a possessive on strong text
+in: "*Thompson*'s 'first book'"
+html: "<p><strong>Thompson</strong>&#8217;s &#8216;first book&#8217;</p>"
 ---
 name: strong phrase beginning with a number
 desc: A strong phrase at the beginning of a line that begins with a number should not be recognized as a ul with a start value (no such thing)
@@ -279,6 +327,22 @@ in: |-
 html: |-
   <p>I <i>know</i>.<br />
   I <b>really</b> <i>know</i>.</p>
+---
+name: possessive apostrophes after emphasized words
+in: "_Chinatown_'s, _Jaws_'s"
+html: "<p><em>Chinatown</em>&#8217;s, <em>Jaws</em>&#8217;s</p>"
+---
+name: plural possessive apostrophe after emphasis
+in: "_dogs_' toys"
+html: "<p><em>dogs</em>&#8217; toys</p>"
+---
+name: typographic apostrophe after italics
+in: "__Chinatown__’s"
+html: "<p><i>Chinatown</i>’s</p>"
+---
+name: possessive and punctuation between emphasized phrases
+in: "_Chinatown_'s, then (_Jaws_)"
+html: "<p><em>Chinatown</em>&#8217;s, then (<em>Jaws</em>)</p>"
 --- 
 name: citation
 desc: Use double question marks to indicate <em>citation</em>.  The title of a book, for instance.
@@ -308,6 +372,10 @@ name: ins
 desc: Pluses around a passage indicate its insertion.
 in: You are a +pleasant+ child.
 html: <p>You are a <ins>pleasant</ins> child.</p>
+---
+name: apostrophe after inserted text
+in: "Read +Jones+’s and +Thompson+'s books"
+html: "<p>Read <ins>Jones</ins>’s and <ins>Thompson</ins>&#8217;s books</p>"
 --- 
 name: superscript
 desc: To superscript a phrase, surround with carets.
@@ -1030,3 +1098,8 @@ html: <p><strong>- I would expect it to be a bolded paragraph.</strong></p>
 name: preserves non-ASCII text and the bytes that follow it
 in: "Müller 😀 *lives* in 東京"
 html: "<p>Müller 😀 <strong>lives</strong> in 東京</p>"
+
+---
+name: unrecognized extended block marker
+in: "A.. \n\nB\n\nC"
+html: "<p>A.. </p>\n<p>B</p>\n<p>C</p>"

@@ -4,6 +4,7 @@
  * Copyright (C) 2009 Jason Garber
  */
 #define RSTRING_NOT_MODIFIED
+#include <ctype.h>
 #include <ruby.h>
 #include "redcloth.h"
 
@@ -14,6 +15,11 @@
   alphtype unsigned char;
   getkey (unsigned char)*p;
   include redcloth_common "redcloth_common.c.rl";
+  action has_ignore_end {
+    p[1] && !isspace((unsigned char)p[1]) &&
+      redcloth_has_terminator(&ignore_end, p + 2, "==") &&
+      !isspace((unsigned char)ignore_end.match[-1])
+  }
   action has_comment_end { redcloth_has_terminator(&comment_end, p, "-->") }
   action has_script_end { redcloth_has_terminator(&script_end, p, "</script>") }
   action has_bracketed_code_end { redcloth_has_terminator(&bracketed_code_end, p, "@]") }
@@ -167,10 +173,11 @@ static VALUE
 redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
 {
   int cs, act;
-  char *ts = NULL, *te = NULL, *reg = NULL, *attr_reg = NULL, *eof = NULL;
+  char *ts = NULL, *te = NULL, *reg = NULL, *bck = NULL, *attr_reg = NULL, *eof = NULL;
   char *orig_p = p;
   char *svg_start = NULL;
   int svg_depth = 0;
+  struct redcloth_terminator ignore_end = { NULL, NULL };
   struct redcloth_terminator comment_end = { NULL, NULL };
   struct redcloth_terminator script_end = { NULL, NULL };
   struct redcloth_terminator bracketed_code_end = { NULL, NULL };

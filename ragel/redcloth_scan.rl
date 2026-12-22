@@ -67,6 +67,11 @@
   html_end = indent >B %{STORE_B("indent_before_end");} block_end_tag >B %{STORE_B("end_tag");} (indent LF?) >B %{STORE_B("indent_after_end");} ;
   standalone_html = indent (block_start_tag | block_empty_tag | block_end_tag) indent (LF+ | EOF);
   html_end_terminating_block = ( LF indent block_end_tag ) >A @{ fexec(reg); } ;
+  div_name = "div"i;
+  line_ending_div = ("<" div_name space+ AttrSet* (AttrEnd)? ">" | "<" div_name ">")
+    indent (LF when embedded_div_enabled);
+  # Let the inline scanner handle paragraphs that may contain literal markup.
+  inline_markup_delimiter = "<" | "@" | "=" | "[" | '"' | "'" | "`";
 
   # tables
   # Once a paired <pre> opens, its pipes and line breaks belong to the cell.
@@ -98,7 +103,7 @@
 
   pre_tag := |*
     pre_tag_end         { CAT(block); DONE(block); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
   
   pre_block := |*
@@ -107,7 +112,7 @@
     double_return when not_extended { ADD_BLOCKCODE(); fgoto main; } ;
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); END_EXTENDED(); fgoto main; };
     double_return next_block_start when not_extended { ADD_BLOCKCODE(); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
 
   script_tag := |*
@@ -142,7 +147,7 @@
     double_return when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
     double_return next_block_start when extended { ADD_EXTENDED_BLOCKCODE(); CAT(html); RSTRIP_BANG(html); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); END_EXTENDED(); fgoto main; };
     double_return next_block_start when not_extended { ADD_BLOCKCODE(); INLINE(html, "bc_close"); SET_PLAIN_BLOCK("p"); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
 
   bq := |*
@@ -167,7 +172,23 @@
     html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
     html_end_terminating_block when not_extended { ADD_BLOCK(); fgoto main; };
     LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
-    
+    line_ending_div when not_extended { ADD_BLOCK(); fexec(ts); fgoto main; };
+    # Keep word-internal apostrophes in the same token.
+    alpha+ ("'" alpha+)* => cat;
+    inline_markup_delimiter { CAT(block); fgoto protected_block; };
+    default => cat;
+  *|;
+
+  protected_block := |*
+    svg_open_tag => enter_embedded_svg;
+    EOF { ADD_BLOCK(); fgoto main; };
+    double_return when extended { ADD_EXTENDED_BLOCK(); };
+    double_return when not_extended { ADD_BLOCK(); fgoto main; };
+    double_return next_block_start when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
+    double_return next_block_start when not_extended { ADD_BLOCK(); fgoto main; };
+    html_end_terminating_block when extended { ADD_EXTENDED_BLOCK(); END_EXTENDED(); fgoto main; };
+    html_end_terminating_block when not_extended { ADD_BLOCK(); fgoto main; };
+    LF list_start { ADD_BLOCK(); CLEAR_LIST(); LIST_LAYOUT(); fgoto list_item; };
     default => cat;
   *|;
 
@@ -190,7 +211,7 @@
   
   list_content := |*
     svg_open_tag => enter_embedded_svg;
-    LF list_start { ADD_BLOCK(); LIST_LAYOUT(); fgoto list_item; };
+    LF list_start { ADD_LIST_ITEM(); LIST_LAYOUT(); fgoto list_item; };
     block_end     { ADD_BLOCK(); RESET_NEST(); LIST_LAYOUT(); fgoto main; };
     default => cat;
   *|;
@@ -217,7 +238,7 @@
     html_start      { ASET("type", "html_block"); fgoto html; };
     bc_start        { INLINE(html, "bc_open"); ASET("type", "code"); SET_PLAIN_BLOCK("code"); fgoto bc; };
     bq_start        { INLINE(html, "bq_open"); ASET("type", "p"); fgoto bq; };
-    block_start     { fgoto block; };
+    block_start %check_block_extension { fgoto block; };
     footnote_start  { fgoto footnote; };
     endnote_start   { ASET("type", "endnote_definition"); fgoto endnote; };
     notelist        @{ INLINE(html, "endnote_list"); CLEAR_REGS(); fgoto main; };
@@ -233,7 +254,7 @@
     { 
       CLEAR_REGS();
       RESET_TYPE();
-      CAT(block);
+      fhold;
       fgoto block;
     };
     EOF;

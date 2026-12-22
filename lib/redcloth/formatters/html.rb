@@ -302,6 +302,10 @@ module RedCloth::Formatters::HTML
   
 private
 
+  def embedded_div_enabled?
+    !filter_html
+  end
+
   def pba(opts)
     # The block scanner supplies a paragraph float for leading aligned images.
     opts.delete(:float) if @align_classes

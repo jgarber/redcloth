@@ -13,6 +13,12 @@
   action extend { @extend = @regs[:type] }
   action has_pre_end { has_terminator?("</pre>") }
   action skip_pre_body { fexec(next_terminator("</pre>") + "</pre>".length); }
+  action embedded_div_enabled { @textile_doc.send(:embedded_div_enabled?) }
+  action check_block_extension {
+    if @extend && !@textile_doc.send(:formatter_methods).include?(@extend.intern)
+      @extend = nil
+    end
+  }
   action allow_raw_code { !@textile_doc.filter_html || code_end_in_pre? }
 
   include redcloth_scan "redcloth_scan.rl";
@@ -212,6 +218,13 @@ module RedCloth
       @extend = nil
       CLEAR(@block)
       CLEAR_REGS()
+    end
+    def ADD_LIST_ITEM()
+      start = @attr_regs[:start]
+      continuation = @attr_regs[:list_continue]
+      ADD_BLOCK()
+      @attr_regs[:start] = start unless start.nil?
+      @attr_regs[:list_continue] = continuation unless continuation.nil?
     end
     def ADD_EXTENDED_BLOCK()
       @html << red_block(@regs, @block, @refs)

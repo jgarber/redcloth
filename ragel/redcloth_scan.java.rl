@@ -41,6 +41,10 @@ public class RedclothScanService implements BasicLibraryService {
       this.delimiter = delimiter.getBytes(StandardCharsets.US_ASCII);
     }
 
+    int position() {
+      return match;
+    }
+
     // Cache the next closer, including searches that reach a NUL sentinel.
     boolean hasMatch(byte[] data, int start, int end) {
       if (start >= nextSearch) {
@@ -395,6 +399,14 @@ public class RedclothScanService implements BasicLibraryService {
       END_EXTENDED();
     }
 
+    void ADD_LIST_ITEM() {
+      IRubyObject start = get(attr_regs, "start");
+      IRubyObject continuation = get(attr_regs, "list_continue");
+      ADD_BLOCK();
+      if (!start.isNil()) put(attr_regs, "start", start);
+      if (!continuation.isNil()) put(attr_regs, "list_continue", continuation);
+    }
+
     void ADD_EXTENDED_BLOCK() {
       html.append(formatBlock());
       block = emptyString();
@@ -461,6 +473,15 @@ public class RedclothScanService implements BasicLibraryService {
   action extend { extend = get(regs, "type"); }
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
   action skip_pre_body { fexec(preEnd.afterMatch()); }
+  action embedded_div_enabled { self.callMethod(context, "embedded_div_enabled?").isTrue() }
+  action check_block_extension {
+    if (!extend.isNil()) {
+      RubyArray<?> methods = (RubyArray<?>) self.callMethod(context, "formatter_methods");
+      if (!methods.includes(context, extend.convertToString().intern(context))) {
+        extend = context.nil;
+      }
+    }
+  }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";

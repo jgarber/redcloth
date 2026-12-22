@@ -4,6 +4,10 @@ in: 'This is an empty dictionary: @{}@'
 html: '<p>This is an empty dictionary: <code>{}</code></p>'
 latex: "This is an empty dictionary: \\verb@{}@\n\n"
 ---
+name: apostrophe after inline code
+in: "Use @printf@'s output"
+html: "<p>Use <code>printf</code>&#8217;s output</p>"
+---
 name: inline snip
 in: "The ```command``` is here."
 html:  "<p>The <pre><code>command</code></pre>\n is here.</p>"
@@ -126,6 +130,26 @@ valid_html: false
 name: inline notextile tags
 in: 'This is how you make a link: <notextile>"link":http://www.redcloth.org</notextile>'
 html: '<p>This is how you make a link: "link":http://www.redcloth.org</p>'
+---
+name: deletion cannot close inside notextile tags
+in: |-
+  The difference is therefore -2 litres/min.
+  The percentage change in the rates is given by <notextile>mjsub--4141850601493703819-busjm</notextile> slower
+html: |-
+  <p>The difference is therefore -2 litres/min.<br />
+  The percentage change in the rates is given by mjsub--4141850601493703819-busjm slower</p>
+---
+name: insertion cannot close inside double-equals notextile
+in: 'A +change ==a+b== is pending.'
+html: '<p>A +change a+b is pending.</p>'
+---
+name: a change span can enclose a complete notextile span
+in: '[-<notextile>part-] remains literal</notextile>-] and +==a+b==+'
+html: '<p><del>part-] remains literal</del> and <ins>a+b</ins></p>'
+---
+name: an unmatched double-equals marker inside an insertion
+in: 'A comparison of +a==b+.'
+html: '<p>A comparison of <ins>a==b</ins>.</p>'
 ---
 name: code in list items
 in: |-

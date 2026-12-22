@@ -47,4 +47,17 @@ describe "custom tags" do
 
     expect(r.to_html).to eq(html)
   end
+
+  it "extends blocks recognized by a custom formatter" do
+    formatter = Module.new do
+      include RedCloth::Formatters::HTML
+
+      def custom(options)
+        "<aside>#{options[:text]}</aside>\n"
+      end
+    end
+    input = "custom.. A\n\nB\n\np. C"
+
+    expect(RedCloth.new(input).to(formatter)).to eq("<aside>A</aside>\n<aside>B</aside>\n<p>C</p>")
+  end
 end

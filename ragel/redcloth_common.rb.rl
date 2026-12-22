@@ -16,6 +16,7 @@
   action starts_line {
     @p == 0 || @data[(@p-1), 1] == "\r" || @data[(@p-1), 1] == "\n" || @data[(@p-1), 1] == "\f"
   }
+  action after_open_paren { @p > 0 && @data[@p - 1, 1] == "(" }
   action starts_phrase {
     @p == 0 || @data[(@p-1), 1] == "\r" || @data[(@p-1), 1] == "\n" || @data[(@p-1), 1] == "\f" || @data[(@p-1), 1] == " "
   }
