@@ -1,0 +1,2 @@
+#7 Check the measurements.
+# Cut the board.

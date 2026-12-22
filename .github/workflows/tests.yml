@@ -1,12 +1,25 @@
 name: Tests
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   specs:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     name: Specs (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -30,6 +43,8 @@ jobs:
         run: bundle exec rake spec
 
   specs-jruby:
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     name: Specs (ubuntu-latest, JRuby 10.1)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -52,13 +67,19 @@ jobs:
   required:
     name: Source tests passed
     if: ${{ always() }}
-    needs: [specs, specs-jruby]
+    needs: [changes, specs, specs-jruby]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
       - name: Require every source test job to pass
         env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          TESTS_NEEDED: ${{ needs.changes.outputs.tests }}
           SPECS_RESULT: ${{ needs.specs.result }}
           JRUBY_SPECS_RESULT: ${{ needs.specs-jruby.result }}
-        run: test "$SPECS_RESULT" = success && test "$JRUBY_SPECS_RESULT" = success
+        run: |
+          test "$CHANGES_RESULT" = success
+          if [ "$TESTS_NEEDED" = false ]; then exit 0; fi
+          test "$SPECS_RESULT" = success
+          test "$JRUBY_SPECS_RESULT" = success

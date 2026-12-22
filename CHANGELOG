@@ -1,5 +1,9 @@
 == Unreleased
 
+* Load the ERB helpers <tt>textilize</tt> and <tt>t</tt> only when applications explicitly require <tt>redcloth/erb_extension</tt>. [Jason Garber]
+* Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
+* Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
+* Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
 * Warn once per process when using the automatically loaded ERB helpers <tt>textilize</tt> and <tt>t</tt>. Add <tt>require 'redcloth/erb_extension'</tt> before using them to keep them available in the next release. [Jason Garber]
 * Add <tt>to_html(:html5)</tt> to render Textile acronyms as <tt>abbr</tt> elements. [Jason Garber]
 * Publish Sigstore attestations for the source gem and all precompiled gems on RubyGems.org. [Jason Garber]
@@ -22,7 +26,6 @@
 * Add <tt>:no_smart_quotes</tt> to preserve straight quotes and apostrophes in HTML output. [Andrew Nimmo]
 * Preserve dimension-like license keys, filenames, and hexadecimal literals, and add <tt>:no_dimension_signs</tt> to disable dimension conversions. [Marek Kralewski]
 * Preserve raw SVG content without applying Textile formatting inside the SVG. [Jaskaran2]
-* Load the ERB helpers <tt>textilize</tt> and <tt>t</tt> only when applications explicitly require <tt>redcloth/erb_extension</tt>. [Jason Garber]
 
 == 4.3.4 / Mar 13th, 2024
 

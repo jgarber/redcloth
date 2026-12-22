@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= CGI.escapeHTML(chapter.title) %> | Textile Reference Manual</title>
+  <link rel="stylesheet" href="<%= site_root %>/assets/manual.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1><a href="<%= introduction.route.relative_path_from(chapter.route) %>/">Textile Reference Manual for RedCloth</a></h1>
+    <%= project_links %>
+  </header>
+  <div class="manual">
+    <nav aria-labelledby="table-of-contents">
+      <h2 id="table-of-contents">Table of Contents</h2>
+      <ul>
+        <% chapters.each do |entry| -%>
+          <% url = "#{entry.route.relative_path_from(chapter.route)}/" -%>
+          <li>
+            <a href="<%= url %>"<%= ' aria-current="page"' if entry == chapter %>><%= CGI.escapeHTML(entry.title) %></a>
+            <% unless entry.sections.empty? -%>
+              <ul>
+                <% entry.sections.each do |id, title| -%>
+                  <li><a href="<%= url %>#<%= id %>"><%= CGI.escapeHTML(title) %></a></li>
+                <% end -%>
+              </ul>
+            <% end -%>
+          </li>
+        <% end -%>
+      </ul>
+    </nav>
+    <main>
+      <%= content %>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <p>Textile Reference Manual for RedCloth © 2008-<%= Time.now.year %>, Jason Garber</p>
+  </footer>
+  <script type="module" src="<%= site_root %>/assets/try-redcloth/editor.mjs"></script>
+</body>
+</html>

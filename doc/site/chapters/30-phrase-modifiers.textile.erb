@@ -1,0 +1,111 @@
+h2. Phrase modifiers
+
+h3(#strong-importance). Strong importance
+
+Strong importance can be given to the text by surrounding it with asterisks.  The strong text is commonly styled as **bold**.
+
+<%= example.call("strong-importance") %>
+
+<%= anchors.call("more_strong-importance") %>
+
+h3(#stress-emphasis). Stress emphasis
+
+To add emphasis to a stressed word or phrase, surround it with underscores.  Emphasized text is typically styled as __italics__.
+
+<%= example.call("stress-emphasis") %>
+
+<%= anchors.call("more_stress-emphasis") %>
+
+h3(#stylistic-offset). Stylistic offset
+
+To stylistically differentiate a word or phrase from the surrounding text *without conveying any extra importance*, place two asterisks on either side.  Uses are key words in a document abstract, product names in a review, or other spans of text whose typical typographic presentation is boldened.
+
+<%= example.call("stylistic-offset") %>
+
+<%= anchors.call("more_stylistic-offset") %>
+
+h3(#alternate-voice). Alternate voice
+
+Double underscores surround a span of text in an alternate mood or voice, a technical term, an idiomatic phrase from another language, a thought, a ship name, or some other prose whose typical typographic presentation is italicized.
+
+<%= example.call("alternate-voice") %>
+
+<%= anchors.call("more_alternate-voice") %>
+
+h3(#citation). Citation
+
+Cite the title of a work (e.g. a book, paper, essay, poem, score, song, script, film, TV show, game, sculpture, painting, theater production, play, opera, musical, exhibition, or anything other work whose title is italicized in traditional style guides) by surrounding it with two question marks on either side. This can be a work that is being quoted or referenced in detail (i.e. a citation), or it can just be a work that is mentioned in passing.
+
+<%= example.call("citation") %>
+
+<%= anchors.call("more_citation") %>
+
+h3(#insertions-and-deletions). Insertions and deletions
+
+To indicate a passage which has been deleted, surround it with minuses.  To indicate an insertion, use pluses.
+
+<%= example.call("insertions-and-deletions") %>
+
+<%= anchors.call("more_insertions-and-deletions", "explicit-insertion-and-deletion") %>
+
+If your insertion or deletion isn’t being recognized or is being confused with another modifier, you can make it more explicit by surrounding it with square brackets.
+
+<%= example.call("explicit-insertion-and-deletion") %>
+
+h3(#superscript-and-subscript). Superscript and subscript
+
+Superscript and subscript phrases are surrounded with caret and tilde characters, respectively.
+
+<%= example.call("superscript-and-subscript") %>
+
+<%= anchors.call("more_superscript-and-subscript", "tight-superscript-and-subscript") %>
+
+If you want it without spaces around the super- and subscripted text, use square brackets.
+
+<%= example.call("tight-superscript-and-subscript") %>
+
+h3(#links). Links
+
+Links have the text of the link in quotes, followed by a colon and the URL.
+
+<%= example.call("links") %>
+
+<%= anchors.call("more_links", "link-title") %>
+
+Put a title in parentheses at the end of the link text. Use a title sparingly to add useful context, and make sure the link text makes sense on its own. See ["Nielsen Norman Group’s guidance on link titles":https://www.nngroup.com/articles/title-attribute/].
+
+<%= example.call("link-title") %>
+
+<%= anchors.call("bracketed-link") %>
+
+When the link isn’t surrounded by spaces or punctuation, or when the URL ending may be ambiguous, surround the link with square brackets.
+
+<%= example.call("bracketed-link") %>
+
+<%= anchors.call("link-alias") %>
+
+If you link to a URL repeatedly, you can replace the URL with a link alias defined elsewhere in the Textile document.
+
+<%= example.call("link-alias") %>
+
+<%= anchors.call("link-attributes") %>
+
+Link ["attributes":../attributes/] can be specified at the beginning of the link text followed by a period and space.
+
+<%= example.call("link-attributes") %>
+
+h3(#images). Images
+
+Include an image by surrounding its URL with exclamation marks.  Alt text can be provided in parentheses.
+
+<%= example.call("images") %>
+
+<%= anchors.call("more_images", "image-links") %>
+
+Images can be linked by putting a colon and the link URL after the image.
+
+<%= example.call("image-links") %>
+
+<%= anchors.call("more_html-spans") %>
+
+p(#html-spans). See ["HTML spans":../html-integration-and-escapement/#html-spans].

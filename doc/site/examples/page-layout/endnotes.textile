@@ -1,0 +1,7 @@
+Measure twice.[#measure] Mark the cut line.[#mark] Check the width again.[#measure]
+
+note#mark. Use a pencil so you can erase the mark.
+
+note#measure. Check both ends of the board.
+
+notelist.

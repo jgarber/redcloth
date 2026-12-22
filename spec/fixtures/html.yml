@@ -346,3 +346,7 @@ html: "<br class=\"clear\" />"
 name: hr tag with class
 in: "hr(clear). "
 html: "<hr class=\"clear\" />"
+---
+name: accepts greater-than signs inside a closed quoted HTML attribute
+in: "<b title=\"left > right\">fine</b>"
+html: "<p><b title=\"left > right\">fine</b></p>"

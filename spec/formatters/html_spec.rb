@@ -10,6 +10,107 @@ describe "HTML" do
       RedCloth.new(%Q{Test "(read this":http://test.host), ok}).to_html
     }.not_to raise_error
   end
+
+  it "should not segfault on a badly formatted table" do
+    RedCloth.new(%Q{| one | two |\nthree | four |}).to_html.should =~ /td/
+  end
+
+  it "should not segfault on a table without a block end" do
+    RedCloth.new("| a | b |\n| c | d |\nh3. foo").to_html.should =~ /h3/
+  end
+
+  it "should not segfault on a table with empty cells" do
+    RedCloth.new(%Q{|one || |\nthree | four |}).to_html.should =~ /td/
+  end
+
+  it "preserves content after an unterminated quoted HTML attribute" do
+    input = %(<b><i>Before <a href="https://example.com”>Website</a> after</i></b>)
+
+    output = RedCloth.new(input).to_html
+    expect(output).to include("&lt;a", "Website", "after</i></b>")
+  end
+
+  it "should parse RedCloth::VERSION in input" do
+    RedCloth.new("RedCloth::VERSION").to_html.should == "<p>#{RedCloth::VERSION::STRING}</p>"
+  end
+
+  it "should not parse RedCloth::VERSION if it's not on a line by itself" do
+    input = "RedCloth::VERSION won't output the RedCloth::VERSION unless it's on a line all by itself.\n\nRedCloth::VERSION"
+    html = "<p>RedCloth::<span class=\"caps\">VERSION</span> won&#8217;t output the RedCloth::<span class=\"caps\">VERSION</span> unless it&#8217;s on a line all by itself.</p>\n<p>#{RedCloth::VERSION::STRING}</p>"
+    RedCloth.new(input).to_html.should == html
+  end
+
+  it "should output the RedCloth::VERSION if it's labeled on a line by itself" do
+    input = "RedCloth::VERSION: RedCloth::VERSION"
+    html = "<p>RedCloth::VERSION: #{RedCloth::VERSION::STRING}</p>"
+    RedCloth.new(input).to_html.should == html
+  end
+
+  it "should output the RedCloth::VERSION if it's labeled in a sentence on a line by itself" do
+    input = "RedCloth version RedCloth::VERSION"
+    html = "<p>RedCloth version #{RedCloth::VERSION::STRING}</p>"
+    RedCloth.new(input).to_html.should == html
+  end
+
+  it "should output the RedCloth::VERSION in brackets" do
+    input = "The current RedCloth version is [RedCloth::VERSION]"
+    html = "<p>The current RedCloth version is #{RedCloth::VERSION::STRING}</p>"
+    RedCloth.new(input).to_html.should == html
+  end
+
+  it "keeps balanced URL parentheses and trims a long mixed punctuation suffix" do
+    url = 'https://example.test/nested(page)'
+    suffix = ')' * 300 + '()!'
+    input = %("link":#{url}#{suffix})
+
+    expect(RedCloth.new(input).to_html).to eq(%(<p><a href="#{url}">link</a>#{suffix}</p>))
+  end
+
+  it "renders and continues ordered lists with large start values" do
+    [2_147_483_647, 2_160_431_456, 92_233_720_368_547_758_080].each do |start|
+      input = "##{start} First\n# Second\n\n#_ Third"
+      output = RedCloth.new(input).to_html
+
+      expect(output).to include(%(<ol start="#{start}">))
+      expect(output).to include(%(<ol start="#{start + 2}">))
+      expect(output.scan(/<li>(.*?)<\/li>/).flatten).to eq(%w[First Second Third])
+    end
+  end
+
+  it "should not add spurious li tags to the end of markup" do
+    input         = "* one\n* two\n* three \n\n"
+    failing_input = "* one\n* two\n* three \n\n\n"
+    RedCloth.new(input).to_html.should_not match(/<li>$/)
+    RedCloth.new(failing_input).to_html.should_not match(/<li>$/)
+  end
+
+  if RUBY_VERSION > "1.9.0"
+    it "should preserve character encoding" do
+      input = "This is an ISO-8859-1 string".dup
+      input.force_encoding 'iso-8859-1'
+
+      output = RedCloth.new(input).to_html
+
+      output.should == "<p>This is an <span class=\"caps\">ISO</span>-8859-1 string</p>"
+      output.encoding.to_s.should == "ISO-8859-1"
+    end
+
+    it "preserves the document encoding in link text and titles" do
+      input = '"café (très <bien>)":https://example.test'.encode("ISO-8859-1")
+      expected = '<p><a href="https://example.test" title="très &lt;bien&gt;">café</a></p>'.encode(input.encoding)
+
+      output = RedCloth.new(input).to_html
+
+      expect(output.encoding).to eq(input.encoding)
+      expect(output).to eq(expected)
+    end
+
+    it "should not raise ArgumentError: invalid byte sequence" do
+      s = "\xa3".dup
+      s.force_encoding 'iso-8859-1'
+      lambda { RedCloth.new(s).to_html }.should_not raise_error
+    end
+  end
 end
 describe "HTML with smart quotes disabled" do
   it "keeps straight quotes and apostrophes while rendering Textile markup" do

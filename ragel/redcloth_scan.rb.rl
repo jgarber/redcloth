@@ -11,6 +11,7 @@
   include redcloth_common "redcloth_common.rb.rl";
 
   action extend { @extend = @regs[:type] }
+  action allow_raw_code { !@textile_doc.filter_html || code_end_in_pre? }
 
   include redcloth_scan "redcloth_scan.rl";
 
@@ -84,6 +85,18 @@ module RedCloth
 
   class BaseScanner
     def has_terminator?(delimiter)
+      !next_terminator(delimiter).nil?
+    end
+
+    def code_end_in_pre?
+      code_end = next_terminator("</code>")
+      return false unless code_end
+
+      pre_end = next_terminator("</pre>")
+      pre_end.nil? || code_end < pre_end
+    end
+
+    def next_terminator(delimiter)
       if @segment_end.nil? || @p > @segment_end
         @segment_start = @p
         @segment_end = @data.index("\0", @p) || @data.length
@@ -96,7 +109,7 @@ module RedCloth
         match = @segment.index(delimiter, offset)
         @terminators[delimiter] = [match, (match || @segment.length) + 1]
       end
-      match && offset <= match
+      match if match && offset <= match
     end
 
     def SVG_BEGIN()

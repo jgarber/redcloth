@@ -282,3 +282,11 @@ html: |-
 name: image path beginning with an exclamation mark
 in: '!!relative.png!'
 html: '<p><img src="!relative.png" alt="" /></p>'
+---
+name: keeps punctuation inside bracketed image URLs and resumes after the bracket
+in: "[!a!:b*] and [!a!:b?]."
+html: "<p><a href=\"b*\"><img src=\"a\" alt=\"\" /></a> and <a href=\"b?\"><img src=\"a\" alt=\"\" /></a>.</p>"
+---
+name: resolves aliases for bracketed images
+in: "[!a!:site]\n\n[site]https://example.com"
+html: "<p><a href=\"https://example.com\"><img src=\"a\" alt=\"\" /></a></p>"

@@ -1,0 +1,9 @@
+bc.. # Output "I love Ruby"
+say = "I love Ruby"
+puts say
+
+# Output "I *LOVE* RUBY"
+say['love'] = "*love*"
+puts say.upcase
+
+p. And that is how you do it.
