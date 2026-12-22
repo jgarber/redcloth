@@ -138,7 +138,7 @@
 
   code_tag := |*
     code_tag_end { CAT(block); fgoto main; };
-    default => esc_pre;
+    (utf8_character | default) => esc_pre;
   *|;
 
   svg_inline := |*
