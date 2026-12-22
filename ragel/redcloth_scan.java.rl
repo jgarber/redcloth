@@ -461,6 +461,7 @@ public class RedclothScanService implements BasicLibraryService {
   action extend { extend = get(regs, "type"); }
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
   action skip_pre_body { fexec(preEnd.afterMatch()); }
+  action embedded_div_enabled { self.callMethod(context, "embedded_div_enabled?").isTrue() }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";

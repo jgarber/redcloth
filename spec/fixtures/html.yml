@@ -350,3 +350,18 @@ html: "<hr class=\"clear\" />"
 name: accepts greater-than signs inside a closed quoted HTML attribute
 in: "<b title=\"left > right\">fine</b>"
 html: "<p><b title=\"left > right\">fine</b></p>"
+
+---
+name: closes the paragraph before a multiline div that starts after prose
+in: "It's before <div class='box'>\n  One\n  Two\n</div>\n <div>\n  Three\n  Four\n</div>\nAfter"
+html: "<p>It&#8217;s before</p>\n<div class='box'>\nOne\nTwo\n</div>\n<div>\nThree\nFour\n</div>\n<p>After</p>"
+
+---
+name: leaves a multiline div inside bracketed code escaped
+in: "Before [@ <div>\n  One\n  Two @]"
+html: "<p>Before <code> &lt;div&gt;\n  One\n  Two </code></p>"
+
+---
+name: leaves a multiline div inside HTML code escaped
+in: "Before <code> <div>\n  One\n  Two </code>"
+html: "<p>Before <code> &lt;div&gt;\n  One\n  Two </code></p>"

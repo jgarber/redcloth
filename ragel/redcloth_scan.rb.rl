@@ -13,6 +13,7 @@
   action extend { @extend = @regs[:type] }
   action has_pre_end { has_terminator?("</pre>") }
   action skip_pre_body { fexec(next_terminator("</pre>") + "</pre>".length); }
+  action embedded_div_enabled { @textile_doc.send(:embedded_div_enabled?) }
   action allow_raw_code { !@textile_doc.filter_html || code_end_in_pre? }
 
   include redcloth_scan "redcloth_scan.rl";
