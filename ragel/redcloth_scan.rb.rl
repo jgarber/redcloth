@@ -14,6 +14,11 @@
   action has_pre_end { has_terminator?("</pre>") }
   action skip_pre_body { fexec(next_terminator("</pre>") + "</pre>".length); }
   action embedded_div_enabled { @textile_doc.send(:embedded_div_enabled?) }
+  action check_block_extension {
+    if @extend && !@textile_doc.send(:formatter_methods).include?(@extend.intern)
+      @extend = nil
+    end
+  }
   action allow_raw_code { !@textile_doc.filter_html || code_end_in_pre? }
 
   include redcloth_scan "redcloth_scan.rl";

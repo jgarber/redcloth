@@ -466,6 +466,14 @@ public class RedclothScanService implements BasicLibraryService {
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
   action skip_pre_body { fexec(preEnd.afterMatch()); }
   action embedded_div_enabled { self.callMethod(context, "embedded_div_enabled?").isTrue() }
+  action check_block_extension {
+    if (!extend.isNil()) {
+      RubyArray<?> methods = (RubyArray<?>) self.callMethod(context, "formatter_methods");
+      if (!methods.includes(context, extend.convertToString().intern(context))) {
+        extend = context.nil;
+      }
+    }
+  }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";
