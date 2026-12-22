@@ -2,7 +2,6 @@
 
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
-* Keep separately parenthesized phrases in their own emphasis spans. [Robert Kolanko]
 * Keep separate emphasis spans from merging across parentheses, brackets, and sentence punctuation. [Robert Kolanko]
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
