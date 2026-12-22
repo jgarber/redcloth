@@ -20,15 +20,15 @@ Gem::Specification.new do |s|
   if s.respond_to?(:metadata=)
     s.metadata = {
       "bug_tracker_uri" => "https://github.com/jgarber/redcloth/issues",
-      "changelog_uri" => "https://github.com/jgarber/redcloth/blob/master/CHANGELOG",
+      "changelog_uri" => "https://github.com/jgarber/redcloth/blob/master/CHANGELOG.rdoc",
       "source_code_uri" => "https://github.com/jgarber/redcloth"
     }
   end
 
-  s.files            = Dir['.gemtest', '.rspec', 'CHANGELOG', 'LICENSE.txt', 'Gemfile', 'README.textile', 'Rakefile', 'doc/**/*', 'bin/**/*', 'lib/**/*', 'redcloth.gemspec', 'spec/**/*', 'tasks/**/*']
+  s.files            = Dir['.gemtest', '.rspec', 'CHANGELOG.rdoc', 'LICENSE.txt', 'Gemfile', 'README.textile', 'Rakefile', 'doc/**/*', 'bin/**/*', 'lib/**/*', 'redcloth.gemspec', 'spec/**/*', 'tasks/**/*']
   s.test_files       = Dir['spec/**/*']
   s.executables      = ['redcloth']
-  s.extra_rdoc_files = ["LICENSE.txt", "CHANGELOG"]
+  s.extra_rdoc_files = ["LICENSE.txt", "CHANGELOG.rdoc"]
   s.rdoc_options     = ["--charset=UTF-8", "--line-numbers", "--inline-source", "--title", "RedCloth"]
   s.require_paths   += ["lib/case_sensitive_require", "ext"]
 

@@ -1,14 +1,14 @@
 module RedCloth
   module VERSION
     MAJOR = 4
-    MINOR = 3
-    TINY  = 4
-#    RELEASE_CANDIDATE = 0
+    MINOR = 4
+    TINY  = 0
+    PRERELEASE = 'pre.1'
 
-    STRING = [MAJOR, MINOR, TINY].compact.join('.')
-    TAG = "REL_#{[MAJOR, MINOR, TINY].compact.join('_')}".upcase.gsub(/\.|-/, '_')
-    FULL_VERSION = "#{[MAJOR, MINOR, TINY].compact.join('.')}"
-    
+    STRING = [MAJOR, MINOR, TINY, PRERELEASE].compact.join('.')
+    TAG = "REL_#{STRING}".upcase.gsub(/\.|-/, '_')
+    FULL_VERSION = STRING
+
     class << self
       def to_s
         STRING
