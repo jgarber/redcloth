@@ -1,5 +1,6 @@
 == Unreleased
 
+* Make ERB helpers opt-in and provide a separate extension for the <tt>t</tt> alias. [Helio Cola]
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]

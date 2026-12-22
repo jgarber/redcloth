@@ -46,4 +46,10 @@ Gem::Specification.new do |s|
   s.add_development_dependency('rspec', '~> 3.12')
   s.add_development_dependency('diff-lcs', '~> 1.5')
 
+  s.post_install_message = %q{
+    ERB helpers are opt-in. Require redcloth/erb_extension for textilize
+    or redcloth/erb_alias_extension for textilize and t.
+    See https://github.com/jgarber/redcloth#erb-helpers
+  }
+
 end
