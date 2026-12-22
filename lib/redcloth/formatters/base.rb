@@ -24,6 +24,11 @@ module RedCloth::Formatters
     
   private
     
+    ALIGNMENT_ATTRIBUTES = [:float, :"text-align", :"vertical-align"].freeze
+    PADDING_ATTRIBUTES = [:"padding-right", :"padding-left"].freeze
+    HTML_ATTRIBUTES = [:style, :class, :lang, :id, :colspan, :rowspan, :title, :start, :align].freeze
+    private_constant :ALIGNMENT_ATTRIBUTES, :PADDING_ATTRIBUTES, :HTML_ATTRIBUTES
+
     def pba(opts)
       opts.delete(:style) if filter_styles
       opts.delete(:class) if filter_classes
@@ -32,13 +37,13 @@ module RedCloth::Formatters
       atts = ''.dup
       opts[:"text-align"] = opts.delete(:align)
       opts[:style] += ';' if opts[:style] && (opts[:style][-1..-1] != ';')
-      [:float, :"text-align", :"vertical-align"].each do |a|
+      ALIGNMENT_ATTRIBUTES.each do |a|
         opts[:style] = "#{a}:#{opts[a]};#{opts[:style]}" if opts[a]
       end
-      [:"padding-right", :"padding-left"].each do |a|
+      PADDING_ATTRIBUTES.each do |a|
         opts[:style] = "#{a}:#{opts[a]}em;#{opts[:style]}" if opts[a]
       end
-      [:style, :class, :lang, :id, :colspan, :rowspan, :title, :start, :align].each do |a|
+      HTML_ATTRIBUTES.each do |a|
         atts << " #{a}=\"#{ html_esc(opts[a].to_s, :html_escape_attributes) }\"" if opts[a]
       end
       atts
@@ -57,7 +62,7 @@ module RedCloth::Formatters
     end
     
     def formatter_methods
-      singleton_methods.map! {|method| method.to_sym }
+      singleton_methods
     end
 
   end

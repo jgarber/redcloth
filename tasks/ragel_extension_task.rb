@@ -1,7 +1,12 @@
+require 'open3'
+
 module Rake
   module RagelGenerationTasks
     RAGEL_INCLUDE_PATTERN = /include \w+ "([^"]+)";/
-    RAGEL_VERSION_COMMAND = "ragel -v"
+    RAGEL_COMPILERS = {
+      'c' => ['ragel', '-F0'],
+      'java' => ['ragel-java', '-F0']
+    }.freeze
     
     attr_writer :rl_dir
     attr_writer :machines
@@ -32,32 +37,37 @@ module Rake
       task :ragel => source_files
 
       machines.each do |machine|
-        file target(machine) => ragel_sources(machine) do
+        file target(machine) => ragel_sources(machine) + ragel_build_files do
           mkdir_p(File.dirname(target(machine))) unless File.directory?(File.dirname(target(machine)))
           ensure_ragel_version
-          sh "ragel #{flags} #{lang_ragel(machine)} -I ragel -o #{target(machine)}"
+          generate_scanner(machine)
         end
         
         file extconf => [target(machine)] if lang == 'c'
       end
     end
 
+    def ragel_build_files
+      [__FILE__]
+    end
+
+    def generate_scanner(machine, output = target(machine))
+      sh(*RAGEL_COMPILERS.fetch(lang), '-I', rl_dir, '-o', output, lang_ragel(machine))
+    end
+
     def target(machine)
       {
         'scan' => {
           'c'    => "#{@ext_dir}/redcloth_scan.c",
-          'java' => "#{@ext_dir}/RedclothScanService.java",
-          'rb'   => "#{@ext_dir}/redcloth_scan.rb"
+          'java' => "#{@ext_dir}/RedclothScanService.java"
         },
         'inline' => {
           'c'    => "#{@ext_dir}/redcloth_inline.c",
-          'java' => "#{@ext_dir}/RedclothInline.java",
-          'rb'   => "#{@ext_dir}/redcloth_inline.rb"
+          'java' => "#{@ext_dir}/RedclothInline.java"
         },
         'attributes' => {
           'c'    => "#{@ext_dir}/redcloth_attributes.c",
-          'java' => "#{@ext_dir}/RedclothAttributes.java",
-          'rb'   => "#{@ext_dir}/redcloth_attributes.rb"
+          'java' => "#{@ext_dir}/RedclothAttributes.java"
         }
       }[machine][lang]
     end
@@ -84,33 +94,19 @@ module Rake
       end
     end
 
-    def flags
-      code_style_flag = preferred_code_style ? " -" + preferred_code_style : ""
-      "-#{host_language_flag}#{code_style_flag}"
-    end
-
-    def host_language_flag
-      {
-        'c'      => 'C',
-        'java'   => 'J',
-        'rb'     => 'R'
-      }[lang]
-    end
-
-    def preferred_code_style
-      {
-        'c'      => 'T0',
-        'rb'     => 'F1'
-      }[lang]
-    end
-
     def ensure_ragel_version
-      @ragel_v ||= `ragel -v`[/(version )(\S*)/,2].split('.').map{|s| s.to_i}
-      raise unless @ragel_v[0] > 6 || (@ragel_v[0] == 6 && @ragel_v[1] >= 3)
-    rescue
-      STDERR.puts "Ragel 6.3 or greater is required."
-      exit(1)
+      return if @ragel_version_checked
+
+      compiler = RAGEL_COMPILERS.fetch(lang).first
+      output, status = Open3.capture2e(compiler, '-v')
+      version = output[/\bversion (\d+\.\d+(?:\.\d+)?)/i, 1]
+      requirement = Gem::Requirement.new('~> 7.1')
+      unless status.success? && version && requirement.satisfied_by?(Gem::Version.new(version))
+        abort "Ragel 7.1 or later in the 7.x series is required (#{compiler}). Found: #{output.strip}"
+      end
+      @ragel_version_checked = true
+    rescue Errno::ENOENT
+      abort "Ragel 7.1 or later in the 7.x series is required. Install #{compiler} and add it to PATH."
     end
-    
   end
 end

@@ -17,10 +17,29 @@ jobs:
   changes:
     uses: ./.github/workflows/changes.yml
 
-  specs:
+  generate-c:
     needs: changes
     if: needs.changes.outputs.tests == 'true'
+    name: Generate C scanner with Ragel 7
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - uses: ./.github/actions/setup-ragel
+      - run: bundle exec rake ragel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: c-scanner-sources
+          path: ext/redcloth_scan/redcloth_*.c
+          if-no-files-found: error
+
+  specs:
     name: Specs (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
+    needs: generate-c
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -31,13 +50,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby-pkgs@v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-          apt-get: _update_ ragel
-          brew: ragel
-          mingw: ragel
+      - uses: actions/download-artifact@v8
+        with:
+          name: c-scanner-sources
+          path: ext/redcloth_scan
+
+      - name: Mark the generated sources newer than the checkout
+        shell: ruby {0}
+        run: |
+          require 'fileutils'
+          FileUtils.touch(Dir['ext/redcloth_scan/redcloth_*.c'])
 
       - name: Compile native extension and run specs
         run: bundle exec rake spec
@@ -55,11 +81,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: ruby/setup-ruby-pkgs@v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: jruby-10.1
           bundler-cache: true
-          apt-get: _update_ ragel
+      - uses: ./.github/actions/setup-ragel
 
       - name: Compile Java scanner and run specs
         run: bundle exec rake spec

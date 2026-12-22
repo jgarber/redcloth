@@ -27,7 +27,7 @@ redcloth_attribute_parser(int machine, VALUE self, char *p, char *pe)
   int cs, act;
   char *ts = 0, *te = 0, *reg = 0, *bck = NULL, *attr_reg = NULL, *eof = NULL;
   VALUE regs = rb_hash_new();
-  VALUE attr_regs = rb_hash_new();
+  VALUE attr_regs = Qnil;
 
   %% write init;
 

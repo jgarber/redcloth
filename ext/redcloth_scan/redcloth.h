@@ -69,7 +69,7 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
 }
 
 /* parser macros */
-#define CLEAR_REGS()   regs = rb_hash_new(); attr_regs = rb_hash_new();
+#define CLEAR_REGS()   regs = rb_hash_new(); attr_regs = Qnil;
 #define RESET_REG()    reg = NULL
 #define MARK()         reg = p;
 #define MARK_B()       bck = p;
@@ -115,16 +115,17 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
 #define ADD_BLOCKCODE()    rb_str_append(html, red_blockcode(self, regs, block)); CLEAR(block); CLEAR_REGS()
 #define ADD_EXTENDED_BLOCKCODE()    rb_str_append(html, red_blockcode(self, regs, block)); CLEAR(block);
 #define ASET(T, V)     rb_hash_aset(regs, ID2SYM(rb_intern(T)), STR_NEW2(V));
-#define ATTR_SET(T, V) rb_hash_aset(attr_regs, ID2SYM(rb_intern(T)), STR_NEW2(V));
-#define ATTR_INC(T)        red_inc(attr_regs, ID2SYM(rb_intern(T)));
+#define ATTR_REGS() (NIL_P(attr_regs) ? (attr_regs = rb_hash_new()) : attr_regs)
+#define ATTR_SET(T, V) rb_hash_aset(ATTR_REGS(), ID2SYM(rb_intern(T)), STR_NEW2(V));
+#define ATTR_INC(T)        red_inc(ATTR_REGS(), ID2SYM(rb_intern(T)));
 #define INC(N)         N++;
 #define SET_ATTRIBUTES() \
   SET_ATTRIBUTE("class_buf", "class"); \
   SET_ATTRIBUTE("id_buf", "id"); \
   SET_ATTRIBUTE("lang_buf", "lang"); \
   SET_ATTRIBUTE("style_buf", "style"); \
-  rb_funcall(regs, rb_intern("merge!"), 1, attr_regs); \
-  attr_regs = rb_hash_new();
+  if (!NIL_P(attr_regs)) rb_funcall(regs, rb_intern("merge!"), 1, attr_regs); \
+  attr_regs = Qnil;
 #define SET_ATTRIBUTE(B, A) \
   if (rb_hash_aref(regs, ID2SYM(rb_intern(B))) != Qnil) rb_hash_aset(regs, ID2SYM(rb_intern(A)), rb_hash_aref(regs, ID2SYM(rb_intern(B))));
 #define TRANSFORM(T) \
@@ -154,10 +155,10 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
 #define STORE_ATTR(T)  \
   if (p > attr_reg && attr_reg >= ts) { \
     VALUE str = STR_NEW(attr_reg, p-attr_reg); \
-    rb_hash_aset(attr_regs, ID2SYM(rb_intern(T)), str); \
+    rb_hash_aset(ATTR_REGS(), ID2SYM(rb_intern(T)), str); \
     /*printf("STORE_B(" T ") '%s' (p:'%s' reg:'%s')\n", RSTRING_PTR(str), p, reg);*/  \
   } else { \
-    rb_hash_aset(attr_regs, ID2SYM(rb_intern(T)), Qnil); \
+    rb_hash_aset(ATTR_REGS(), ID2SYM(rb_intern(T)), Qnil); \
   }
 
 /* Count parentheses only once, when the trailing punctuation reaches a ')'. */

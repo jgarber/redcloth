@@ -33,6 +33,15 @@ describe "custom tags" do
     expect(r.to_html).to eq(html)
   end
 
+  it "uses custom entity handlers between ordinary text runs" do
+    doc = RedCloth.new("before & middle & after")
+    def doc.amp(_options)
+      "[amp]"
+    end
+
+    expect(doc.to_html).to eq("<p>before [amp] middle [amp] after</p>")
+  end
+
   it "should fall back if custom tag isn't defined" do
     r = RedCloth.new %Q/fig()>[no]{color:red}. 1.1 | img.jpg/
     

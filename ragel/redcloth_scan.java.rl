@@ -71,7 +71,9 @@ public class RedclothScanService implements BasicLibraryService {
     final byte[] data;
     final int orig_p = 0;
     final int pe;
-    final int eof = -1;
+    // The scanners use a NUL sentinel. Ragel 7 also checks eof before
+    // advancing p, which can be -1 after rewinding to the first byte.
+    final int eof = Integer.MIN_VALUE;
     final Terminator notextileEnd = new Terminator("</notextile>");
 
     int p, cs, act, nest;
@@ -458,9 +460,14 @@ public class RedclothScanService implements BasicLibraryService {
   getkey (data[p] & 0xff);
   include redcloth_common "redcloth_common.java.rl";
 
+  action cat_text { CAT(block); }
   action extend { extend = get(regs, "type"); }
   action has_pre_end { preEnd.hasMatch(data, p, pe) }
-  action skip_pre_body { fexec(preEnd.afterMatch()); }
+  action skip_pre_body {
+    // Ragel 7's Java backend requires the fexec target as a local value.
+    int afterPre = preEnd.afterMatch();
+    fexec afterPre;
+  }
   action allow_raw_code { !self.callMethod(context, "filter_html").isTrue() || codeEndInPre() }
 
   include redcloth_scan "redcloth_scan.rl";
