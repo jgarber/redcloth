@@ -49,32 +49,47 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
       - name: Install Ragel
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: brew install ragel
 
+      # Separate checkouts keep the generated Gemfile.lock and build files local to each Ruby.
+      - uses: actions/checkout@v4
+        with:
+          path: ruby-3.3
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
           bundler-cache: true
+          working-directory: ruby-3.3
       - name: Compile native extension and run specs (Ruby 3.3)
-        run: bundle exec rake clobber spec
+        working-directory: ruby-3.3
+        run: bundle exec rake spec
 
+      - uses: actions/checkout@v4
+        with:
+          path: ruby-3.4
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
           bundler-cache: true
+          working-directory: ruby-3.4
       - name: Compile native extension and run specs (Ruby 3.4)
-        run: bundle exec rake clobber spec
+        working-directory: ruby-3.4
+        run: bundle exec rake spec
 
+      - uses: actions/checkout@v4
+        with:
+          path: ruby-4.0
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.0'
           bundler-cache: true
+          working-directory: ruby-4.0
       - name: Compile native extension and run specs (Ruby 4.0)
-        run: bundle exec rake clobber spec
+        working-directory: ruby-4.0
+        run: bundle exec rake spec
 
   specs-jruby:
     needs: changes
