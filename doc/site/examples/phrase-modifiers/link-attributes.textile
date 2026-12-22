@@ -1,1 +1,1 @@
-"(my-class). This is a link with class":http://redcloth.org
+"(my-class). This is a link with class":https://jgarber.github.io/redcloth/

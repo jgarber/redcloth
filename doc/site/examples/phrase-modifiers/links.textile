@@ -1,1 +1,1 @@
-Learn more "about the company":/about and our "board of directors":../about#board.
+Read the "introduction":../ and "try RedCloth":../#try-redcloth.

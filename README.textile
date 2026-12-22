@@ -1,8 +1,10 @@
 h1. RedCloth - Textile parser for Ruby
 
+bq. :warning: *ERB deprecation notice.* Automatic loading of @textilize@ and its @t@ alias is deprecated. If your ERB templates use either helper, add @require 'redcloth/erb_extension'@ before rendering them. See the "ERB helpers":#erb-helpers section.
+
 * "GitHub repository":https://github.com/jgarber/redcloth
 * "API reference":https://gemdocs.org/gems/RedCloth/latest/
-* "Textile formatting reference":https://jgarber.github.io/redcloth/textile/
+* "Textile formatting reference":https://jgarber.github.io/redcloth/
 * Maintainer: "Helio Cola":https://github.com/heliocola
 * License: MIT
 
@@ -78,7 +80,7 @@ h2. What is Textile?
 
 Textile is a simple formatting style for text documents, loosely based on some HTML conventions.
 
-See the "Textile Reference Manual for RedCloth":https://jgarber.github.io/redcloth/textile/ for syntax and rendered examples.
+See the "Textile Reference Manual for RedCloth":https://jgarber.github.io/redcloth/ for syntax and rendered examples.
 
 h2. Sample Textile Text
 
@@ -206,3 +208,56 @@ h3. Typography and layout
 * @:no_span_caps@ omits the spans normally added around capitalized words.
 * @:lite_mode@ renders inline markup only.
 * To suppress HTML line breaks for single newlines, set @doc.hard_breaks = false@.
+
+h2. Custom tags
+
+Define a method named after the block marker and extend the document with the module that defines it. RedCloth passes the rendered inline content as @options[:text]@, so Textile emphasis and links still work inside the block.
+
+bc. require "redcloth"
+module AsideTag
+  def aside(options)
+    "<aside>#{options[:text]}</aside>"
+  end
+end
+doc = RedCloth.new("aside. Read *this* first.")
+doc.extend(AsideTag)
+puts doc.to_html
+# => <aside>Read <strong>this</strong> first.</aside>
+
+See "the custom tag specs":spec/custom_tags_spec.rb for more examples.
+
+h2. Extending RedCloth
+
+h3. Customize HTML rendering
+
+Include @RedCloth::Formatters::HTML@ in a module, override the method for the element you need, and pass the module to @doc.to@. This example adds attributes to ordinary Textile links marked with the @external@ class. Calling @super@ lets RedCloth render and escape the link first.
+
+bc. require "redcloth"
+module ExternalLinkFormatter
+  include RedCloth::Formatters::HTML
+  def link(options)
+    html = super
+    return html unless options[:class].to_s.split.include?("external")
+    html.sub(/\A<a /, '<a rel="nofollow" target="_blank" ')
+  end
+end
+doc = RedCloth.new(%q{"(external)RedCloth":https://example.com})
+puts doc.to(ExternalLinkFormatter)
+# => <p><a rel="nofollow" target="_blank" href="https://example.com" class="external">RedCloth</a></p>
+
+h3. Preprocess Textile input
+
+Pass a rule name to @to_html@ to run a method before parsing. The method receives the document as a mutable string. This rule expands an application-specific placeholder into Textile.
+
+bc. require "redcloth"
+module ProductNameRule
+  def expand_product_name(text)
+    text.gsub!("{{product}}", "*RedCloth*")
+  end
+end
+doc = RedCloth.new("Try {{product}} today.")
+doc.extend(ProductNameRule)
+puts doc.to_html(:expand_product_name)
+# => <p>Try <strong>RedCloth</strong> today.</p>
+
+See "the extension spec":spec/extension_spec.rb for another preprocessing rule.
