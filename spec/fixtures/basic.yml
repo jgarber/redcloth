@@ -266,6 +266,14 @@ in: And then? She *fell*!
 html: <p>And then? She <strong>fell</strong>!</p>
 lite_mode_html: "And then? She <strong>fell</strong>!"
 ---
+name: apostrophes after strong and bold text
+in: "*Thompson*'s and **Jones**' books"
+html: "<p><strong>Thompson</strong>&#8217;s and <b>Jones</b>&#8217; books</p>"
+---
+name: a quoted phrase after a possessive on strong text
+in: "*Thompson*'s 'first book'"
+html: "<p><strong>Thompson</strong>&#8217;s &#8216;first book&#8217;</p>"
+---
 name: strong phrase beginning with a number
 desc: A strong phrase at the beginning of a line that begins with a number should not be recognized as a ul with a start value (no such thing)
 in: "*10 times as many*"
@@ -324,6 +332,10 @@ name: ins
 desc: Pluses around a passage indicate its insertion.
 in: You are a +pleasant+ child.
 html: <p>You are a <ins>pleasant</ins> child.</p>
+---
+name: apostrophe after inserted text
+in: "Read +Jones+’s and +Thompson+'s books"
+html: "<p>Read <ins>Jones</ins>’s and <ins>Thompson</ins>&#8217;s books</p>"
 --- 
 name: superscript
 desc: To superscript a phrase, surround with carets.
