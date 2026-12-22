@@ -16,6 +16,7 @@
   action starts_line {
     p == orig_p || data[p - 1] == '\r' || data[p - 1] == '\n' || data[p - 1] == '\f'
   }
+  action after_open_paren { p > orig_p && data[p - 1] == '(' }
   action starts_phrase {
     p == orig_p || data[p - 1] == '\r' || data[p - 1] == '\n' || data[p - 1] == '\f' || data[p - 1] == ' '
   }

@@ -259,6 +259,46 @@ desc: Emphasis to text is added by surrounding a phrase with underscores.  In HT
 in: I _believe_ every word.
 html: <p>I <em>believe</em> every word.</p>
 lite_mode_html: "I <em>believe</em> every word."
+---
+name: separate parenthesized emphasis on consecutive lines
+in: |-
+  (_a_)
+  (_b_)
+html: |-
+  <p>(<em>a</em>)<br />
+  (<em>b</em>)</p>
+---
+name: emphasis with an internal underscore
+in: "_one_two_"
+html: "<p><em>one_two</em></p>"
+---
+name: closing parenthesis inside emphasis
+in: "_(a_) rest_"
+html: "<p><em>(a_) rest</em></p>"
+---
+name: comma before parenthesized emphasis
+in: "_a_, then (_b_)"
+html: "<p><em>a</em>, then (<em>b</em>)</p>"
+---
+name: exclamation point before bracketed emphasis
+in: "_a_! [_b_]"
+html: "<p><em>a</em>! <em>b</em></p>"
+---
+name: punctuation without a space before parenthesized emphasis
+in: "_a_.,(_b_)"
+html: "<p><em>a</em>.,(<em>b</em>)</p>"
+---
+name: closing parenthesis and semicolon before emphasis
+in: "_a_); then (_b_)"
+html: "<p><em>a</em>); then (<em>b</em>)</p>"
+---
+name: separate bracketed emphasis with internal underscores
+in: "Use [_file_name_] and [_other_file_]"
+html: "<p>Use <em>file_name</em> and <em>other_file</em></p>"
+---
+name: punctuation inside explicitly bracketed emphasis
+in: "Use [_a_, then b_] now"
+html: "<p>Use <em>a_, then b</em> now</p>"
 --- 
 name: strong
 desc: Strength can be give to text by surrounding with asterisks.  In HTML, this strength appears as <strong>bold</strong>.
