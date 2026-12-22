@@ -2,11 +2,11 @@
 
 ## Fixing bugs
 
-Reproduce the report and trace the cause. Before calling the fix complete, look for the same failure in related syntax and inputs, including forms handled by separate rules. For example, if an apostrophe breaks emphasis, try it after italics, bold, strong, and other inline markup. Check punctuation, bracketed forms, and neighboring markup where relevant. Fix confirmed instances of the same bug and add regression tests for them.
+Reproduce the reported bug and trace its cause. Look for other ways users might encounter the same problem, including syntax handled by separate rules. For example, if an apostrophe after emphasis breaks the markup, try it after italics, bold, strong, and other inline markup. Check nearby punctuation, bracketed forms, and adjacent markup where relevant. Fix each confirmed instance and add regression tests.
 
-Use RedCloth's documentation, specs, and existing behavior to determine the expected result. When the expected Textile behavior is unclear, run the same input through other Textile implementations and use their output as evidence. A difference between implementations alone is insufficient grounds for a change.
+Use RedCloth’s documentation, specs, and existing behavior to determine the expected output. When the intent of the Textile syntax is unclear, try the same input in other Textile implementations. Use their output as evidence. A difference alone doesn’t justify changing RedCloth.
 
-RedCloth primarily keeps legacy Textile content working in existing applications. Preserve established syntax and output for unaffected inputs, including RedCloth-specific behavior that existing documents rely on. Correct demonstrated bugs and test nearby valid inputs when they could be affected by the fix.
+RedCloth’s primary job is to keep legacy Textile content working in existing applications. As you fix bugs, preserve established syntax and output for unaffected inputs, including RedCloth-specific behavior. Add tests for nearby valid inputs when the fix could change how they render.
 
 ## Changelog
 
