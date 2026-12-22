@@ -1,6 +1,7 @@
 == Unreleased
 
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
+* Load the ERB helpers <tt>textilize</tt> and <tt>t</tt> only when applications explicitly require <tt>redcloth/erb_extension</tt>. [Jason Garber]
 * Serve the Textile reference manual at the project site root and redirect existing chapter links to their new URLs. [Jason Garber]
 * Restore the Textile reference manual for RedCloth on GitHub Pages, with examples rendered by RedCloth and editable examples, including a Try RedCloth editor. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
