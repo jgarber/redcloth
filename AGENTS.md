@@ -1,5 +1,13 @@
 # RedCloth contributor instructions
 
+## Fixing bugs
+
+Reproduce the report and trace it to the rule or code path responsible. Before calling the fix complete, exercise nearby cases that use the same path. For an inline parsing bug, check other delimiters, adjacent punctuation, bracketed forms, and neighboring markup where relevant. Fix confirmed cases that share the cause and add regression tests for them.
+
+Use RedCloth's documentation, specs, and existing behavior to determine the expected result. When the expected Textile behavior is unclear, run the same input through other Textile implementations and use their output as evidence. A difference between implementations alone is insufficient grounds for a change.
+
+RedCloth primarily keeps legacy Textile content working in existing applications. Preserve established syntax and output for unaffected inputs, including RedCloth-specific behavior that existing documents rely on. Correct demonstrated bugs and test nearby valid inputs when they could be affected by the fix.
+
 ## Changelog
 
 Every pull request that changes behavior users can observe must include an entry in the `== Unreleased` section of `CHANGELOG`. This includes bug fixes, performance and security fixes, changes to rendering or public APIs, and changes to installation or supported platforms.
