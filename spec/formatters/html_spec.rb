@@ -120,6 +120,13 @@ describe "HTML with smart quotes disabled" do
       .to eq(%q{<p>She said "<strong>hello</strong>" and 'goodbye'. Don't go.</p>})
   end
 
+  it "keeps straight possessive apostrophes after emphasis" do
+    input = "_Chinatown_'s, _Jaws_'s"
+
+    expect(RedCloth.new(input, [:no_smart_quotes]).to_html)
+      .to eq("<p><em>Chinatown</em>'s, <em>Jaws</em>'s</p>")
+  end
+
   it "keeps an opening quote straight across a paragraph break" do
     input = "\"First paragraph.\n\nSecond paragraph."
 

@@ -4,6 +4,10 @@ in: 'This is an empty dictionary: @{}@'
 html: '<p>This is an empty dictionary: <code>{}</code></p>'
 latex: "This is an empty dictionary: \\verb@{}@\n\n"
 ---
+name: apostrophe after inline code
+in: "Use @printf@'s output"
+html: "<p>Use <code>printf</code>&#8217;s output</p>"
+---
 name: inline snip
 in: "The ```command``` is here."
 html:  "<p>The <pre><code>command</code></pre>\n is here.</p>"

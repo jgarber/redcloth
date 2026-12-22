@@ -53,14 +53,18 @@
     (space* cell_pre_code_prefix (">" when allow_raw_code_in_pre))? ;
   code_tag_start = code_tag_prefix (">" when allow_raw_code) ;
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
-  code = ("@" >X mtext >A %T :> "@") | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
+  inline_code = "@" >X mtext >A %T :> "@" ;
+  code = inline_code | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
   # A '<' outside an attribute value ends a malformed opening tag.
   script_attributes = ((default - [<>"']) | '"' (default - '"')* '"' | "'" (default - "'")* "'")* ;
   script_tag = ( "<scrip" ("t" when has_script_end) script_attributes ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
   strong = "["? "*" >X mtext >A %T :> "*" "]"? ;
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
-  emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
+  apostrophe = "'" | 0xe2 0x80 0x99 ;
+  following_apostrophe = apostrophe phrase? ;
+  apostrophe_boundary = "_" apostrophe alpha* [.,:;!?]+ (mspace | "(" | "[") ;
+  emtext = (mtext_excluding_underscore ("_" mtext_excluding_underscore)*) -- apostrophe_boundary ;
   em = "["? "_" >X emtext >A %T "_" "]"? ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
   # A change marker can wrap a literal span, but cannot close inside it.
@@ -149,6 +153,11 @@
     EOF { SVG_END_AT_EOF(); SVG_RENDER(block); fgoto main; };
   *|;
 
+  apostrophe_suffix := |*
+    following_apostrophe => esc;
+    any { fhold; fgoto main; };
+  *|;
+
   main := |*
     svg_open_tag { SVG_BEGIN(); fgoto svg_inline; };
     svg_empty_tag { SVG_BEGIN(); SVG_RENDER(block); };
@@ -160,6 +169,10 @@
     bracketed_link { PARSE_LINK_ATTR("name"); PASS(block, "name", "link"); };
     
     code { PASS_CODE(block, "text", "code"); };
+    inline_code following_apostrophe >B {
+      PASS_CODE(block, "text", "code");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
     pre_tag_start { RAW_PREFORMATTED(block); fgoto pre_tag; };
     code_tag_start { RAW_PREFORMATTED(block); fgoto code_tag; };
     # Consume the same opener when there is no closer to avoid retrying its suffix.
@@ -167,11 +180,31 @@
     notextile { INLINE(block, "notextile"); };
     strong { PARSE_ATTR("text"); PASS(block, "text", "strong"); };
     b { PARSE_ATTR("text"); PASS(block, "text", "b"); };
+    strong following_apostrophe >B {
+      PARSE_ATTR("text"); PASS(block, "text", "strong");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
+    b following_apostrophe >B {
+      PARSE_ATTR("text"); PASS(block, "text", "b");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
     em { PARSE_ATTR("text"); PASS(block, "text", "em"); };
     i { PARSE_ATTR("text"); PASS(block, "text", "i"); };
+    em following_apostrophe >B {
+      PARSE_ATTR("text"); PASS(block, "text", "em");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
+    i following_apostrophe >B {
+      PARSE_ATTR("text"); PASS(block, "text", "i");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
     del { PASS(block, "text", "del"); };
     del_phrase { PASS(block, "text", "del_phrase"); };
     ins { PARSE_ATTR("text"); PASS(block, "text", "ins"); };
+    ins following_apostrophe >B {
+      PARSE_ATTR("text"); PASS(block, "text", "ins");
+      fexec(bck); fgoto apostrophe_suffix;
+    };
     sup { PARSE_ATTR("text"); PASS(block, "text", "sup"); };
     sup_phrase { PARSE_ATTR("text"); PASS(block, "text", "sup_phrase"); };
     sub { PARSE_ATTR("text"); PASS(block, "text", "sub"); };
