@@ -26,11 +26,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby-pkgs@v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
           bundler-cache: true
-          apt-get: _update_ ragel
+      - uses: ./.github/actions/setup-ragel
       - name: Compile RedCloth
         run: bundle exec rake compile
       - uses: actions/setup-node@v4
