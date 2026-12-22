@@ -61,7 +61,16 @@
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
   emtext = mtext_excluding_underscore ("_" mtext_excluding_underscore)*;
-  em = "["? "_" >X emtext >A %T "_" "]"? ;
+  # Keep internal underscores, but stop at punctuation that separates phrases.
+  sentence_punctuation = [.,:;!?] ;
+  closing_bracket = ")" | "]" ;
+  em_boundary = "_" closing_bracket* sentence_punctuation (sentence_punctuation | closing_bracket)*
+    (mspace | "(" | "[") ;
+  em_phrase = emtext -- em_boundary ;
+  parenthesized_em = ("_" when after_open_paren) >X (em_phrase -- "_)") >A %T "_" ;
+  bracketed_em = "[_" >X (emtext -- "_]") >A %T "_" "]"? ;
+  em = (("_" when !after_open_paren) >X em_phrase >A %T "_" "]"?)
+    | parenthesized_em | bracketed_em ;
   i = "["? "__" >X emtext >A %T :>> ("__" "]"?) ;
   # A change marker can wrap a literal span, but cannot close inside it.
   ignore_opener = "=" ("=" when has_ignore_end) ;
