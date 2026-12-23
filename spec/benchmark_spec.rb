@@ -36,6 +36,52 @@ describe "Benchmarking", :type => :formatter do
     expect(elapsed).to be < 1.0
   end
 
+  {
+    "*" => ["*a ", 12_000],
+    "@" => ["@a ", 12_000],
+    "+" => ["+a ", 12_000],
+    "'" => ["'a ", 12_000],
+    "??" => ["??a ", 5_000],
+    "-" => ["-a a-x ", 5_000],
+    "^" => ["^a a^x ", 5_000],
+    "~" => ["~a a~x ", 5_000],
+    "%" => ["%a a%x ", 5_000],
+    "[-" => ["[-a ", 5_000],
+    "[^" => ["[^a ^x ", 5_000],
+    "[~" => ["[~a ~x ", 5_000],
+    "[%" => ["[%a %x ", 5_000]
+  }.each do |marker, (fragment, count)|
+    it "renders unmatched #{marker.inspect} phrase openers without rescanning the suffix", :parser_performance do
+      text = (fragment * count) + "end"
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      output = RedCloth.new("p. #{text}", [:filter_html]).to_html
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+      expect(output).to eq("<p>#{text.gsub("'", "&#8217;")}</p>")
+      expect(elapsed).to be < 1.0
+    end
+  end
+
+  it "ignores phrase closers beyond whitespace the phrase cannot cross", :parser_performance do
+    text = ("??a +b -c " * 5_000) + "\v end?? tail+ final-"
+    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    output = RedCloth.new("p. #{text}", [:filter_html]).to_html
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+    expect(output).to eq("<p>#{text}</p>")
+    expect(elapsed).to be < 1.0
+  end
+
+  it "ignores change phrase closers inside literal spans", :parser_performance do
+    text = "[-a +b " * 5_000
+    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    output = RedCloth.new("p. #{text}<notextile>literal-]</notextile> word==literal+==", [:filter_html]).to_html
+    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+
+    expect(output).to eq("<p>#{text}literal-] wordliteral+</p>")
+    expect(elapsed).to be < 1.0
+  end
+
   it "should not be too slow" do
     # puts "Benchmarking version #{version} compiled in #{platform}..."
     fixtures.each do |name, doc|

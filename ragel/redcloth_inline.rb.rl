@@ -12,6 +12,8 @@
   action has_comment_end { has_terminator?("-->") }
   action has_script_end { has_terminator?("</script>") }
   action has_bracketed_code_end { has_terminator?("@]") }
+  action has_phrase_end { has_phrase_end? }
+  action has_bracketed_phrase_end { has_phrase_end?(true) }
   action has_cell_pre_end { @table_cell && has_terminator?("</pre>") }
   action allow_raw_code { !@textile_doc.filter_html || has_terminator?("</code>") }
   action allow_raw_code_in_pre { !@textile_doc.filter_html || code_end_in_pre? }
@@ -20,6 +22,93 @@
 }%%
 module RedCloth
   class RedclothInline < BaseScanner
+    # The lookahead uses the same following characters as end_markup_phrase.
+    PHRASE_BOUNDARIES = %q{ !"#$%&',-./:;=?\^`|~[]()<} + "\n"
+    PHRASE_ENDS = Hash[%w{@ * + ' ? ^ ~ % -}.map do |marker|
+      closer = marker == "?" ? "??" : marker
+      following = "^~%-".include?(marker) ? "(?=[#{Regexp.escape(PHRASE_BOUNDARIES)}]|\\z)" : ""
+      [marker, Regexp.new("[^\\s]#{Regexp.escape(closer)}#{following}")]
+    end].freeze
+    BRACKETED_PHRASE_ENDS = Hash[%w{^ ~ % -}.map do |marker|
+      [marker, Regexp.new("[^\\s]#{Regexp.escape(marker + "]")}")]
+    end].freeze
+    PHRASE_BREAK = /[\v\f\r]|(?<![ \t\n])\n\n(?![ \t\n])/
+    RAW_LITERAL_OPEN = "<notextile>".freeze
+    RAW_LITERAL_CLOSE = "</notextile>".freeze
+    CHANGE_LITERAL_OPEN = %r{(?i:url)\([A-Za-z0-9'".\\/#?=+@_\-]+\)|<notextile>|==}
+
+    class PhraseEnds
+      def initialize(data, change)
+        @data = data
+        @change = change
+      end
+
+      def has_end?(pattern, position)
+        if !@end || position < @start || position >= @end
+          index_region(position)
+        end
+        # The pattern includes the final character of the body before the delimiter.
+        last = @last.fetch(pattern) { @last[pattern] = @region.rindex(pattern) }
+        last && @start + last > position
+      end
+
+      private
+
+      def index_region(start)
+        position = start + 1
+        limit = @data.index(PHRASE_BREAK, position)
+        literals = []
+        while @change
+          open = next_literal_open(position)
+          break if !open || (limit && open >= limit)
+
+          close = after_literal(open, limit)
+          literals << [open, close] if close
+          position = close || open + 1
+          # A raw literal can cross a break that ends an ordinary phrase.
+          limit = @data.index(PHRASE_BREAK, position) if limit && position > limit
+        end
+        @start = start
+        @end = limit || @data.length
+        # Preserve the characters just outside each body and the character
+        # following the region for the end_markup_phrase check.
+        @region = @data[start..@end]
+        literals.each do |open, close|
+          @region[(open - start + 1)...(close - start - 1)] = "x" * (close - open - 2)
+        end
+        @last = {}
+      end
+
+      def next_literal_open(position)
+        if !@literal_from || position < @literal_from || (@literal_open && position > @literal_open)
+          @literal_from = position
+          match = CHANGE_LITERAL_OPEN.match(@data, position)
+          while match && match[0].start_with?("u", "U")
+            match = CHANGE_LITERAL_OPEN.match(@data, match.end(0))
+          end
+          @literal_open = match&.begin(0)
+        end
+        @literal_open
+      end
+
+      def after_literal(open, limit)
+        if @data[open] == "<"
+          after_open = open + RAW_LITERAL_OPEN.length
+          @last_literal_end ||= @data.rindex(RAW_LITERAL_CLOSE) || -1
+          return if after_open > @last_literal_end
+
+          @data.index(RAW_LITERAL_CLOSE, after_open) + RAW_LITERAL_CLOSE.length
+        else
+          body = open + 2
+          first = @data[body]
+          return if !first || first.match?(/\s/)
+
+          close = @data.index("==", body + 1)
+          close + 2 if close && (!limit || close + 2 <= limit) && !@data[close - 1].match?(/\s/)
+        end
+      end
+    end
+
     def self.redcloth_inline2(textile_doc, data, refs, table_cell = false)
       self.new.redcloth_inline(textile_doc, data, refs, table_cell)
     end
@@ -30,6 +119,25 @@ module RedCloth
 
       closer = next_terminator("==", @p + 2)
       closer && !@data[closer - 1].match?(/[ \t-\r]/)
+    end
+
+    def has_phrase_end?(bracketed = false)
+      marker = @data[@p]
+      pattern = (bracketed ? BRACKETED_PHRASE_ENDS : PHRASE_ENDS)[marker]
+      return false unless pattern
+
+      if !@phrase_source_end || @p >= @phrase_source_end
+        @phrase_source_start = @p
+        @phrase_source_end = @data.index("\0", @p) || @data.length
+        @phrase_source = @data[@p...@phrase_source_end]
+        @phrase_ends = @change_ends = nil
+      end
+      ends = if marker == "+" || marker == "-"
+        @change_ends ||= PhraseEnds.new(@phrase_source, true)
+      else
+        @phrase_ends ||= PhraseEnds.new(@phrase_source, false)
+      end
+      ends.has_end?(pattern, @p - @phrase_source_start)
     end
 
     def red_parse_attr(regs, ref)

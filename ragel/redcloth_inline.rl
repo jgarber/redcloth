@@ -53,12 +53,12 @@
     (space* cell_pre_code_prefix (">" when allow_raw_code_in_pre))? ;
   code_tag_start = code_tag_prefix (">" when allow_raw_code) ;
   end_markup_phrase = (" " | PUNCT | EOF | LF) @{ fhold; };
-  inline_code = "@" >X mtext >A %T :> "@" ;
+  inline_code = ("@" when has_phrase_end) >X mtext >A %T :> "@" ;
   code = inline_code | (("[" ("@" when has_bracketed_code_end)) >X default+ >A %T :>> "@]") ;
   # A '<' outside an attribute value ends a malformed opening tag.
   script_attributes = ((default - [<>"']) | '"' (default - '"')* '"' | "'" (default - "'")* "'")* ;
   script_tag = ( "<scrip" ("t" when has_script_end) script_attributes ">" (default+ -- "</script>") "</script>" LF? ) >X >A %T ;
-  strong = "["? "*" >X mtext >A %T :> "*" "]"? ;
+  strong = "["? ("*" when has_phrase_end) >X mtext >A %T :> "*" "]"? ;
   b = "["? "**" >X mtext >A %T :> "**" "]"? ;
   mtext_excluding_underscore = mtext -- "_" ;
   apostrophe = "'" | 0xe2 0x80 0x99 ;
@@ -83,22 +83,23 @@
   change_word = chars -- literal_opener ;
   change_chunk = change_word | (change_word? literal_span (change_word? literal_span)* change_word?) ;
   change_text = change_chunk (mspace change_chunk)* ;
-  del = "[-" >X C change_text >A %T :>> "-]" ;
+  del = ("[" ("-" when has_bracketed_phrase_end)) >X C change_text >A %T :>> "-]" ;
   emdash_parenthetical_phrase_with_spaces = " -- " mtext " -- " ;
-  del_phrase = (( " " >A %{ STORE("beginning_space"); } "-" | "-" when starts_line) >X C change_text >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
-  ins = "["? "+" >X change_text >A %T :> "+" "]"? ;
-  sup = "[^" >X mtext >A %T :> "^]" ;
-  sup_phrase = ( "^" when starts_phrase) >X ( mtext ) >A %T :>> ( "^" end_markup_phrase ) ;
-  sub = "[~" >X mtext >A %T :> "~]" ;
-  sub_phrase = ( "~" when starts_phrase) >X ( mtext ) >A %T :>> ( "~" end_markup_phrase ) ;
-  span = "[%" >X mtext >A %T :> "%]" ;
-  span_phrase = (("%" when starts_phrase) >X ( mtext ) >A %T :>> ( "%" end_markup_phrase )) ;
-  cite = "["? "??" >X mtext >A >ATTR :>> ("?" @T ( "?" | "?" @{ STORE_ATTR("text"); } "?" %SET_ATTR ))  "]"? ;
+  del_opener = "-" when has_phrase_end ;
+  del_phrase = (( " " >A %{ STORE("beginning_space"); } del_opener | del_opener when starts_line) >X C change_text >A %T :>> ( "-" end_markup_phrase )) - emdash_parenthetical_phrase_with_spaces ;
+  ins = "["? ("+" when has_phrase_end) >X change_text >A %T :> "+" "]"? ;
+  sup = ("[" ("^" when has_bracketed_phrase_end)) >X mtext >A %T :> "^]" ;
+  sup_phrase = ( "^" when starts_phrase when has_phrase_end) >X ( mtext ) >A %T :>> ( "^" end_markup_phrase ) ;
+  sub = ("[" ("~" when has_bracketed_phrase_end)) >X mtext >A %T :> "~]" ;
+  sub_phrase = ( "~" when starts_phrase when has_phrase_end) >X ( mtext ) >A %T :>> ( "~" end_markup_phrase ) ;
+  span = ("[" ("%" when has_bracketed_phrase_end)) >X mtext >A %T :> "%]" ;
+  span_phrase = (("%" when starts_phrase when has_phrase_end) >X ( mtext ) >A %T :>> ( "%" end_markup_phrase )) ;
+  cite = "["? ("?" ("?" when has_phrase_end)) >X mtext >A >ATTR :>> ("?" @T ( "?" | "?" @{ STORE_ATTR("text"); } "?" %SET_ATTR ))  "]"? ;
   ignore = "["? "==" >X %A mtext %T :> "==" "]"? ;
   snip = "["? "```" >X %A mtext %T :> "```" "]"? ;
   
   # quotes
-  quote1 = "'" >X %A mtext %T :> "'" ;
+  quote1 = ("'" when has_phrase_end) >X %A mtext %T :> "'" ;
   non_quote_chars_or_link = (chars -- '"') | link_noquotes_noactions ;
   mtext_inside_quotes = ( non_quote_chars_or_link (mspace non_quote_chars_or_link)* ) ;
   html_tag_up_to_attribute_quote = "<" Name space+ NameAttr space* "=" space* ;

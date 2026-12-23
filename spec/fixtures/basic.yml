@@ -1103,3 +1103,39 @@ html: "<p>Müller 😀 <strong>lives</strong> in 東京</p>"
 name: unrecognized extended block marker
 in: "A.. \n\nB\n\nC"
 html: "<p>A.. </p>\n<p>B</p>\n<p>C</p>"
+---
+name: inline phrases with earlier unmatched marker positions
+in: |-
+  p. *early *later finish*'s, @early @later finish@'s, and ??early ??later finish??.
+html: |-
+  <p><strong>early *later finish</strong>&#8217;s, <code>early @later finish</code>&#8217;s, and <cite>early ??later finish</cite>.</p>
+---
+name: unbracketed phrases require punctuation or space after the closer
+in: |-
+  p. ^a a^x finish^, ~a a~x finish~. %a a%x finish%; -a a-x finish-.
+html: |-
+  <p><sup>a a^x finish</sup>, <sub>a a~x finish</sub>. <span>a a%x finish</span>; <del>a a-x finish</del>.</p>
+---
+name: bracketed phrases require the closing bracket
+in: |-
+  p. [^only ^inside end^] [~only ~inside end~] [%only %inside end%] [-removed -inside end-]
+html: |-
+  <p><sup>only ^inside end</sup> <sub>only ~inside end</sub> <span>only %inside end</span> <del>removed -inside end</del></p>
+---
+name: change phrases can cross whitespace inside raw literal spans
+in: "p. +w <notextile>one\u000Btwo</notextile> final+ and [-w <notextile>one\u000Ctwo</notextile> final-]"
+html: "<p><ins>w one\u000Btwo final</ins> and <del>w one\u000Ctwo final</del></p>"
+---
+name: change phrases with equal signs in URL attributes
+in: |-
+  p. -{background:url(x==foo)}a==later-.
+html: |-
+  <p><del>a==later</del>.</p>
+---
+name: an unmatched change opener leaves a subsequent literal span intact
+in: |-
+  p. [-x <notextile>*literal*</notextile><notextile>unfinished
+html: |-
+  <p>[-x *literal*<notextile>unfinished</p>
+filtered_html: |-
+  <p>[-x *literal*&lt;notextile&gt;unfinished</p>

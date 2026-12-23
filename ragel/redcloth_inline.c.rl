@@ -5,8 +5,120 @@
  */
 #define RSTRING_NOT_MODIFIED
 #include <ctype.h>
+#include <limits.h>
 #include <ruby.h>
 #include "redcloth.h"
+
+enum { PHRASE_MARKER_SLOTS = 10 };
+static const unsigned char phrase_slots[UCHAR_MAX + 1] = {
+  ['@'] = 1, ['*'] = 2, ['+'] = 3, ['\''] = 4, ['?'] = 5,
+  ['^'] = 6, ['~'] = 7, ['%'] = 8, ['-'] = 9
+};
+
+struct redcloth_phrase_ends {
+  const char *start;
+  const char *end;
+  const char *source_end;
+  const char *no_literal_end_from;
+  const char *last[2][PHRASE_MARKER_SLOTS];
+};
+
+static int
+phrase_space(char byte)
+{
+  return byte == ' ' || (byte >= '\t' && byte <= '\r');
+}
+
+/* mspace permits spaces, tabs, and line feeds, except a run of exactly
+ * two line feeds. */
+static int
+phrase_break(const char *cursor, const char *start, const char *end)
+{
+  return *cursor == '\v' || *cursor == '\f' || *cursor == '\r' ||
+    (*cursor == '\n' && end - cursor >= 2 && cursor[1] == '\n' &&
+     (cursor == start || !phrase_space(cursor[-1])) &&
+     (cursor + 2 == end || !phrase_space(cursor[2])));
+}
+
+static const char *
+inline_literal_end(const char *start, const char *end)
+{
+  if (end - start < 5 || start[1] != '=' || phrase_space(start[2])) return NULL;
+  const char *body = start + 2;
+  const char *close = strstr(body + 1, "==");
+  if (!close || phrase_space(close[-1])) return NULL;
+  for (const char *cursor = body; cursor < close; ++cursor) {
+    if (phrase_break(cursor, body, end)) return NULL;
+  }
+  return close + 2;
+}
+
+static const char *
+index_phrase_ends(struct redcloth_phrase_ends *ends, const char *start, int change)
+{
+  const char *end = ends->source_end;
+  int in_style_url = 0;
+  for (const char *cursor = start + 1; cursor < end; ++cursor) {
+    if (phrase_break(cursor, start, end)) return cursor;
+    if (change && *cursor == '<' && !strncmp(cursor, "<notextile>", 11) &&
+        (!ends->no_literal_end_from || cursor + 11 < ends->no_literal_end_from)) {
+      const char *close = strstr(cursor + 11, "</notextile>");
+      if (close) {
+        cursor = close + 11;
+        continue;
+      }
+      ends->no_literal_end_from = cursor + 11;
+    }
+    /* In the optional change attributes, '=' can occur inside style_url. */
+    if (change && (phrase_space(*cursor) || *cursor == ')')) in_style_url = 0;
+    if (change && *cursor == '(' && cursor - start >= 3 &&
+        (cursor[-3] == 'u' || cursor[-3] == 'U') &&
+        (cursor[-2] == 'r' || cursor[-2] == 'R') &&
+        (cursor[-1] == 'l' || cursor[-1] == 'L')) in_style_url = 1;
+    if (change && !in_style_url && *cursor == '=') {
+      const char *after = inline_literal_end(cursor, end);
+      if (after) {
+        cursor = after - 1;
+        continue;
+      }
+    }
+    unsigned char slot = phrase_slots[(unsigned char)*cursor];
+    if (!slot || phrase_space(cursor[-1])) continue;
+    if (strchr("^~%-", *cursor)) {
+      if (cursor + 1 < end && cursor[1] == ']') ends->last[1][slot] = cursor;
+      /* Same following characters as end_markup_phrase in the grammar. */
+      if (cursor + 1 != end && !strchr(" !\"#$%&',-./:;=?\\^`|~[]()<\n", cursor[1])) continue;
+    }
+    if (*cursor == '?' && (cursor + 1 == end || cursor[1] != '?')) continue;
+    ends->last[0][slot] = cursor;
+  }
+  return end;
+}
+
+/* A closer needs a non-whitespace byte before it since phrase bodies end
+ * with chars. Check only the suffix; Ragel still matches the full phrase.
+ * Cache the last candidate (including a miss) for each kind of opener. */
+static int
+redcloth_has_phrase_end(struct redcloth_phrase_ends *ends, const char *p,
+                         const char *pe, int bracketed)
+{
+  unsigned char slot = phrase_slots[(unsigned char)*p];
+  if (!slot || pe - p < 3 || !p[1] || phrase_space(p[1])) return 0;
+
+  if (!ends->source_end || p >= ends->source_end) {
+    const char *nul = memchr(p, '\0', pe - p);
+    ends->source_end = nul ? nul : pe;
+    ends->no_literal_end_from = NULL;
+  }
+  if (!ends->end || p < ends->start || p >= ends->end) {
+    ends->start = p;
+    memset(ends->last, 0, sizeof(ends->last));
+    ends->end = index_phrase_ends(ends, p, *p == '+' || *p == '-');
+  }
+
+  const char *last = ends->last[bracketed][slot];
+  return last && last > p + 1;
+}
 
 %%{
 
@@ -23,6 +135,8 @@
   action has_comment_end { redcloth_has_terminator(&comment_end, p, "-->") }
   action has_script_end { redcloth_has_terminator(&script_end, p, "</script>") }
   action has_bracketed_code_end { redcloth_has_terminator(&bracketed_code_end, p, "@]") }
+  action has_phrase_end { redcloth_has_phrase_end((*p == '+' || *p == '-') ? &change_ends : &phrase_ends, p, pe, 0) }
+  action has_bracketed_phrase_end { redcloth_has_phrase_end(*p == '-' ? &change_ends : &phrase_ends, p, pe, 1) }
   action has_cell_pre_end { table_cell && redcloth_has_terminator(&pre_end, p, "</pre>") }
   action allow_raw_code {
     !RTEST(rb_funcall(self, rb_intern("filter_html"), 0)) || redcloth_has_terminator(&code_end, p, "</code>")
@@ -181,6 +295,8 @@ redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
   struct redcloth_terminator comment_end = { NULL, NULL };
   struct redcloth_terminator script_end = { NULL, NULL };
   struct redcloth_terminator bracketed_code_end = { NULL, NULL };
+  struct redcloth_phrase_ends phrase_ends = { 0 };
+  struct redcloth_phrase_ends change_ends = { 0 };
   struct redcloth_terminator pre_end = { NULL, NULL };
   struct redcloth_terminator code_end = { NULL, NULL };
   struct redcloth_terminator notextile_end = { NULL, NULL };

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 == Unreleased
 
+=== Security
+
+* Avoid excessive CPU use when rendering Textile with repeated unmatched inline phrase delimiters. [Aditay Kumar]
+
 == 4.4.0.pre.2 / Dec 22nd, 2026
 
 === Added
