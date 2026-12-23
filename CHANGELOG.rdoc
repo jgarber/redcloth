@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. The format 
 
 == Unreleased
 
+=== Fixed
+
+* Escape raw HTML immediately after a table with <tt>:filter_html</tt>. [Zack Loevseth]
+* Drop <tt>data:</tt> link destinations with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>. [Zack Loevseth]
+* Render empty <tt>\<notextile></tt> elements without raising or leaving a stray closing tag. [Zack Loevseth]
+
 == 4.4.0 / Dec 23rd, 2026
 
 === Added

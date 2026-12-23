@@ -4,8 +4,11 @@ module RedCloth::Formatters
     def ignore(opts)
       opts[:text]
     end
-    alias_method :notextile, :ignore
     alias_method :raw_preformatted, :ignore
+
+    def notextile(opts)
+      opts[:text] || ""
+    end
     
     def redcloth_version(opts)
       p(:text => "#{opts[:prefix]}#{RedCloth::VERSION}")

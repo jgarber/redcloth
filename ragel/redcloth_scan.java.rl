@@ -286,7 +286,12 @@ public class RedclothScanService implements BasicLibraryService {
     RubyString formatBlock() {
       IRubyObject type = get(regs, "type");
       RubyString text = block.callMethod(context, "strip").convertToString();
-      if (type.isNil()) return text;
+      if (type.isNil()) {
+        // Text directly after a table has no block type.
+        if (text.isEmpty() || !self.callMethod(context, "filter_html").isTrue()) return text;
+        put(regs, "text", text);
+        return self.callMethod(context, "inline_html", regs).convertToString();
+      }
 
       RubySymbol formatter = type.convertToString().intern(context);
       IRubyObject formatted = formatter == runtime.newSymbol("notextile")

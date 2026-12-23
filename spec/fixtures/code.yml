@@ -107,6 +107,25 @@ html: |-
   # *test*
 valid_html: false
 ---
+name: a notextile block containing only a line break
+in: |-
+  <notextile>
+  </notextile>
+html: ''
+filtered_html: ''
+latex: ''
+---
+name: an empty notextile block
+in: '<notextile></notextile>'
+html: ''
+filtered_html: ''
+latex: ''
+---
+name: an empty notextile span before a nonempty one
+in: 'Before <notextile></notextile><notextile>*literal*</notextile> after.'
+html: '<p>Before *literal* after.</p>'
+filtered_html: '<p>Before *literal* after.</p>'
+---
 name: unfinished notextile tag
 in: |-
   <notextile>

@@ -312,6 +312,12 @@ red_block(VALUE self, VALUE regs, VALUE block, VALUE refs)
       block = rb_funcall(self, rb_intern("p"), 1, regs);
     }
   }
+  else if (RSTRING_LEN(block) > 0 && RTEST(rb_funcall(self, rb_intern("filter_html"), 0)))
+  {
+    /* Text directly after a table has no block type. */
+    rb_hash_aset(regs, sym_text, block);
+    block = rb_funcall(self, rb_intern("inline_html"), 1, regs);
+  }
   return block;
 }
 

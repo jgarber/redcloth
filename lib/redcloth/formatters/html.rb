@@ -122,8 +122,11 @@ module RedCloth::Formatters::HTML
     "</blockquote>\n"
   end
   
+  UNSAFE_LINK_SCHEME = /\A\s*(?:javascript|data):/i
+  private_constant :UNSAFE_LINK_SCHEME
+
   def link(opts)
-    if (filter_html || sanitize_html) && opts[:href] =~ /^\s*javascript:/i
+    if (filter_html || sanitize_html) && opts[:href] =~ UNSAFE_LINK_SCHEME
       opts[:name]
     else
       "<a href=\"#{escape_attribute opts[:href]}\"#{pba(opts)}>#{opts[:name]}</a>"
@@ -131,7 +134,7 @@ module RedCloth::Formatters::HTML
   end
   
   def image(opts)
-    if (filter_html || sanitize_html) && ( opts[:src] =~ /^\s*javascript:/i || opts[:href] =~ /^\s*javascript:/i )
+    if (filter_html || sanitize_html) && ( opts[:src] =~ /^\s*javascript:/i || opts[:href] =~ UNSAFE_LINK_SCHEME )
       escape_pre(opts[:title])
     else
       alignment = opts.delete(:align)
@@ -268,7 +271,7 @@ module RedCloth::Formatters::HTML
     if filter_html
       html_esc(opts[:text], :html_escape_preformatted)
     else
-      opts[:text]
+      super
     end
   end
   

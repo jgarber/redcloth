@@ -445,6 +445,10 @@ module RedCloth
           end
           block = @textile_doc.p(@regs);
         end
+      elsif !block.empty? && @textile_doc.filter_html
+        # Text directly after a table has no block type.
+        @regs[sym_text] = block
+        block = @textile_doc.inline_html(@regs)
       end
       return block
     end

@@ -77,6 +77,37 @@ describe 'rendering untrusted Textile' do
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>')
   end
 
+  ["|a|%s", "|a|\n%s", "|a|b|\n|c|d| %s"].each do |table|
+    it "escapes raw HTML directly after a table in #{table.inspect}" do
+      input = table % '<script>alert(1)</script>'
+      expect(RedCloth.new(input, [:filter_html]).to_html)
+        .to end_with("</table>\n&lt;script&gt;alert(1)&lt;/script&gt;")
+    end
+  end
+
+  it 'preserves raw HTML directly after a table in the default mode' do
+    expect(RedCloth.new("|a|\n<b>x</b>").to_html).to end_with("</table>\n<b>x</b>")
+  end
+
+  [:filter_html, :sanitize_html].each do |mode|
+    it "removes data URL destinations from text and image links with #{mode}" do
+      expect(RedCloth.new('"example":data:text/html,hello', [mode]).to_html).to eq('<p>example</p>')
+      expect(RedCloth.new('["example":DATA:text/html,hello]', [mode]).to_html).to eq('<p>example</p>')
+      expect(RedCloth.new('[!example.test/x(example)!:data:text/html,hello]', [mode]).to_html)
+        .to eq('<p>example</p>')
+    end
+
+    it "preserves data URLs in image sources with #{mode}" do
+      input = '!data:image/png;base64,AAAA!'
+      expect(RedCloth.new(input, [mode]).to_html).to eq('<p><img src="data:image/png;base64,AAAA" alt="" /></p>')
+    end
+  end
+
+  it 'preserves data URL destinations in the default mode' do
+    input = '"example":data:text/html,hello'
+    expect(RedCloth.new(input).to_html).to eq('<p><a href="data:text/html,hello">example</a></p>')
+  end
+
   {
     'an image with a JavaScript source' => '!javascript:x(%s)!',
     'a bracketed image with a JavaScript link' => '[!example.test/x(%s)!:javascript:x]'
