@@ -1,11 +1,8 @@
 require File.dirname(__FILE__) + '/../spec_helper'
+require_relative '../support/rendering_performance'
 
 describe 'rendering untrusted Textile' do
-  def render_time(input, options)
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    RedCloth.new(input, options).to_html
-    Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
-  end
+  include RenderingPerformance
 
   it 'keeps a raw pre block without its input attributes when filtering HTML' do
     input = %q{<pre tabindex="0" autofocus onfocus="alert(1)">example</pre>}
@@ -116,28 +113,26 @@ describe 'rendering untrusted Textile' do
 
   ['<!-- ', '<script> '].each do |opener|
     it "renders repeated unclosed #{opener.strip.inspect} openers without rescanning the suffix", :parser_performance do
-      input = 'p. ' + opener * 12_000
-      expect(render_time(input, [:filter_html])).to be < 1
+      expect_rendering_to_scale([:filter_html]) { |scale| 'p. ' + opener * (1_000 * scale) }
     end
   end
 
   it 'does not repeatedly scan malformed script openers before a closing tag', :parser_performance do
-    input = 'p. ' + '<script ' * 10_000 + '</script>'
-    expect(render_time(input, [:filter_html])).to be < 1
+    expect_rendering_to_scale([:filter_html]) { |scale| 'p. ' + '<script ' * (1_000 * scale) + '</script>' }
   end
 
   it 'does not repeatedly scan unclosed bracketed inline code', :parser_performance do
-    input = 'p. ' + '[@ ' * 8_000
-    expect(render_time(input, [:filter_html])).to be < 1
+    expect_rendering_to_scale([:filter_html]) { |scale| 'p. ' + '[@ ' * (1_000 * scale) }
   end
 
   it 'trims long runs of unmatched URL parentheses without rescanning the link', :parser_performance do
-    input = '"link":https://example.test/page' + ')' * 150_000
-    expect(render_time(input, [:filter_html])).to be < 1
+    url = '"link":https://example.test/page'
+    input, output = expect_rendering_to_scale([:filter_html]) { |scale| url + ')' * (1_000 * scale) }
+
+    expect(output).to eq(%(<p><a href="https://example.test/page">link</a>#{input[url.length..-1]}</p>))
   end
 
   it 'sanitizes repeated incomplete tags without repeated suffix scans', :parser_performance do
-    input = '<a ' * 10_000
-    expect(render_time(input, [:sanitize_html])).to be < 1
+    expect_rendering_to_scale([:sanitize_html]) { |scale| '<a ' * (1_000 * scale) }
   end
 end

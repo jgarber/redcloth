@@ -1,90 +1,74 @@
 require File.dirname(__FILE__) + '/spec_helper'
+require_relative 'support/rendering_performance'
 
 describe "Benchmarking", :type => :formatter do
-  version = RedCloth::VERSION.is_a?(Module) ? RedCloth::VERSION::STRING : RedCloth::VERSION
-  platform = RedCloth.const_defined?(:EXTENSION_LANGUAGE) ? RedCloth::EXTENSION_LANGUAGE : (version < "4.0.0" ? "ruby-regex" : "C")
-  
-  it "renders long runs of exclamation marks without rescanning them as images" do
-    input = "!" * 32_000
-    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    output = RedCloth.new(input).to_html
-    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+  include RenderingPerformance
+
+  it "renders long runs of exclamation marks without rescanning them as images", :parser_performance do
+    input, output = expect_rendering_to_scale { |scale| "!" * (1_000 * scale) }
 
     expect(output).to eq("<p>#{input}</p>")
-    expect(elapsed).to be < 1.0
   end
 
-  it "bounds identifier lookahead over repeated punctuation and dimension-like text" do
+  it "bounds identifier lookahead over repeated punctuation and dimension-like text", :parser_performance do
     ["a-", "a.", "12x"].each do |part|
-      input = part * 24_000
-      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      output = RedCloth.new(input).to_html
-      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+      input, output = expect_rendering_to_scale { |scale| part * (1_000 * scale) }
 
       expect(output.gsub("&#215;", "x")).to eq("<p>#{input}</p>")
-      expect(elapsed).to be < 1.0
     end
   end
 
-  it "preserves long unfinished SVG regions without rescanning their contents" do
-    input = ("<svg>" * 12_000) + ("<!-- " * 12_000) + "unfinished"
-    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    output = RedCloth.new(input).to_html
-    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+  it "preserves long unfinished SVG regions without rescanning their contents", :parser_performance do
+    input, output = expect_rendering_to_scale do |scale|
+      ("<svg>" * (1_000 * scale)) + ("<!-- " * (1_000 * scale)) + "unfinished"
+    end
 
     expect(output).to eq(input)
-    expect(elapsed).to be < 1.0
   end
 
   {
-    "*" => ["*a ", 12_000],
-    "@" => ["@a ", 12_000],
-    "+" => ["+a ", 12_000],
-    "'" => ["'a ", 12_000],
-    "??" => ["??a ", 5_000],
-    "-" => ["-a a-x ", 5_000],
-    "^" => ["^a a^x ", 5_000],
-    "~" => ["~a a~x ", 5_000],
-    "%" => ["%a a%x ", 5_000],
-    "[-" => ["[-a ", 5_000],
-    "[^" => ["[^a ^x ", 5_000],
-    "[~" => ["[~a ~x ", 5_000],
-    "[%" => ["[%a %x ", 5_000]
-  }.each do |marker, (fragment, count)|
+    "*" => "*a ",
+    "@" => "@a ",
+    "+" => "+a ",
+    "'" => "'a ",
+    "??" => "??a ",
+    "-" => "-a a-x ",
+    "^" => "^a a^x ",
+    "~" => "~a a~x ",
+    "%" => "%a a%x ",
+    "[-" => "[-a ",
+    "[^" => "[^a ^x ",
+    "[~" => "[~a ~x ",
+    "[%" => "[%a %x "
+  }.each do |marker, fragment|
     it "renders unmatched #{marker.inspect} phrase openers without rescanning the suffix", :parser_performance do
-      text = (fragment * count) + "end"
-      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      output = RedCloth.new("p. #{text}", [:filter_html]).to_html
-      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+      input, output = expect_rendering_to_scale([:filter_html]) do |scale|
+        "p. " + (fragment * (1_000 * scale)) + "end"
+      end
 
-      expect(output).to eq("<p>#{text.gsub("'", "&#8217;")}</p>")
-      expect(elapsed).to be < 1.0
+      expect(output).to eq("<p>#{input[3..-1].gsub("'", "&#8217;")}</p>")
     end
   end
 
   it "ignores phrase closers beyond whitespace the phrase cannot cross", :parser_performance do
-    text = ("??a +b -c " * 5_000) + "\v end?? tail+ final-"
-    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    output = RedCloth.new("p. #{text}", [:filter_html]).to_html
-    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+    input, output = expect_rendering_to_scale([:filter_html]) do |scale|
+      "p. " + ("??a +b -c " * (1_000 * scale)) + "\v end?? tail+ final-"
+    end
 
-    expect(output).to eq("<p>#{text}</p>")
-    expect(elapsed).to be < 1.0
+    expect(output).to eq("<p>#{input[3..-1]}</p>")
   end
 
   it "ignores change phrase closers inside literal spans", :parser_performance do
-    text = "[-a +b " * 5_000
-    started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    output = RedCloth.new("p. #{text}<notextile>literal-]</notextile> word==literal+==", [:filter_html]).to_html
-    elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+    literals = "<notextile>literal-]</notextile> word==literal+=="
+    input, output = expect_rendering_to_scale([:filter_html]) do |scale|
+      "p. " + ("[-a +b " * (1_000 * scale)) + literals
+    end
 
-    expect(output).to eq("<p>#{text}literal-] wordliteral+</p>")
-    expect(elapsed).to be < 1.0
+    expect(output).to eq("<p>#{input[3...-literals.length]}literal-] wordliteral+</p>")
   end
 
-  it "should not be too slow" do
-    # puts "Benchmarking version #{version} compiled in #{platform}..."
-    fixtures.each do |name, doc|
+  it "renders the HTML fixtures" do
+    fixtures.each_value do |doc|
       if doc['html']
         RedCloth.new(doc['in']).to_html
       end
