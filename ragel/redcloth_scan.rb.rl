@@ -196,10 +196,10 @@ module RedCloth
       CLEAR_REGS()
     end
     def PASS(h, a, t)
-      h << red_pass(@regs, a.to_sym, t, @refs)
+      h << red_pass(@regs, a.to_sym, t, @refs, @table_cell, @inline_depth + 1)
     end
     def PASS_CELL(output)
-      output << red_pass(@regs, :text, "td", @refs, true)
+      output << red_pass(@regs, :text, "td", @refs, true, 0)
     end
     def PARSE_ATTR(a)
       red_parse_attr(@regs, a)
@@ -262,11 +262,10 @@ module RedCloth
     def SET_ATTRIBUTE(b, a)
       @regs[a.to_sym] = @regs[b.to_sym] unless @regs[b.to_sym].nil?
     end
-    def TRANSFORM(t)
-      if (@reg && @p > @reg && @reg >= @ts)
-        str = self.class.transform(@textile_doc, STR_NEW(reg, p-reg), @refs)
+    def TRANSFORM(t, finish)
+      if @reg && finish > @reg && @reg >= @ts
+        str = self.class.transform(@textile_doc, STR_NEW(@reg, finish - @reg), @refs)
         @regs[t.to_sym] = str
-        # /*printf("TRANSFORM(" T ") '%s' (p:'%s' reg:'%s')\n", RSTRING_PTR(str), p, reg);*/  \
       else
         @regs[t.to_sym] = nil
       end
@@ -405,9 +404,15 @@ module RedCloth
       end
     end
 
-    def red_pass(regs, ref, meth, refs, table_cell = @table_cell)
+    def red_pass(regs, ref, meth, refs, table_cell, depth)
       txt = regs[ref]
-      regs[ref] = RedCloth::RedclothInline.redcloth_inline2(@textile_doc, txt, refs, table_cell) if (!txt.nil?)
+      unless txt.nil?
+        regs[ref] = if depth >= 64
+          @textile_doc.send(:escape, txt)
+        else
+          RedCloth::RedclothInline.redcloth_inline2(@textile_doc, txt, refs, table_cell, depth)
+        end
+      end
       return @textile_doc.send(meth, regs)
     end
 

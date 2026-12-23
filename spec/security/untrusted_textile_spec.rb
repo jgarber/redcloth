@@ -4,6 +4,29 @@ require_relative '../support/rendering_performance'
 describe 'rendering untrusted Textile' do
   include RenderingPerformance
 
+  it 'only transforms complete multiline definitions' do
+    calls = 0
+    formatter = Module.new do
+      include RedCloth::Formatters::HTML
+      define_method(:after_transform) do |html|
+        calls += 1
+        super(html)
+      end
+    end
+
+    RedCloth.new("- a :=\n\n" * 10, [:filter_html]).to(formatter)
+    expect(calls).to eq(1)
+  end
+
+  it 'escapes deeply nested inline content and resumes formatting in the next paragraph' do
+    input = "[_a " * 100 + "<script>x</script>" + " [_a" * 100 + "\n\n*end*"
+    html = RedCloth.new(input, [:filter_html]).to_html
+    expect(html.scan('<em>').length).to eq(64)
+    expect(html.scan('</em>').length).to eq(64)
+    expect(html).to include("[_a " * 36 + "&lt;script&gt;x&lt;/script&gt;")
+    expect(html).to end_with('<p><strong>end</strong></p>')
+  end
+
   it 'keeps a raw pre block without its input attributes when filtering HTML' do
     input = %q{<pre tabindex="0" autofocus onfocus="alert(1)">example</pre>}
     expect(RedCloth.new(input, [:filter_html]).to_html).to eq('<pre>example</pre>')

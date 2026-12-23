@@ -19,6 +19,9 @@ public class RedclothInline extends RedclothScanService.Base {
   getkey (data[p] & 0xff);
   include redcloth_common "redcloth_common.java.rl";
   action has_ignore_end { hasIgnoreEnd(p) }
+  action has_acronym_end { acronymEnd.hasMatch(data, p, pe) }
+  action has_dimension { hasDimension(p) }
+  action has_image_path { hasImagePath(p) }
   action has_comment_end { commentEnd.hasMatch(data, p, pe) }
   action has_script_end { scriptEnd.hasMatch(data, p, pe) }
   action has_bracketed_code_end { bracketedCodeEnd.hasMatch(data, p, pe) }
@@ -42,7 +45,8 @@ public class RedclothInline extends RedclothScanService.Base {
   private final RedclothScanService.Terminator bracketedCodeEnd = new RedclothScanService.Terminator("@]");
   private final RedclothScanService.Terminator preEnd = new RedclothScanService.Terminator("</pre>");
   private final RedclothScanService.Terminator codeEnd = new RedclothScanService.Terminator("</code>");
-  private static final String PHRASE_MARKERS = "@*+'?^~%-";
+  private final RedclothScanService.Terminator acronymEnd = new RedclothScanService.Terminator(")");
+  private static final String PHRASE_MARKERS = "@*+'?^~%-(";
   private static final String PHRASE_BOUNDARIES = " !\"#$%&',-./:;=?\\^`|~[]()<\n";
   private static final byte[] RAW_LITERAL_OPEN = "<notextile>".getBytes(StandardCharsets.US_ASCII);
   private PhraseEnds phraseEnds;
@@ -51,6 +55,49 @@ public class RedclothInline extends RedclothScanService.Base {
 
   private static boolean isSpace(byte value) {
     return value == ' ' || (value >= 9 && value <= 13);
+  }
+
+  private int imageStart, imageEnd, lastSafe = -1;
+  private int dimensionEnd;
+
+  private static boolean decimal(byte c) {
+    return (c >= '0' && c <= '9') || c == '.';
+  }
+
+  private boolean hasDimension(int position) {
+    if (position >= dimensionEnd) {
+      dimensionEnd = position;
+      while (dimensionEnd < pe && decimal(data[dimensionEnd])) dimensionEnd++;
+    }
+    int after = dimensionEnd;
+    if (after < pe && (data[after] == '\'' || data[after] == '"')) after++;
+    if (after < pe && data[after] == 'x') after++;
+    else if (after + 2 < pe && data[after] == ' ' && data[after + 1] == 'x' && data[after + 2] == ' ') after += 3;
+    else return false;
+    return after < pe && decimal(data[after]);
+  }
+
+  private boolean hasImagePath(int position) {
+    if (position > 0 && ")]}".indexOf(data[position - 1]) >= 0) return true;
+    if (position < imageStart || position >= imageEnd) {
+      imageStart = position;
+      lastSafe = -1;
+      int safe = -1;
+      for (imageEnd = position; imageEnd < pe; imageEnd++) {
+        int c = data[imageEnd] & 0xff;
+        if (c <= ' ' || c == 127 || "<>\"".indexOf(c) >= 0) break;
+        if (c == '%') {
+          if (imageEnd + 2 >= pe || Character.digit(data[imageEnd + 1], 16) < 0 ||
+              Character.digit(data[imageEnd + 2], 16) < 0) break;
+          imageEnd += 2;
+          continue;
+        }
+        if ("/;?".indexOf(c) >= 0 && safe < 0) break;
+        if (c == '!' || (c == '(' && safe >= 0 && hasPhraseEnd(imageEnd, false))) lastSafe = safe;
+        if (c < 128 && (Character.isLetterOrDigit(c) || "$-_.".indexOf(c) >= 0)) safe = imageEnd;
+      }
+    }
+    return position <= lastSafe;
   }
 
   private boolean isPhraseBreak(int cursor, int start, int end) {
@@ -130,7 +177,9 @@ public class RedclothInline extends RedclothScanService.Base {
           }
         }
         if (isSpace(data[cursor - 1])) continue;
-        int slot = PHRASE_MARKERS.indexOf(current);
+        if (current == '(') continue;
+        int slot = current == ')' && cursor + 1 < phraseSourceEnd && data[cursor + 1] == '!'
+          ? PHRASE_MARKERS.indexOf('(') : PHRASE_MARKERS.indexOf(current);
         if (slot < 0) continue;
         int after = cursor + 1;
         if ("^~%-".indexOf(current) >= 0) {
@@ -163,10 +212,11 @@ public class RedclothInline extends RedclothScanService.Base {
       && ignoreEnd.hasMatch(data, start + 2, pe) && !isSpace(data[ignoreEnd.position() - 1]);
   }
 
-  private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs, boolean tableCell) {
+  private RedclothInline(IRubyObject self, ByteList input, IRubyObject refs, boolean tableCell, int depth) {
     super(self, input.getUnsafeBytes(), input.begin(), input.realSize());
     this.refs = refs;
     this.tableCell = tableCell;
+    this.inlineDepth = depth;
     block = emptyString();
     extend = context.nil;
   }
@@ -179,12 +229,12 @@ public class RedclothInline extends RedclothScanService.Base {
   }
 
   static RubyString inline(IRubyObject self, IRubyObject string, IRubyObject refs) {
-    return inline(self, string, refs, false);
+    return inline(self, string, refs, false, 0);
   }
 
-  static RubyString inline(IRubyObject self, IRubyObject string, IRubyObject refs, boolean tableCell) {
+  static RubyString inline(IRubyObject self, IRubyObject string, IRubyObject refs, boolean tableCell, int depth) {
     ByteList input = RubyString.stringValue(string).getByteList();
-    return new RedclothInline(self, input, refs, tableCell).scan();
+    return new RedclothInline(self, input, refs, tableCell, depth).scan();
   }
 
   void PASS_CODE(RubyString output, String key, String formatter) {

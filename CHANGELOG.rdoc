@@ -47,6 +47,7 @@ All notable changes to this project will be documented in this file. The format 
 === Security
 
 * Avoid excessive CPU use when rendering Textile with repeated unmatched inline phrase delimiters. [Aditay Kumar]
+* Prevent excessive CPU use in multiline definitions, HTML blocks, acronyms, images, and dimensions. Escape inline markup nested beyond 64 levels to limit stack use. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
 * Fix cross-site scripting bypasses when rendering untrusted Textile with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>, including in <tt>:lite_mode</tt>. [Zack Loevseth]
 * Fix excessive processing and output growth triggered by malformed Textile and HTML input.

@@ -290,3 +290,15 @@ html: "<p><a href=\"b*\"><img src=\"a\" alt=\"\" /></a> and <a href=\"b?\"><img 
 name: resolves aliases for bracketed images
 in: "[!a!:site]\n\n[site]https://example.com"
 html: "<p><a href=\"https://example.com\"><img src=\"a\" alt=\"\" /></a></p>"
+---
+name: punctuation in a relative image path and parentheses in a title
+in: |-
+  p. ![![x! and !image.jpg(a (nested) title)!
+html: |-
+  <p><img src="[![x" alt="" /> and <img src="image.jpg" title="a (nested) title" alt="a (nested) title" /></p>
+---
+name: image attributes before punctuation and an escaped space in a path
+in: |-
+  !(x)*! and !pic%20one.png(a title)!
+html: |-
+  <p><img src="*" class="x" alt="" /> and <img src="pic%20one.png" title="a title" alt="a title" /></p>

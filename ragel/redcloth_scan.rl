@@ -44,7 +44,8 @@
   
   dt_start = "-" . " "+ ;
   dd_start = ":=" ;
-  long_dd  = dd_start " "* LF %{ ADD_BLOCK(); ASET("type", "dd"); } any+ >A %{ TRANSFORM("text"); } :>> "=:" ;
+  # Only render the body once the entire closing delimiter has matched.
+  long_dd  = dd_start " "* LF %{ ADD_BLOCK(); ASET("type", "dd"); } any+ >A :>> "=:" ;
   dl_start = (dt_start mtext (LF dt_start mtext)* " "* dd_start)  ;
   blank_line = LF;
   endnote_or_bracketed_link = ("#" endnote_label "!"?) | ('"' chars? '":' chars?) ;
@@ -138,6 +139,7 @@
   html := |*
     svg_open_tag => enter_embedded_svg;
     html_end        { ADD_BLOCK(); fgoto main; };
+    [ \t]+ => cat;
     default => cat;
   *|;
 
@@ -220,7 +222,7 @@
     svg_open_tag => enter_embedded_svg;
     LF dt_start     { ADD_BLOCK(); ASET("type", "dt"); };
     dd_start        { ADD_BLOCK(); ASET("type", "dd"); };
-    long_dd         { INLINE(html, "dd"); CLEAR_REGS(); };
+    long_dd         { TRANSFORM("text", te - 2); INLINE(html, "dd"); CLEAR_REGS(); };
     block_end       { ADD_BLOCK(); INLINE(html, "dl_close");  fgoto main; };
     default => cat;
   *|;

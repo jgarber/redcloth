@@ -33,8 +33,12 @@
   bracketed_link = ( '["' link_says '":' %A uri %{ STORE("href"); } :> "]" ) >X ;
 
   # images
-  image_title = ( '(' mtext ')' ) ;
-  image_is = ( A2 C ". "? (uri image_title?) >A %{ STORE("src"); } ) ;
+  image_title = ('(' when has_phrase_end) mtext ')' ;
+  # A relative path needs a safe character before the title or closing '!'.
+  # Skip percent escapes when looking for that character. After an attribute
+  # (')', ']' or '}'), keep Ragel's original choice of where the src starts.
+  image_uri = target | absolute_uri | absolute_path | (rel_path >when has_image_path) ;
+  image_is = ( A2 C ". "? (image_uri image_title?) >A %{ STORE("src"); } ) ;
   image_link = ( ":" uri >A %{ STORE_URL("href"); } ) ;
   image = ( "!" image_is :> "!" %A image_link? ) >X %SET_ATTR ;
   # The closing bracket delimits the URL. Rewinding to trim punctuation
@@ -111,13 +115,13 @@
   emdash = "--" ;
   arrow = "->" ;
   endash = " - " ;
-  acronym = ( [A-Z] >A [A-Z0-9]{1,} %T "(" default+ >A %{ STORE("title"); } :> ")" ) >X ;
+  acronym = ( [A-Z] >A [A-Z0-9]{1,} %T ("(" when has_acronym_end) default+ >A %{ STORE("title"); } :> ")" ) >X ;
   caps_noactions = upper{3,} ;
   caps = ( caps_noactions >A %*T ) >X ;
   dim_digit = [0-9.]+ ;
   prime = ("'" | '"')?;
   dim_noactions = dim_digit prime (("x" | " x ") dim_digit prime) %T (("x" | " x ") dim_digit prime)? ;
-  dim = dim_noactions >X >A %T ;
+  dim = (dim_noactions >when has_dimension) >X >A %T ;
 
   # Match dimension-like identifiers as text before the dimension rule.
   dim_pair = digit+ "x" digit+ ;

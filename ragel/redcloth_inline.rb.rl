@@ -9,6 +9,9 @@
   machine redcloth_inline;
   include redcloth_common "redcloth_common.rb.rl";
   action has_ignore_end { has_ignore_end? }
+  action has_acronym_end { has_terminator?(")") }
+  action has_dimension { has_dimension? }
+  action has_image_path { has_image_path? }
   action has_comment_end { has_terminator?("-->") }
   action has_script_end { has_terminator?("</script>") }
   action has_bracketed_code_end { has_terminator?("@]") }
@@ -28,7 +31,7 @@ module RedCloth
       closer = marker == "?" ? "??" : marker
       following = "^~%-".include?(marker) ? "(?=[#{Regexp.escape(PHRASE_BOUNDARIES)}]|\\z)" : ""
       [marker, Regexp.new("[^\\s]#{Regexp.escape(closer)}#{following}")]
-    end].freeze
+    end].merge("(" => /[^\s]\)!/).freeze
     BRACKETED_PHRASE_ENDS = Hash[%w{^ ~ % -}.map do |marker|
       [marker, Regexp.new("[^\\s]#{Regexp.escape(marker + "]")}")]
     end].freeze
@@ -109,8 +112,8 @@ module RedCloth
       end
     end
 
-    def self.redcloth_inline2(textile_doc, data, refs, table_cell = false)
-      self.new.redcloth_inline(textile_doc, data, refs, table_cell)
+    def self.redcloth_inline2(textile_doc, data, refs, table_cell = false, depth = 0)
+      self.new.redcloth_inline(textile_doc, data, refs, table_cell, depth)
     end
     
     def has_ignore_end?
@@ -121,14 +124,43 @@ module RedCloth
       closer && !@data[closer - 1].match?(/[ \t-\r]/)
     end
 
-    def has_phrase_end?(bracketed = false)
-      marker = @data[@p]
+    def has_dimension?
+      if !@dimension_end || @p >= @dimension_end
+        @dimension_end = @data.index(/[^0-9.]/, @p) || @data.length
+      end
+      @data[@dimension_end, 5].match?(/\A['"]?(?:x| x )[.0-9]/)
+    end
+
+    def has_image_path?
+      return true if @p > 0 && ")]}".include?(@data[@p - 1])
+
+      if !@image_end || @p < @image_start || @p >= @image_end
+        @image_start = @image_end = @p
+        safe = @last_safe = nil
+        while (c = @data[@image_end])
+          break if c.match?(/[\x00- \x7f<>"]/)
+          if c == "%"
+            break unless @data[@image_end, 3].match?(/%[[:xdigit:]]{2}/)
+            @image_end += 3
+            next
+          end
+          break if !safe && "/;?".include?(c)
+          @last_safe = safe if c == "!" || (c == "(" && safe && has_phrase_end?(false, @image_end))
+          safe = @image_end if c.match?(/[a-zA-Z0-9$_.-]/)
+          @image_end += 1
+        end
+      end
+      @last_safe && @p <= @last_safe
+    end
+
+    def has_phrase_end?(bracketed = false, position = @p)
+      marker = @data[position]
       pattern = (bracketed ? BRACKETED_PHRASE_ENDS : PHRASE_ENDS)[marker]
       return false unless pattern
 
-      if !@phrase_source_end || @p >= @phrase_source_end
+      if !@phrase_source_end || position >= @phrase_source_end
         @phrase_source_start = @p
-        @phrase_source_end = @data.index("\0", @p) || @data.length
+        @phrase_source_end = @data.index("\0", position) || @data.length
         @phrase_source = @data[@p...@phrase_source_end]
         @phrase_ends = @change_ends = nil
       end
@@ -137,7 +169,7 @@ module RedCloth
       else
         @phrase_ends ||= PhraseEnds.new(@phrase_source, false)
       end
-      ends.has_end?(pattern, @p - @phrase_source_start)
+      ends.has_end?(pattern, position - @phrase_source_start)
     end
 
     def red_parse_attr(regs, ref)
@@ -193,7 +225,8 @@ module RedCloth
       return @textile_doc.send(meth, regs)
     end
 
-    def redcloth_inline(textile_doc, data, refs, table_cell = false)
+    def redcloth_inline(textile_doc, data, refs, table_cell = false, depth = 0)
+      @inline_depth = depth
       @table_cell = table_cell
       @textile_doc = textile_doc
       @data = data + "\0"

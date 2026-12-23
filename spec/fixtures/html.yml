@@ -365,3 +365,13 @@ html: "<p>Before <code> &lt;div&gt;\n  One\n  Two </code></p>"
 name: leaves a multiline div inside HTML code escaped
 in: "Before <code> <div>\n  One\n  Two </code>"
 html: "<p>Before <code> &lt;div&gt;\n  One\n  Two </code></p>"
+---
+name: spaces in HTML content and indentation before a closing tag
+in: |-
+  <div>foo    x
+    </div>
+
+  *ok*
+html: |-
+  <div>foo    x  </div>
+  <p><strong>ok</strong></p>

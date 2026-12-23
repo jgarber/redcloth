@@ -85,6 +85,7 @@ public class RedclothScanService implements BasicLibraryService {
     int ts = -1, te = -1, reg = -1, bck = -1, attr_reg = -1;
     RubyString html, table, block;
     boolean tableCell;
+    int inlineDepth;
     RubyHash regs, attr_regs;
     RubyArray<?> listLayout, listIndex;
     String listType;
@@ -203,24 +204,27 @@ public class RedclothScanService implements BasicLibraryService {
       }
     }
 
-    void TRANSFORM(String key) {
-      IRubyObject value = p > reg && reg >= ts
-          ? new Transformer(self, data, reg, p - reg, refs, false).transform()
+    void TRANSFORM(String key, int end) {
+      IRubyObject value = end > reg && reg >= ts
+          ? new Transformer(self, data, reg, end - reg, refs, false).transform()
           : context.nil;
       put(regs, key, value);
     }
 
     void PASS(RubyString output, String key, String formatter) {
-      passInline(output, key, formatter, tableCell);
+      passInline(output, key, formatter, tableCell, inlineDepth + 1);
     }
 
     void PASS_CELL(RubyString output) {
-      passInline(output, "text", "td", true);
+      passInline(output, "text", "td", true, 0);
     }
 
-    private void passInline(RubyString output, String key, String formatter, boolean inCell) {
+    private void passInline(RubyString output, String key, String formatter, boolean inCell, int depth) {
       IRubyObject text = get(regs, key);
-      if (!text.isNil()) put(regs, key, RedclothInline.inline(self, text, refs, inCell));
+      if (!text.isNil()) {
+        put(regs, key, depth >= 64 ? self.callMethod(context, "escape", text)
+            : RedclothInline.inline(self, text, refs, inCell, depth));
+      }
       INLINE(output, formatter);
     }
 

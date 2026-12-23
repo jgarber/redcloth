@@ -80,3 +80,14 @@ html: |-
   	<dt>regular term</dt>
   	<dd>no</dd>
   </dl>
+---
+name: equals sign within a multiline definition
+in: |-
+  - a :=
+  x = y
+  =:
+html: |-
+  <dl>
+  	<dt>a</dt>
+  	<dd><p>x = y</p></dd>
+  </dl>

@@ -47,7 +47,7 @@ VALUE redcloth_transform2(VALUE, VALUE);
 void red_inc(VALUE, VALUE);
 VALUE red_block(VALUE, VALUE, VALUE, VALUE);
 VALUE red_blockcode(VALUE, VALUE, VALUE);
-VALUE red_pass(VALUE, VALUE, VALUE, ID, VALUE, int);
+VALUE red_pass(VALUE, VALUE, VALUE, ID, VALUE, int, int);
 VALUE red_pass_code(VALUE, VALUE, VALUE, ID);
 
 struct redcloth_terminator {
@@ -99,8 +99,8 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
     rb_str_append(H, rb_funcall(self, rb_intern("inline_html"), 1, svg_opts)); \
   } while (0)
 #define DONE(H)        rb_str_append(html, H); CLEAR(H); CLEAR_REGS()
-#define PASS(H, A, T)  rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern(A)), rb_intern(T), refs, table_cell))
-#define PASS_CELL(H) rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern("text")), rb_intern("td"), refs, 1))
+#define PASS(H, A, T)  rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern(A)), rb_intern(T), refs, table_cell, depth + 1))
+#define PASS_CELL(H) rb_str_append(H, red_pass(self, regs, ID2SYM(rb_intern("text")), rb_intern("td"), refs, 1, 0))
 #define PARSE_ATTR(A)  red_parse_attr(self, regs, ID2SYM(rb_intern(A)))
 #define PARSE_LINK_ATTR(A)  red_parse_link_attr(self, regs, ID2SYM(rb_intern(A)))
 #define PARSE_IMAGE_ATTR(A)  red_parse_image_attr(self, regs, ID2SYM(rb_intern(A)))
@@ -138,11 +138,10 @@ static inline int redcloth_has_terminator(struct redcloth_terminator *terminator
   attr_regs = rb_hash_new();
 #define SET_ATTRIBUTE(B, A) \
   if (rb_hash_aref(regs, ID2SYM(rb_intern(B))) != Qnil) rb_hash_aset(regs, ID2SYM(rb_intern(A)), rb_hash_aref(regs, ID2SYM(rb_intern(B))));
-#define TRANSFORM(T) \
-  if (p > reg && reg >= ts) { \
-    VALUE str = redcloth_transform(self, reg, p, refs); \
+#define TRANSFORM(T, END) \
+  if ((END) > reg && reg >= ts) { \
+    VALUE str = redcloth_transform(self, reg, (END), refs); \
     rb_hash_aset(regs, ID2SYM(rb_intern(T)), str); \
-    /*printf("TRANSFORM(" T ") '%s' (p:'%s' reg:'%s')\n", RSTRING_PTR(str), p, reg);*/  \
   } else { \
     rb_hash_aset(regs, ID2SYM(rb_intern(T)), Qnil); \
   }

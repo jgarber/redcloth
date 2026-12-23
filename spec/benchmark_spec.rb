@@ -4,6 +4,30 @@ require_relative 'support/rendering_performance'
 describe "Benchmarking", :type => :formatter do
   include RenderingPerformance
 
+  {
+    "unfinished acronym titles" => ["AB12(", ""],
+    "unfinished image titles" => ["!a(foo ", ")!"],
+    "percent escapes in image paths" => ["!%20", ""],
+    "punctuation in image paths" => ["![", "end"],
+    "unfinished image paths with an open title" => ["![", "end("],
+    "unfinished dimensions" => ["1.", "x"],
+    "dotted numbers" => ["1.", ""]
+  }.each do |description, (fragment, suffix)|
+    it "bounds scanning for #{description}", :parser_performance do
+      input, output = expect_rendering_to_scale([:filter_html]) do |scale|
+        "p. " + fragment * (400 * scale) + suffix
+      end
+      expect(output).to eq("<p>#{input[3..-1]}</p>")
+    end
+  end
+
+  it "scans whitespace in HTML blocks once", :parser_performance do
+    input, output = expect_rendering_to_scale([:filter_html]) do |scale|
+      "<div>text" + " " * (1_600 * scale) + "x</div>"
+    end
+    expect(output).to eq(input.gsub("<", "&lt;").gsub(">", "&gt;"))
+  end
+
   it "renders long runs of exclamation marks without rescanning them as images", :parser_performance do
     input, output = expect_rendering_to_scale { |scale| "!" * (1_000 * scale) }
 

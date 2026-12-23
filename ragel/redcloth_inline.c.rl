@@ -9,10 +9,10 @@
 #include <ruby.h>
 #include "redcloth.h"
 
-enum { PHRASE_MARKER_SLOTS = 10 };
+enum { PHRASE_MARKER_SLOTS = 11 };
 static const unsigned char phrase_slots[UCHAR_MAX + 1] = {
   ['@'] = 1, ['*'] = 2, ['+'] = 3, ['\''] = 4, ['?'] = 5,
-  ['^'] = 6, ['~'] = 7, ['%'] = 8, ['-'] = 9
+  ['^'] = 6, ['~'] = 7, ['%'] = 8, ['-'] = 9, ['('] = 10
 };
 
 struct redcloth_phrase_ends {
@@ -82,7 +82,9 @@ index_phrase_ends(struct redcloth_phrase_ends *ends, const char *start, int chan
         continue;
       }
     }
-    unsigned char slot = phrase_slots[(unsigned char)*cursor];
+    if (*cursor == '(') continue;
+    unsigned char slot = *cursor == ')' && cursor + 1 < end && cursor[1] == '!'
+      ? phrase_slots['('] : phrase_slots[(unsigned char)*cursor];
     if (!slot || phrase_space(cursor[-1])) continue;
     if (strchr("^~%-", *cursor)) {
       if (cursor + 1 < end && cursor[1] == ']') ends->last[1][slot] = cursor;
@@ -120,6 +122,49 @@ redcloth_has_phrase_end(struct redcloth_phrase_ends *ends, const char *p,
   return last && last > p + 1;
 }
 
+/* Ragel may retry the same run from each punctuation mark. Remember
+ * the last possible relative image path and the end of a decimal run. */
+struct image_path {
+  const char *start, *end, *last;
+};
+
+static int
+has_image_path(struct image_path *path, struct redcloth_phrase_ends *ends, const char *p, const char *pe)
+{
+  if (!path->end || p < path->start || p >= path->end) {
+    path->start = p;
+    path->last = NULL;
+    const char *safe = NULL;
+    const char *cursor = p;
+    while ((unsigned char)*cursor > ' ' && *cursor != 127 && !strchr("<>\"", *cursor)) {
+      if (*cursor == '%') {
+        if (!isxdigit((unsigned char)cursor[1]) || !isxdigit((unsigned char)cursor[2])) break;
+        cursor += 3;
+        continue;
+      }
+      if (strchr("/;?", *cursor) && !safe) break;
+      if (*cursor == '!' || (*cursor == '(' && safe && redcloth_has_phrase_end(ends, cursor, pe, 0)))
+        path->last = safe;
+      if (isalnum((unsigned char)*cursor) || strchr("$-_.", *cursor)) safe = cursor;
+      ++cursor;
+    }
+    path->end = cursor;
+  }
+  return path->last && p <= path->last;
+}
+
+static int
+has_dimension(const char **end, const char *p)
+{
+  if (!*end || p >= *end) *end = p + strspn(p, "0123456789.");
+  const char *after = *end;
+  if (*after == '\'' || *after == '"') ++after;
+  if (*after == 'x') ++after;
+  else if (!strncmp(after, " x ", 3)) after += 3;
+  else return 0;
+  return isdigit((unsigned char)*after) || *after == '.';
+}
+
 %%{
 
   machine redcloth_inline;
@@ -131,6 +176,11 @@ redcloth_has_phrase_end(struct redcloth_phrase_ends *ends, const char *p,
     p[1] && !isspace((unsigned char)p[1]) &&
       redcloth_has_terminator(&ignore_end, p + 2, "==") &&
       !isspace((unsigned char)ignore_end.match[-1])
+  }
+  action has_acronym_end { redcloth_has_terminator(&acronym_end, p, ")") }
+  action has_dimension { has_dimension(&dimension_end, p) }
+  action has_image_path {
+    (p > orig_p && strchr(")]}", p[-1])) || has_image_path(&image_path, &phrase_ends, p, pe)
   }
   action has_comment_end { redcloth_has_terminator(&comment_end, p, "-->") }
   action has_script_end { redcloth_has_terminator(&script_end, p, "</script>") }
@@ -152,16 +202,19 @@ redcloth_has_phrase_end(struct redcloth_phrase_ends *ends, const char *p,
 
 %% write data nofinal;
 
-static VALUE redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell);
+static VALUE redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell, int depth);
 
 VALUE
-red_pass(VALUE self, VALUE regs, VALUE ref, ID meth, VALUE refs, int table_cell)
+red_pass(VALUE self, VALUE regs, VALUE ref, ID meth, VALUE refs, int table_cell, int depth)
 {
   VALUE txt = rb_hash_aref(regs, ref);
   if (!NIL_P(txt)) {
     StringValue(txt);
     char *start = RSTRING_PTR(txt);
-    rb_hash_aset(regs, ref, redcloth_inline(self, start, start + RSTRING_LEN(txt) + 1, refs, table_cell));
+    VALUE content = depth >= 64
+      ? rb_funcall(self, rb_intern("escape"), 1, txt)
+      : redcloth_inline(self, start, start + RSTRING_LEN(txt) + 1, refs, table_cell, depth);
+    rb_hash_aset(regs, ref, content);
   }
   return rb_funcall(self, meth, 1, regs);
 }
@@ -284,7 +337,7 @@ red_inc(VALUE regs, VALUE ref)
 }
 
 static VALUE
-redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
+redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell, int depth)
 {
   int cs, act;
   char *ts = NULL, *te = NULL, *reg = NULL, *bck = NULL, *attr_reg = NULL, *eof = NULL;
@@ -292,6 +345,9 @@ redcloth_inline(VALUE self, char *p, char *pe, VALUE refs, int table_cell)
   char *svg_start = NULL;
   int svg_depth = 0;
   struct redcloth_terminator ignore_end = { NULL, NULL };
+  struct redcloth_terminator acronym_end = { NULL, NULL };
+  struct image_path image_path = { 0 };
+  const char *dimension_end = NULL;
   struct redcloth_terminator comment_end = { NULL, NULL };
   struct redcloth_terminator script_end = { NULL, NULL };
   struct redcloth_terminator bracketed_code_end = { NULL, NULL };
@@ -336,5 +392,5 @@ VALUE
 redcloth_inline2(VALUE self, VALUE str, VALUE refs)
 {
   StringValue(str);
-  return redcloth_inline(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, refs, 0);
+  return redcloth_inline(self, RSTRING_PTR(str), RSTRING_PTR(str) + RSTRING_LEN(str) + 1, refs, 0, 0);
 }

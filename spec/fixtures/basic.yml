@@ -1139,3 +1139,15 @@ html: |-
   <p>[-x *literal*<notextile>unfinished</p>
 filtered_html: |-
   <p>[-x *literal*&lt;notextile&gt;unfinished</p>
+---
+name: acronym followed by an unfinished title
+in: |-
+  p. AB12(a title) ABC(x
+html: |-
+  <p><acronym title="a title"><span class="caps">AB12</span></acronym> <span class="caps">ABC</span>(x</p>
+---
+name: dimensions with decimal points and inch marks
+in: |-
+  p. 1.2x3 3.14" x 2.25"
+html: |-
+  <p>1.2&#215;3 3.14&#8243; &#215; 2.25&#8243;</p>
