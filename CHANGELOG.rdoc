@@ -4,12 +4,6 @@ All notable changes to this project will be documented in this file. The format 
 
 == Unreleased
 
-=== Fixed
-
-* Escape raw HTML immediately after a table with <tt>:filter_html</tt>. [Zack Loevseth]
-* Drop <tt>data:</tt> link destinations with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>. [Zack Loevseth]
-* Render empty <tt>\<notextile></tt> elements without raising or leaving a stray closing tag. [Zack Loevseth]
-
 == 4.4.0 / Dec 23rd, 2026
 
 === Added
@@ -29,6 +23,7 @@ All notable changes to this project will be documented in this file. The format 
 
 === Fixed
 
+* Render empty <tt>\<notextile></tt> elements without raising or leaving a stray closing tag. [Zack Loevseth]
 * Honor explicit start numbers and continuation markers on nested ordered lists. [Maciej Olko]
 * Pass complete UTF-8 characters to custom formatters when escaping preformatted text. [Daniel Martin]
 * Preserve literal pipes and line breaks inside HTML <tt>\<pre></tt> blocks in Textile table cells. [Jake Kemme]
@@ -52,6 +47,8 @@ All notable changes to this project will be documented in this file. The format 
 
 === Security
 
+* Escape raw HTML immediately after a table with <tt>:filter_html</tt>. [Zack Loevseth]
+* Drop <tt>data:</tt> link destinations with <tt>:filter_html</tt> or <tt>:sanitize_html</tt>. [Zack Loevseth]
 * Avoid excessive CPU use when rendering Textile with repeated unmatched inline phrase delimiters. [Aditay Kumar]
 * Prevent excessive CPU use in multiline definitions, HTML blocks, acronyms, images, and dimensions. Escape inline markup nested beyond 64 levels to limit stack use. [Jason Garber]
 * Escape unmatched HTML <tt>\<code></tt> openers when <tt>:filter_html</tt> is enabled. [george-carlin]
